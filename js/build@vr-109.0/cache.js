@@ -1,0 +1,1 @@
+const iconCache = new Map();
