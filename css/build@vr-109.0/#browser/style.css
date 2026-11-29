@@ -1,0 +1,35 @@
+#browser {
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#browser > .title-bar,
+#browser > .status-bar {
+    flex-shrink: 0;
+}
+
+#browser > .window-body {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* ORIGINAL 7.CSS WINDOW CONTROLS */
+
+#browser .title-bar-controls button,
+#panel .title-bar-controls button,
+#modal .title-bar-controls button {
+    border-radius: 0 !important;
+}
