@@ -1,0 +1,6 @@
+/* Also include .title-bar instead of just .status-bar */
+
+#browser > .title-bar,
+#browser > .status-bar {
+    flex-shrink: 0;
+}
