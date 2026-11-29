@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b7d6ef">
+<title>Clayium 109.0.5427.136</title>
+<link rel="icon" type="image/png" href="public/64x64.png">
+</head>
+
+<body>
+
+<div id="browser">
+
+    <div class="title-bar">
+        <div class="title-bar-text">
+            <img
+                class="clayium-window-icon"
+                src="https://i.postimg.cc/CRgv1Nmd/image.png"
+                alt="Clayium"
+                width="18"
+                height="18"
+            >
+            Clayium 109.0.5427.136
+        </div>
+
+        <div class="title-bar-controls">
+            <button aria-label="Minimize" id="minimize"></button>
+            <button aria-label="Maximize" id="maximize"></button>
+            <button aria-label="Close" id="close-app"></button>
+        </div>
+    </div>
+
+    <div class="window-body">
+
+        <!-- TABS -->
+        <menu role="tablist" id="tab-menu" aria-label="Clayium tabs">
+        </menu>
+
+        <!-- TOOLBAR -->
+        <div id="toolbar">
+
+            <button id="back" title="Back">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 12H5M12 5l-7 7 7 7"/>
+                </svg>
+            </button>
+
+            <button id="forward" title="Forward">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </button>
+
+            <button id="reload" title="Reload">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 11a8 8 0 0 0-14-5L4 8"/>
+                    <path d="M4 3v5h5"/>
+                    <path d="M4 13a8 8 0 0 0 14 5l2-2"/>
+                    <path d="M20 21v-5h-5"/>
+                </svg>
+            </button>
+
+            <button id="home" title="Homepage">
+                <svg viewBox="0 0 24 24">
+                    <path d="m3 10 9-7 9 7"/>
+                    <path d="M5 9v12h14V9M9 21v-7h6v7"/>
+                </svg>
+            </button>
+
+            <!-- ADDRESS BAR -->
+            <form id="address-form">
+
+                <img
+                    id="site-icon"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%237199bb'/%3E%3C/svg%3E"
+                    alt="Website icon"
+                    title="Site icon detector"
+                    width="20"
+                    height="20"
+                >
+
+                <input
+                    id="address"
+                    type="text"
+                    placeholder="Search or enter a website"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+                <!-- BOOKMARK STAR -->
+                <button
+                    type="button"
+                    id="bookmark-star"
+                    title="Bookmark this page"
+                    aria-label="Bookmark this page"
+                    aria-pressed="false"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3.3l2.65 5.36 5.91.86-4.28 4.17 1.01 5.88L12 16.79l-5.29 2.78 1.01-5.88-4.28-4.17 5.91-.86L12 3.3z"/>
+                    </svg>
+                </button>
+
+                <!-- SAVED BOOKMARKS -->
+                <button
+                    type="button"
+                    id="bookmark-list-button"
+                    title="Show saved bookmarks"
+                    aria-label="Show saved bookmarks"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V4.5a1 1 0 0 1 1-1z"/>
+                        <path d="M9 8h6M9 11h6"/>
+                    </svg>
+                </button>
+
+                <button type="submit" id="go-button">Go</button>
+
+            </form>
+
+            <!-- INCOGNITO -->
+            <button
+                id="incognito-button"
+                title="Open a new Incognito tab"
+                aria-label="Open a new Incognito tab"
+            >
+                <svg viewBox="0 0 24 24"
+                     xmlns="http://www.w3.org/2000/svg"
+                     aria-hidden="true">
+
+                    <path d="M5.5 8.5 7.2 3h9.6l1.7 5.5H5.5Z"
+                          fill="currentColor"
+                          stroke="currentColor"
+                          stroke-width="1.4"
+                          stroke-linejoin="round"/>
+
+                    <path d="M2.5 9h19"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"/>
+
+                    <circle cx="7.5" cy="14" r="3.1"/>
+                    <circle cx="16.5" cy="14" r="3.1"/>
+
+                    <path d="M10.6 14h2.8"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"/>
+
+                    <path d="M4.4 13.2 2.5 12.5M19.6 13.2l1.9-.7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <button id="history-button" title="History">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </button>
+
+            <button id="downloads-button" title="Downloads">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3v12m-5-5 5 5 5-5"/>
+                    <path d="M4 19v2h16v-2"/>
+                </svg>
+            </button>
+
+            <button id="extensions-button" title="Extensions">
+                <img
+                    src="https://images.icon-icons.com/1863/PNG/512/extension_119166.png"
+                    alt="Extensions"
+                    width="19"
+                    height="19"
+                >
+            </button>
+
+            <button id="settings-button" title="Settings">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.1a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 3.73h.09a1.7 1.7 0 0 0 1.03-1.56V2a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.7 1.7 0 0 0-.34 1.88v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/>
+                </svg>
+            </button>
+
+            <button id="menu-button" title="Menu">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="5" cy="12" r="1"/>
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="19" cy="12" r="1"/>
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- DEFAULT SHORTCUTS -->
+        <div id="bookmark-bar"></div>
+
+        <!-- INCOGNITO INDICATOR -->
+        <div id="incognito-indicator" hidden>
+            <span class="private-symbol">◉</span>
+            <span id="private-indicator-text">
+                Incognito mode is active.
+            </span>
+        </div>
+
+        <!-- WEBPAGE CONTENT -->
+        <main id="content">
+
+            <div id="pages"></div>
+
+            <!-- SIDE PANEL -->
+            <div id="overlay" hidden>
+
+                <div id="panel">
+
+                    <div class="title-bar">
+                        <div class="title-bar-text" id="panel-title">
+                            Clayium
+                        </div>
+
+                        <div class="title-bar-controls">
+                            <button aria-label="Close" id="panel-close"></button>
+                        </div>
+                    </div>
+
+                    <div class="window-body" id="panel-body"></div>
+
+                </div>
+
+            </div>
+
+            <!-- DIALOG -->
+            <div id="modal-overlay" hidden>
+
+                <div id="modal">
+
+                    <div class="title-bar">
+                        <div class="title-bar-text" id="modal-title">
+                            Clayium
+                        </div>
+
+                        <div class="title-bar-controls">
+                            <button aria-label="Close" id="modal-close"></button>
+                        </div>
+                    </div>
+
+                    <div class="window-body" id="modal-content"></div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <p class="status-bar-field" id="status-left">Ready</p>
+        <p class="status-bar-field" id="status-tabs">1 tab</p>
+        <p class="status-bar-field">Clayium 109.0.5427.136</p>
+    </div>
+
+</div>
+
+<button id="minimized" hidden>◈ Restore Clayium</button>
+
+<!-- CLOSED SCREEN -->
+<div id="closed-screen" hidden>
+
+    <div class="window active">
+
+        <div class="title-bar">
+            <div class="title-bar-text">
+                <img
+                    class="clayium-window-icon"
+                    src="https://i.postimg.cc/CRgv1Nmd/image.png"
+                    alt="Clayium"
+                    width="18"
+                    height="18"
+                >
+                Clayium 109.0.5427.136
+            </div>
+        </div>
+
+        <div class="window-body">
+            <h3>Clayium is closed.</h3>
+            <button class="default" id="reopen-browser">
+                Reopen Clayium
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FILE INPUTS -->
+<input
+    type="file"
+    id="bookmark-file"
+    accept=".json,.html,.htm,application/json,text/html"
+    hidden
+>
+
+<input
+    type="file"
+    id="history-file"
+    accept=".json,application/json"
+    hidden
+>
+
+</body>
+</html>
