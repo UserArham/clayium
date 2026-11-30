@@ -1,0 +1,174 @@
+
+:root {
+    --background: #0b0e17;
+    --panel: #171d2c;
+    --border: #303b55;
+    --accent: #8295ff;
+    --text: #f5f6ff;
+    --muted: #9ba8c2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 65px;
+    flex-shrink: 0;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.logo span {
+    color: white;
+}
+
+#connection {
+    margin-left: auto;
+    font-size: 12px;
+    color: #75dba5;
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: #101522;
+    border-bottom: 1px solid var(--border);
+}
+
+button {
+    padding: 11px 15px;
+    background: #252e43;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #3b4866;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    background: #20283a;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--accent);
+}
+
+#go {
+    background: var(--accent);
+}
+
+.info {
+    display: flex;
+    gap: 15px;
+    padding: 12px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#status {
+    color: var(--accent);
+}
+
+#current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 25px;
+}
+
+.welcome {
+    text-align: center;
+    margin: 70px auto;
+}
+
+.welcome h1 {
+    font-size: 42px;
+    color: var(--accent);
+}
+
+.welcome p {
+    color: var(--muted);
+}
+
+.result {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.result pre {
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.error {
+    padding: 20px;
+    background: #351b29;
+    color: #ffb3c5;
+    border-radius: 12px;
+}
+
+footer {
+    padding: 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    nav {
+        flex-wrap: wrap;
+    }
+
+    #address {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    main {
+        padding: 15px;
+    }
+}
