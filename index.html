@@ -402,14 +402,12 @@ body {
     line-height: 1.4;
 }
 
-/* FULL-SCREEN IFRAME */
+/* NATIVE PAGE VIEW */
 
 #content {
     position: relative !important;
-    display: block !important;
+    display: flex !important;
     flex: 1 1 0 !important;
-    width: 100% !important;
-    height: 100% !important;
     min-width: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -421,46 +419,63 @@ body {
 #pages {
     position: absolute !important;
     inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    overflow: hidden !important;
+    overflow: auto !important;
+    background: white;
 }
 
 .page {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
+    min-height: 100%;
     background: white;
 }
 
-.page[hidden] {
-    display: none !important;
+.page[hidden] { display: none !important; }
+
+.page-content {
+    min-height: 100%;
+    padding: 22px clamp(14px, 4vw, 52px);
+    color: #202124;
+    background: #fff;
+    font: 16px/1.55 Arial, sans-serif;
+    overflow-wrap: anywhere;
 }
 
-.page:not([hidden]) {
-    display: block !important;
+.page-content img,
+.page-content video {
+    max-width: 100%;
+    height: auto;
 }
 
-.webpage {
-    position: absolute !important;
-    inset: 0 !important;
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-width: 100% !important;
-    min-height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    background: white;
+.page-content pre {
+    max-width: 100%;
+    overflow: auto;
+    padding: 12px;
+    background: #f3f5f7;
 }
+
+.page-content table {
+    max-width: 100%;
+    border-collapse: collapse;
+}
+
+.page-content th,
+.page-content td {
+    border: 1px solid #c8cdd2;
+    padding: 6px 9px;
+}
+
+.page-content a { color: #1769aa; }
+.page-content a:hover { text-decoration: underline; }
+
+.page-message {
+    margin: 36px auto;
+    max-width: 720px;
+    padding: 24px;
+    border: 1px solid #c9d9e7;
+    border-radius: 8px;
+    background: #f5f9fc;
+    color: #294a66;
+}
+
 
 /* PANELS */
 
@@ -1726,62 +1741,387 @@ function fallbackTitle(url) {
 }
 
 function updatePageTitle(tab) {
-    let title = "";
-
-    try {
-        title = tab.frame.contentDocument.title.trim();
-    } catch {
-        // Cross-origin iframe security prevents reading the full title.
-    }
-
-    tab.title = title || fallbackTitle(tab.url);
-
+    tab.title = tab.title || fallbackTitle(tab.url);
     renderTabs();
 
     if (activeId === tab.id) {
         setStatus(
             (tab.isIncognito ? "Incognito: " : "Loaded: ") + tab.title
         );
-
         refreshBookmarkStar();
         updateIncognitoUI();
     }
 }
 
-/* FRAME CREATION */
+/* NATIVE PAGE CONTAINERS */
 
-function createFrame(tab) {
+function createPage(tab) {
     const article = document.createElement("article");
+    const pageRoot = document.createElement("div");
 
     article.className = "page";
     article.id = "page-" + tab.id;
     article.setAttribute("role", "tabpanel");
     article.hidden = true;
 
-    const frame = document.createElement("iframe");
+    pageRoot.className = "page-content";
+    pageRoot.textContent = "New tab";
 
-    frame.className = "webpage";
-    frame.title = tab.isIncognito
-        ? "Clayium Incognito webpage"
-        : "Clayium webpage";
-
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-
-    frame.setAttribute(
-        "sandbox",
-        "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
-    );
-
-    frame.addEventListener("load", () => {
-        if (tab.url) updatePageTitle(tab);
-    });
-
-    tab.frame = frame;
+    tab.pageRoot = pageRoot;
     tab.article = article;
 
-    article.appendChild(frame);
+    article.appendChild(pageRoot);
     $("pages").appendChild(article);
 }
+
+/* NETWORK + SAFE HTML RENDERING */
+
+const CLAYIUM_WISP_URL = "wss://anura.pro";
+let clayiumWisp = null;
+let clayiumWispReady = null;
+let clayiumWispModule = null;
+let clayiumNetworkMode = "starting";
+
+function setNetworkStatus(message) {
+    const current = $("status-left").textContent;
+    setStatus(message || current);
+}
+
+function concatBytes(chunks) {
+    const size = chunks.reduce((total, part) => total + part.length, 0);
+    const output = new Uint8Array(size);
+    let offset = 0;
+    for (const part of chunks) {
+        output.set(part, offset);
+        offset += part.length;
+    }
+    return output;
+}
+
+function decodeChunkedBody(bytes) {
+    const text = new TextDecoder().decode(bytes);
+    const output = [];
+    let cursor = 0;
+
+    while (cursor < text.length) {
+        const end = text.indexOf("\r\n", cursor);
+        if (end < 0) break;
+        const size = parseInt(text.slice(cursor, end).split(";")[0], 16);
+        if (!Number.isFinite(size) || size < 0) break;
+        cursor = end + 2;
+        if (size === 0) break;
+        output.push(text.slice(cursor, cursor + size));
+        cursor += size + 2;
+    }
+
+    return output.join("");
+}
+
+async function fetchOverWisp(url) {
+    const target = new URL(url);
+
+    if (target.protocol !== "http:") {
+        throw new Error(
+            "Standalone Wisp mode currently supports HTTP only. HTTPS needs a TLS-capable HTTP proxy; Wisp alone is a TCP tunnel."
+        );
+    }
+
+    if (!clayiumWispReady) {
+        throw new Error("Wisp is not connected yet.");
+    }
+
+    await clayiumWispReady;
+
+    const port = Number(target.port || 80);
+    const stream = clayiumWisp.create_stream(target.hostname, port);
+
+    return new Promise((resolve, reject) => {
+        const chunks = [];
+        let settled = false;
+
+        const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            if (error) {
+                reject(error);
+                return;
+            }
+
+            const raw = concatBytes(chunks);
+            const separator = new Uint8Array([13, 10, 13, 10]);
+            let split = -1;
+
+            for (let i = 0; i <= raw.length - 4; i++) {
+                if (
+                    raw[i] === separator[0] &&
+                    raw[i + 1] === separator[1] &&
+                    raw[i + 2] === separator[2] &&
+                    raw[i + 3] === separator[3]
+                ) {
+                    split = i;
+                    break;
+                }
+            }
+
+            if (split < 0) {
+                reject(new Error("The HTTP server returned an invalid response."));
+                return;
+            }
+
+            const headers = new TextDecoder().decode(raw.slice(0, split));
+            const body = raw.slice(split + 4);
+            const headerText = headers.toLowerCase();
+
+            let bodyText;
+            if (headerText.includes("transfer-encoding: chunked")) {
+                bodyText = decodeChunkedBody(body);
+            } else {
+                bodyText = new TextDecoder().decode(body);
+            }
+
+            const statusLine = headers.split("\r\n")[0] || "HTTP/1.1 200";
+            const statusCode = Number(statusLine.split(" ")[1] || 200);
+
+            if (statusCode >= 400) {
+                reject(new Error("HTTP " + statusCode + " from " + target.hostname));
+                return;
+            }
+
+            resolve({
+                ok: statusCode >= 200 && statusCode < 400,
+                status: statusCode,
+                text: async () => bodyText
+            });
+        };
+
+        stream.onmessage = data => chunks.push(
+            data instanceof Uint8Array ? data : new Uint8Array(data)
+        );
+        stream.onclose = () => finish();
+
+        const request =
+            "GET " + (target.pathname || "/") + target.search + " HTTP/1.1\r\n" +
+            "Host: " + target.host + "\r\n" +
+            "User-Agent: Clayium/112.6\r\n" +
+            "Accept: text/html,application/xhtml+xml,text/plain,*/*\r\n" +
+            "Accept-Encoding: identity\r\n" +
+            "Connection: close\r\n\r\n";
+
+        stream.send(new TextEncoder().encode(request));
+
+        setTimeout(() => {
+            if (!settled) {
+                try { stream.close(); } catch {}
+                finish(new Error("The Wisp request timed out."));
+            }
+        }, 18000);
+    });
+}
+
+async function fetchClayiumPage(url) {
+    if (window.anura?.net?.fetch) {
+        clayiumNetworkMode = "anura";
+        return window.anura.net.fetch(url);
+    }
+
+    return fetchOverWisp(url);
+}
+
+const SAFE_PAGE_TAGS = new Set([
+    "a","abbr","address","article","aside","b","blockquote","br","caption",
+    "cite","code","dd","del","details","div","dl","dt","em","figcaption",
+    "figure","h1","h2","h3","h4","h5","h6","hr","i","img","ins","kbd",
+    "li","main","mark","ol","p","picture","pre","q","s","samp","section",
+    "small","source","span","strong","sub","summary","sup","table","tbody",
+    "td","tfoot","th","thead","time","tr","u","ul","video","audio"
+]);
+
+function safePageURL(value, baseURL) {
+    try {
+        const resolved = new URL(value, baseURL);
+        if (["http:", "https:", "mailto:"].includes(resolved.protocol)) {
+            return resolved.href;
+        }
+    } catch {}
+    return null;
+}
+
+function appendSafePageNode(source, destination, baseURL) {
+    if (source.nodeType === Node.TEXT_NODE) {
+        destination.appendChild(document.createTextNode(source.nodeValue || ""));
+        return;
+    }
+
+    if (source.nodeType !== Node.ELEMENT_NODE) return;
+
+    const tag = source.tagName.toLowerCase();
+
+    if ([
+        "script","style","iframe","frame","frameset","object","embed",
+        "form","input","button","textarea","select","option","link","meta",
+        "base","template","noscript"
+    ].includes(tag)) return;
+
+    if (!SAFE_PAGE_TAGS.has(tag)) {
+        for (const child of source.childNodes) {
+            appendSafePageNode(child, destination, baseURL);
+        }
+        return;
+    }
+
+    const element = document.createElement(tag);
+
+    for (const name of ["alt","title","width","height","colspan","rowspan","datetime","open","start","controls","loop","muted","preload"]) {
+        if (source.hasAttribute(name)) {
+            element.setAttribute(name, source.getAttribute(name));
+        }
+    }
+
+    if (tag === "a") {
+        const href = safePageURL(source.getAttribute("href") || "", baseURL);
+        if (href) {
+            element.href = "#";
+            element.addEventListener("click", event => {
+                event.preventDefault();
+                navigate(href);
+            });
+            element.style.cursor = "pointer";
+        }
+    }
+
+    if (tag === "img" || tag === "source" || tag === "video" || tag === "audio") {
+        const rawSource = source.getAttribute("src");
+        const resolvedSource = rawSource ? safePageURL(rawSource, baseURL) : null;
+        if (resolvedSource && !resolvedSource.startsWith("mailto:")) {
+            element.setAttribute("src", resolvedSource);
+        }
+    }
+
+    for (const child of source.childNodes) {
+        appendSafePageNode(child, element, baseURL);
+    }
+
+    destination.appendChild(element);
+}
+
+function renderPageHTML(tab, html, url) {
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const title = parsed.querySelector("title")?.textContent?.trim();
+
+    tab.title = title || fallbackTitle(url);
+    tab.pageRoot.replaceChildren();
+
+    const banner = document.createElement("div");
+    banner.className = "page-message";
+    banner.textContent =
+        "Clayium safe page view · scripts and embedded frames are disabled";
+    tab.pageRoot.appendChild(banner);
+
+    const body = parsed.body || parsed.documentElement;
+    for (const child of body.childNodes) {
+        appendSafePageNode(child, tab.pageRoot, url);
+    }
+
+    updatePageTitle(tab);
+}
+
+function showPageError(tab, error) {
+    tab.pageRoot.replaceChildren();
+    const box = document.createElement("div");
+    box.className = "page-message";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "This page could not be loaded";
+
+    const detail = document.createElement("p");
+    detail.textContent = error?.message || String(error);
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => loadPage(tab, tab.url));
+
+    box.append(heading, detail, retry);
+    tab.pageRoot.appendChild(box);
+}
+
+async function loadPage(tab, url) {
+    const token = (tab.loadToken || 0) + 1;
+    tab.loadToken = token;
+    tab.pageRoot.replaceChildren();
+
+    const loading = document.createElement("div");
+    loading.className = "page-message";
+    loading.textContent = "Connecting through Clayium network…";
+    tab.pageRoot.appendChild(loading);
+
+    if (activeId === tab.id) {
+        setStatus("Loading: " + fallbackTitle(url));
+    }
+
+    try {
+        const response = await fetchClayiumPage(url);
+        const html = await response.text();
+
+        if (tab.loadToken !== token) return;
+        renderPageHTML(tab, html, url);
+    } catch (error) {
+        if (tab.loadToken !== token) return;
+        showPageError(tab, error);
+        if (activeId === tab.id) setStatus("Load failed: " + error.message);
+    }
+}
+
+/* WISP CONNECTION */
+
+async function initializeClayiumNetwork() {
+    if (window.anura?.net?.fetch) {
+        clayiumNetworkMode = "anura";
+        setStatus("AnuraOS network API detected.");
+        return;
+    }
+
+    try {
+        const module = await import(
+            "https://esm.sh/@mercuryworkshop/wisp-js@0.5.4/client"
+        );
+        clayiumWispModule = module.client || module;
+        clayiumWisp = new clayiumWispModule.ClientConnection(CLAYIUM_WISP_URL);
+
+        clayiumWispReady = new Promise((resolve, reject) => {
+            const timeout = setTimeout(
+                () => reject(new Error("Wisp connection timed out.")),
+                12000
+            );
+
+            clayiumWisp.onopen = () => {
+                clearTimeout(timeout);
+                clayiumNetworkMode = "wisp";
+                setStatus("Wisp connected · standalone HTTP mode.");
+                resolve();
+            };
+
+            clayiumWisp.onerror = () => {
+                clearTimeout(timeout);
+                reject(new Error("Could not connect to the Wisp server."));
+            };
+
+            clayiumWisp.onclose = () => {
+                if (clayiumNetworkMode === "wisp") {
+                    clayiumNetworkMode = "offline";
+                    setStatus("Wisp disconnected.");
+                }
+            };
+        });
+
+        await clayiumWispReady;
+    } catch (error) {
+        clayiumNetworkMode = "offline";
+        setStatus("Network unavailable: " + error.message);
+    }
+}
+
+initializeClayiumNetwork();
 
 /* TAB MANAGEMENT */
 
@@ -1799,12 +2139,12 @@ function createTab(
         favicon: GLOBE,
         iconStatus: "No site loaded",
         iconToken: 0,
-        frame: null,
+        pageRoot: null,
         article: null
     };
 
     tabs.push(tab);
-    createFrame(tab);
+    createPage(tab);
 
     activeId = tab.id;
 
@@ -1977,7 +2317,7 @@ function navigate(input, replace = false, selectedTab = null) {
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    tab.frame.src = url;
+    loadPage(tab, url);
 
     if (activeId === tab.id) {
         $("address").value = url;
@@ -2031,7 +2371,7 @@ function reloadPage() {
 
     if (!tab) return;
 
-    tab.frame.src = tab.url;
+    loadPage(tab, tab.url);
 
     setStatus(
         (tab.isIncognito ? "Incognito reloading: " : "Reloading: ")
