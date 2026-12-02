@@ -2118,20 +2118,29 @@ async function loadPage(tab, url, redirectCount = 0) {
         if (tab.loadToken !== token) return;
 
         // Some proxy responses wrap HTML as a JSON string or preserve escaped
-        // line breaks between tags. Decode those transport artifacts before parsing.
+        // line breaks across the entire document. Normalize those transport artifacts.
         const trimmedHTML = html.trim();
         if (trimmedHTML.startsWith('"') && trimmedHTML.endsWith('"')) {
             try {
                 const decoded = JSON.parse(trimmedHTML);
-                if (typeof decoded === "string" && /<\\s*(?:!doctype|html|head|body)/i.test(decoded)) {
+                if (
+                    typeof decoded === "string" &&
+                    (decoded.toLowerCase().includes("<html") ||
+                     decoded.toLowerCase().includes("<!doctype"))
+                ) {
                     html = decoded;
                 }
             } catch {}
         }
-        if (/^\\s*<(?:!doctype|html)/i.test(html)) {
+        if (
+            !html.includes("\n") &&
+            html.includes("\\n") &&
+            (html.trimStart().startsWith("<") || html.trimStart().startsWith("\\"))
+        ) {
             html = html
-                .replace(/\\\\r\\\\n(?=\\s*<)|\\\\n(?=\\s*<)|\\\\r(?=\\s*<)/g, "\\n")
-                .replace(/(>)\\\\n/g, "$1\\n");
+                .split("\\r\\n").join("\n")
+                .split("\\n").join("\n")
+                .split("\\r").join("\n");
         }
 
         renderPageHTML(tab, html, url);
