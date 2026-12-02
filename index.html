@@ -1913,9 +1913,16 @@ function appendSafePageNode(source, destination, baseURL) {
     destination.appendChild(element);
 }
 
-function installClayiumFrameBridge(tab, frame) {
+let clayiumFrameBridgeInstalled = false;
+
+function installClayiumFrameBridge() {
+    if (clayiumFrameBridgeInstalled) return;
+    clayiumFrameBridgeInstalled = true;
+
     window.addEventListener("message", event => {
-        if (event.source !== frame.contentWindow) return;
+        const tab = tabs.find(item => item.pageFrame?.contentWindow === event.source);
+        if (!tab) return;
+
         const data = event.data;
         if (!data || data.type !== "clayium:navigate" || typeof data.url !== "string") return;
 
@@ -1928,13 +1935,12 @@ function installClayiumFrameBridge(tab, frame) {
         if (!["http:", "https:"].includes(destination.protocol)) return;
 
         if (data.newTab) {
-            createTab(destination.href);
+            createTab(destination.href, { incognito: tab.isIncognito });
         } else {
             navigate(destination.href, false, tab);
         }
     });
 }
-
 function renderPageHTML(tab, html, url) {
     const parsed = new DOMParser().parseFromString(html, "text/html");
     const title = parsed.querySelector("title")?.textContent?.trim();
@@ -2024,7 +2030,7 @@ function renderPageHTML(tab, html, url) {
     parsed.head.prepend(bridge);
 
     tab.pageFrame = frame;
-    installClayiumFrameBridge(tab, frame);
+    installClayiumFrameBridge();
     tab.pageRoot.appendChild(frame);
     frame.srcdoc = "<!DOCTYPE html>\\n" + parsed.documentElement.outerHTML;
 
