@@ -2041,7 +2041,7 @@ function renderPageHTML(tab, html, url) {
     tab.pageFrame = frame;
     installClayiumFrameBridge();
     tab.pageRoot.appendChild(frame);
-    frame.srcdoc = "<!DOCTYPE html>\\n" + parsed.documentElement.outerHTML;
+    frame.srcdoc = "<!DOCTYPE html>\n" + parsed.documentElement.outerHTML;
 
     updatePageTitle(tab);
 }
