@@ -1799,22 +1799,44 @@ function concatBytes(chunks) {
 }
 
 function decodeChunkedBody(bytes) {
-    const text = new TextDecoder().decode(bytes);
     const output = [];
     let cursor = 0;
 
-    while (cursor < text.length) {
-        const end = text.indexOf("\r\n", cursor);
-        if (end < 0) break;
-        const size = parseInt(text.slice(cursor, end).split(";")[0], 16);
-        if (!Number.isFinite(size) || size < 0) break;
-        cursor = end + 2;
+    while (cursor < bytes.length) {
+        let lineEnd = cursor;
+        while (
+            lineEnd + 1 < bytes.length &&
+            !(bytes[lineEnd] === 13 && bytes[lineEnd + 1] === 10)
+        ) lineEnd++;
+
+        if (lineEnd + 1 >= bytes.length) {
+            throw new Error("Incomplete chunked HTTP response.");
+        }
+
+        const sizeLine = new TextDecoder().decode(bytes.slice(cursor, lineEnd));
+        const size = parseInt(sizeLine.split(";")[0].trim(), 16);
+        if (!Number.isFinite(size) || size < 0) {
+            throw new Error("Invalid chunk size in HTTP response.");
+        }
+
+        cursor = lineEnd + 2;
         if (size === 0) break;
-        output.push(text.slice(cursor, cursor + size));
+        if (cursor + size + 2 > bytes.length) {
+            throw new Error("Incomplete HTTP response body.");
+        }
+
+        output.push(bytes.slice(cursor, cursor + size));
         cursor += size + 2;
     }
 
-    return output.join("");
+    const total = output.reduce((n, part) => n + part.length, 0);
+    const body = new Uint8Array(total);
+    let offset = 0;
+    for (const part of output) {
+        body.set(part, offset);
+        offset += part.length;
+    }
+    return body;
 }
 
 async function fetchOverWisp(url) {
@@ -1838,66 +1860,85 @@ async function fetchOverWisp(url) {
     return new Promise((resolve, reject) => {
         const chunks = [];
         let settled = false;
+        const timeout = setTimeout(() => {
+            try { stream.close(); } catch {}
+            finish(new Error("The Wisp request timed out."));
+        }, 20000);
 
-        const finish = (error) => {
+        const finish = error => {
             if (settled) return;
             settled = true;
+            clearTimeout(timeout);
+
             if (error) {
                 reject(error);
                 return;
             }
 
-            const raw = concatBytes(chunks);
-            const separator = new Uint8Array([13, 10, 13, 10]);
-            let split = -1;
+            try {
+                const raw = concatBytes(chunks);
+                let split = -1;
 
-            for (let i = 0; i <= raw.length - 4; i++) {
-                if (
-                    raw[i] === separator[0] &&
-                    raw[i + 1] === separator[1] &&
-                    raw[i + 2] === separator[2] &&
-                    raw[i + 3] === separator[3]
-                ) {
-                    split = i;
-                    break;
+                for (let i = 0; i <= raw.length - 4; i++) {
+                    if (
+                        raw[i] === 13 && raw[i + 1] === 10 &&
+                        raw[i + 2] === 13 && raw[i + 3] === 10
+                    ) {
+                        split = i;
+                        break;
+                    }
                 }
+
+                if (split < 0) {
+                    throw new Error("The HTTP server returned an incomplete response.");
+                }
+
+                const headers = new TextDecoder().decode(raw.slice(0, split));
+                const body = raw.slice(split + 4);
+                const headerLines = headers.split("\r\n");
+                const statusLine = headerLines.shift() || "";
+                const statusCode = Number(statusLine.split(" ")[1]);
+
+                if (!Number.isFinite(statusCode)) {
+                    throw new Error("The HTTP server returned an invalid status line.");
+                }
+
+                const responseHeaders = {};
+                for (const line of headerLines) {
+                    const colon = line.indexOf(":");
+                    if (colon > 0) {
+                        responseHeaders[line.slice(0, colon).trim().toLowerCase()] =
+                            line.slice(colon + 1).trim();
+                    }
+                }
+
+                const decodedBody =
+                    (responseHeaders["transfer-encoding"] || "").toLowerCase().includes("chunked")
+                        ? decodeChunkedBody(body)
+                        : body;
+
+                resolve({
+                    ok: statusCode >= 200 && statusCode < 300,
+                    status: statusCode,
+                    headers: {
+                        get: name => responseHeaders[String(name).toLowerCase()] || null
+                    },
+                    text: async () => new TextDecoder().decode(decodedBody),
+                    arrayBuffer: async () => decodedBody.buffer.slice(
+                        decodedBody.byteOffset,
+                        decodedBody.byteOffset + decodedBody.byteLength
+                    )
+                });
+            } catch (parseError) {
+                reject(parseError);
             }
-
-            if (split < 0) {
-                reject(new Error("The HTTP server returned an invalid response."));
-                return;
-            }
-
-            const headers = new TextDecoder().decode(raw.slice(0, split));
-            const body = raw.slice(split + 4);
-            const headerText = headers.toLowerCase();
-
-            let bodyText;
-            if (headerText.includes("transfer-encoding: chunked")) {
-                bodyText = decodeChunkedBody(body);
-            } else {
-                bodyText = new TextDecoder().decode(body);
-            }
-
-            const statusLine = headers.split("\r\n")[0] || "HTTP/1.1 200";
-            const statusCode = Number(statusLine.split(" ")[1] || 200);
-
-            if (statusCode >= 400) {
-                reject(new Error("HTTP " + statusCode + " from " + target.hostname));
-                return;
-            }
-
-            resolve({
-                ok: statusCode >= 200 && statusCode < 400,
-                status: statusCode,
-                text: async () => bodyText
-            });
         };
 
-        stream.onmessage = data => chunks.push(
-            data instanceof Uint8Array ? data : new Uint8Array(data)
-        );
+        stream.onmessage = data => {
+            chunks.push(data instanceof Uint8Array ? data : new Uint8Array(data));
+        };
         stream.onclose = () => finish();
+        stream.onerror = () => finish(new Error("The Wisp TCP stream failed."));
 
         const request =
             "GET " + (target.pathname || "/") + target.search + " HTTP/1.1\r\n" +
@@ -1907,14 +1948,11 @@ async function fetchOverWisp(url) {
             "Accept-Encoding: identity\r\n" +
             "Connection: close\r\n\r\n";
 
-        stream.send(new TextEncoder().encode(request));
-
-        setTimeout(() => {
-            if (!settled) {
-                try { stream.close(); } catch {}
-                finish(new Error("The Wisp request timed out."));
-            }
-        }, 18000);
+        try {
+            stream.send(new TextEncoder().encode(request));
+        } catch (sendError) {
+            finish(sendError);
+        }
     });
 }
 
@@ -1946,6 +1984,12 @@ function safePageURL(value, baseURL) {
     return null;
 }
 
+function tabPageElementById(root, id) {
+    if (!root) return null;
+    const candidates = root.querySelectorAll("[id]");
+    return Array.from(candidates).find(node => node.id === id) || null;
+}
+
 function appendSafePageNode(source, destination, baseURL) {
     if (source.nodeType === Node.TEXT_NODE) {
         destination.appendChild(document.createTextNode(source.nodeValue || ""));
@@ -1971,18 +2015,39 @@ function appendSafePageNode(source, destination, baseURL) {
 
     const element = document.createElement(tag);
 
-    for (const name of ["alt","title","width","height","colspan","rowspan","datetime","open","start","controls","loop","muted","preload"]) {
+    for (const name of ["id","class","alt","title","width","height","colspan","rowspan","datetime","open","start","controls","loop","muted","preload"]) {
         if (source.hasAttribute(name)) {
             element.setAttribute(name, source.getAttribute(name));
         }
     }
 
     if (tag === "a") {
-        const href = safePageURL(source.getAttribute("href") || "", baseURL);
+        const rawHref = source.getAttribute("href") || "";
+        const href = safePageURL(rawHref, baseURL);
+
         if (href) {
             element.href = "#";
             element.addEventListener("click", event => {
                 event.preventDefault();
+
+                const destination = new URL(href);
+                const current = new URL(baseURL);
+
+                if (
+                    destination.origin === current.origin &&
+                    destination.pathname === current.pathname &&
+                    destination.search === current.search &&
+                    destination.hash
+                ) {
+                    const id = decodeURIComponent(destination.hash.slice(1));
+                    const targetNode = tabPageElementById(
+                        element.closest(".page-content"),
+                        id
+                    );
+                    targetNode?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    return;
+                }
+
                 navigate(href);
             });
             element.style.cursor = "pointer";
@@ -2045,7 +2110,7 @@ function showPageError(tab, error) {
     tab.pageRoot.appendChild(box);
 }
 
-async function loadPage(tab, url) {
+async function loadPage(tab, url, redirectCount = 0) {
     const token = (tab.loadToken || 0) + 1;
     tab.loadToken = token;
     tab.pageRoot.replaceChildren();
@@ -2060,10 +2125,35 @@ async function loadPage(tab, url) {
     }
 
     try {
-        const response = await fetchClayiumPage(url);
-        const html = await response.text();
+        if (redirectCount > 8) {
+            throw new Error("Too many redirects.");
+        }
 
+        const response = await fetchClayiumPage(url);
+        const location = response.headers?.get?.("location");
+
+        if (
+            [301, 302, 303, 307, 308].includes(response.status) &&
+            location
+        ) {
+            const nextURL = new URL(location, url).href;
+            if (tab.loadToken !== token) return;
+
+            tab.url = nextURL;
+            tab.title = fallbackTitle(nextURL);
+            if (activeId === tab.id) $("address").value = nextURL;
+
+            loadPage(tab, nextURL, redirectCount + 1);
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status + " from " + new URL(url).hostname);
+        }
+
+        const html = await response.text();
         if (tab.loadToken !== token) return;
+
         renderPageHTML(tab, html, url);
     } catch (error) {
         if (tab.loadToken !== token) return;
