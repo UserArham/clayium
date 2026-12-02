@@ -432,11 +432,20 @@ body {
 
 .page-content {
     min-height: 100%;
-    padding: 22px clamp(14px, 4vw, 52px);
+    width: 100%;
+    height: 100%;
+    padding: 0;
     color: #202124;
     background: #fff;
-    font: 16px/1.55 Arial, sans-serif;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+}
+.clayium-site-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    border: 0;
+    background: #fff;
 }
 
 .page-content img,
@@ -1904,6 +1913,28 @@ function appendSafePageNode(source, destination, baseURL) {
     destination.appendChild(element);
 }
 
+function installClayiumFrameBridge(tab, frame) {
+    window.addEventListener("message", event => {
+        if (event.source !== frame.contentWindow) return;
+        const data = event.data;
+        if (!data || data.type !== "clayium:navigate" || typeof data.url !== "string") return;
+
+        let destination;
+        try {
+            destination = new URL(data.url, tab.url);
+        } catch {
+            return;
+        }
+        if (!["http:", "https:"].includes(destination.protocol)) return;
+
+        if (data.newTab) {
+            createTab(destination.href);
+        } else {
+            navigate(destination.href, false, tab);
+        }
+    });
+}
+
 function renderPageHTML(tab, html, url) {
     const parsed = new DOMParser().parseFromString(html, "text/html");
     const title = parsed.querySelector("title")?.textContent?.trim();
@@ -1911,16 +1942,91 @@ function renderPageHTML(tab, html, url) {
     tab.title = title || fallbackTitle(url);
     tab.pageRoot.replaceChildren();
 
-    const banner = document.createElement("div");
-    banner.className = "page-message";
-    banner.textContent =
-        "Clayium safe page view · scripts and embedded frames are disabled";
-    tab.pageRoot.appendChild(banner);
+    // The website gets its own opaque-origin sandbox. Its scripts cannot access
+    // Clayium's parent DOM, while its original CSS and JavaScript remain intact.
+    const frame = document.createElement("iframe");
+    frame.className = "clayium-site-frame";
+    frame.title = tab.title;
+    frame.setAttribute(
+        "sandbox",
+        "allow-scripts allow-forms allow-popups allow-downloads allow-modals allow-pointer-lock"
+    );
+    frame.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; clipboard-read; clipboard-write");
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.style.cssText = "display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff";
 
-    const body = parsed.body || parsed.documentElement;
-    for (const child of body.childNodes) {
-        appendSafePageNode(child, tab.pageRoot, url);
+    const base = parsed.createElement("base");
+    base.href = url;
+    if (parsed.head) parsed.head.prepend(base);
+    else {
+        const head = parsed.createElement("head");
+        head.appendChild(base);
+        parsed.documentElement.prepend(head);
     }
+
+    // A page's own meta CSP can block this navigation bridge. The iframe's
+    // sandbox remains the security boundary; remove only meta CSP declarations.
+    parsed.querySelectorAll('meta[http-equiv="Content-Security-Policy" i]').forEach(node => node.remove());
+
+    const bridge = parsed.createElement("script");
+    bridge.textContent = `
+      (() => {
+        const send = (url, newTab = false) =>
+          parent.postMessage({ type: "clayium:navigate", url, newTab }, "*");
+
+        document.addEventListener("click", event => {
+          const link = event.target && event.target.closest
+            ? event.target.closest("a[href]") : null;
+          if (!link || event.defaultPrevented || event.button !== 0 ||
+              event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+          const target = (link.getAttribute("target") || "").toLowerCase();
+          if (target === "_blank") {
+            event.preventDefault();
+            send(link.href, true);
+            return;
+          }
+          if (target && target !== "_self") return;
+
+          const next = new URL(link.href, location.href);
+          if (!["http:", "https:"].includes(next.protocol)) return;
+          if (next.origin === location.origin &&
+              next.pathname === location.pathname &&
+              next.search === location.search && next.hash) return;
+
+          event.preventDefault();
+          send(next.href, false);
+        }, true);
+
+        document.addEventListener("submit", event => {
+          const form = event.target;
+          if (!(form instanceof HTMLFormElement)) return;
+          const method = (form.method || "get").toLowerCase();
+          if (method !== "get") return;
+          event.preventDefault();
+          const target = new URL(form.action || location.href, location.href);
+          const values = new FormData(form);
+          for (const [key, value] of values.entries()) {
+            if (typeof value === "string") target.searchParams.append(key, value);
+          }
+          send(target.href, false);
+        }, true);
+
+        try {
+          const originalOpen = window.open;
+          window.open = function(url, name, features) {
+            if (url) send(new URL(url, location.href).href, true);
+            return null;
+          };
+        } catch {}
+      })();
+    `;
+    parsed.head.prepend(bridge);
+
+    tab.pageFrame = frame;
+    installClayiumFrameBridge(tab, frame);
+    tab.pageRoot.appendChild(frame);
+    frame.srcdoc = "<!DOCTYPE html>\\n" + parsed.documentElement.outerHTML;
 
     updatePageTitle(tab);
 }
