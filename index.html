@@ -1245,13 +1245,10 @@ const GITHUB_ICON =
 const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
-/* Google only shows its search results inside another page when the
-   request carries igu=1, the same as the homepage. */
-
 const ENGINES = {
-    Google: query => "https://www.google.com/search?q=" + query + "&igu=1",
-    Bing: query => "https://www.bing.com/search?q=" + query,
-    DuckDuckGo: query => "https://duckduckgo.com/?q=" + query
+    Google: "https://www.google.com/search?q=",
+    Bing: "https://www.bing.com/search?q=",
+    DuckDuckGo: "https://duckduckgo.com/?q="
 };
 
 const DEFAULT_SITES = [
@@ -1916,20 +1913,23 @@ function resolveURL(input) {
         return "https://" + value;
     }
 
-    return (ENGINES[settings.engine] || ENGINES.Google)(encodeURIComponent(value));
+    return (ENGINES[settings.engine] || ENGINES.Google)
+        + encodeURIComponent(value);
 }
 
-/* Google only shows its homepage inside another page when the request
-   carries igu=1, so it is added to the address just like the homepage
-   and the search engine addresses. */
+/* Google only shows its homepage and search results inside another
+   page when the address carries igu=1. That matters for a frame that
+   loads Google directly; a page drawn from Wisp is not framed, and
+   Google's igu=1 pages misbehave there, so the address is left alone
+   on the Wisp path. */
 
-function googleEmbedURL(url) {
+function googleFrameURL(url) {
     try {
         const target = new URL(url);
 
         if (
             (target.hostname === "google.com" || target.hostname === "www.google.com") &&
-            (target.pathname === "/" || target.pathname === "") &&
+            (target.pathname === "/" || target.pathname === "" || target.pathname === "/search") &&
             !target.searchParams.has("igu")
         ) {
             target.searchParams.set("igu", "1");
@@ -2208,7 +2208,7 @@ function navigate(input, replace = false, selectedTab = null) {
 
     if (!tab) return;
 
-    const url = googleEmbedURL(resolveURL(input));
+    const url = resolveURL(input);
 
     if (!url) {
         setStatus("Invalid URL or search.");
@@ -2289,7 +2289,10 @@ function loadDirect(tab, url) {
     tab.usesSrcdoc = false;
 
     tab.frame.removeAttribute("srcdoc");
-    tab.frame.src = url;
+
+    /* Google asks for igu=1 when it is loaded straight into a frame. */
+
+    tab.frame.src = googleFrameURL(url);
 }
 
 function moveHistory(direction) {
@@ -5098,27 +5101,50 @@ const WISP_PAGE_SCRIPT = `
         send({type: "navigate", url: url, newTab: anchor.target === "_blank"});
     }, true);
 
-    document.addEventListener("submit", function (event) {
-        var form = event.target;
+    function formURL(form) {
+        if (!form || !form.getAttribute) return null;
 
-        if (!form || !form.getAttribute) return;
-
-        var method = (form.getAttribute("method") || "get").toLowerCase();
-
-        if (method !== "get") return;
+        if ((form.getAttribute("method") || "get").toLowerCase() !== "get") {
+            return null;
+        }
 
         var url = webURL(form.getAttribute("action") || document.baseURI);
 
-        if (!url) return;
-
-        event.preventDefault();
+        if (!url) return null;
 
         var query = new URLSearchParams(new FormData(form)).toString();
 
         if (query) url += (url.indexOf("?") === -1 ? "?" : "&") + query;
 
+        return url;
+    }
+
+    document.addEventListener("submit", function (event) {
+        var url = formURL(event.target);
+
+        if (!url) return;
+
+        event.preventDefault();
+
         send({type: "navigate", url: url});
     }, true);
+
+    /* A form submitted by a script raises no submit event (search
+       boxes that call form.submit() themselves, for example). */
+
+    var nativeSubmit = HTMLFormElement.prototype.submit;
+
+    HTMLFormElement.prototype.submit = function () {
+        var url = formURL(this);
+
+        if (url) {
+            send({type: "navigate", url: url});
+
+            return;
+        }
+
+        return nativeSubmit.apply(this, arguments);
+    };
 
     window.open = function (value) {
         var url = value ? webURL(String(value)) : null;
@@ -5127,6 +5153,26 @@ const WISP_PAGE_SCRIPT = `
 
         return null;
     };
+
+    /* Pages whose scripts move the page themselves (a search box that
+       sets location, for example) are caught here, where the browser
+       lets a page listen for its own navigations. */
+
+    var navigation = window.navigation;
+
+    if (navigation && typeof navigation.addEventListener === "function") {
+        navigation.addEventListener("navigate", function (event) {
+            if (!event.cancelable || event.hashChange) return;
+
+            var url = webURL(event.destination.url);
+
+            if (!url) return;
+
+            event.preventDefault();
+
+            send({type: "navigate", url: url});
+        });
+    }
 
     var lastTitle = null;
 
