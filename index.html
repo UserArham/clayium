@@ -1809,7 +1809,7 @@ let clayiumNetworkMode = "starting";
 
 function isClayiumHTTP2Error(error) {
     const message = String(error?.stack || error?.message || error || "");
-    return /http\\s*\/??\\s*2|http2|protocol_error|streamid\\(/i.test(message);
+    return /http2|protocol_error|streamid\(/i.test(message);
 }
 
 async function fetchClayiumPage(url, forceHTTP1 = false) {
