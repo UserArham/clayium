@@ -2222,33 +2222,43 @@ async function initializeClayiumNetwork() {
         const client = new EpoxyClient(CLAYIUM_WISP_URL, options);
         client.redirect_limit = 15;
 
-        // HTTP/1-only fallback for servers or routes that reset HTTP/2 streams.
-        const epoxyHTTP1 = await import(
-            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal-bundled"
-        );
-        if (
-            typeof epoxyHTTP1.default !== "function" ||
-            typeof epoxyHTTP1.EpoxyClient !== "function" ||
-            typeof epoxyHTTP1.EpoxyClientOptions !== "function"
-        ) {
-            throw new Error("The Epoxy HTTP/1 fallback module did not expose its expected client API.");
-        }
-
-        await epoxyHTTP1.default();
-
-        const http1Options = new epoxyHTTP1.EpoxyClientOptions();
-        http1Options.user_agent = navigator.userAgent;
-        http1Options.wisp_v2 = true;
-
-        const http1Client = new epoxyHTTP1.EpoxyClient(CLAYIUM_WISP_URL, http1Options);
-        http1Client.redirect_limit = 15;
-
-        // Both clients use the same Wisp relay; the fallback is selected only
-        // when the full client's HTTP/2 request fails with a protocol error.
+        // Publish the working primary client before attempting the optional fallback.
+        // A fallback import or initialization error must never disable the primary.
         clayiumEpoxyClient = client;
-        clayiumEpoxyHTTP1Client = http1Client;
+        clayiumEpoxyHTTP1Client = null;
         clayiumNetworkMode = "wisp";
-        setStatus("Wisp ready · HTTP/1.1 + HTTP/2 with fallback.");
+        setStatus("Wisp ready · HTTP/1.1 + HTTP/2. Initializing HTTP/1 fallback…");
+
+        try {
+            const epoxyHTTP1 = await import(
+                "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal-bundled"
+            );
+
+            if (
+                typeof epoxyHTTP1.default !== "function" ||
+                typeof epoxyHTTP1.EpoxyClient !== "function" ||
+                typeof epoxyHTTP1.EpoxyClientOptions !== "function"
+            ) {
+                throw new Error("The Epoxy HTTP/1 fallback module did not expose its expected client API.");
+            }
+
+            await epoxyHTTP1.default();
+
+            const http1Options = new epoxyHTTP1.EpoxyClientOptions();
+            http1Options.user_agent = navigator.userAgent;
+            http1Options.wisp_v2 = true;
+
+            const http1Client = new epoxyHTTP1.EpoxyClient(CLAYIUM_WISP_URL, http1Options);
+            http1Client.redirect_limit = 15;
+
+            clayiumEpoxyHTTP1Client = http1Client;
+            setStatus("Wisp ready · HTTP/1.1 + HTTP/2 with HTTP/1 fallback.");
+        } catch (fallbackError) {
+            // Keep the full dual-protocol client online if the optional fallback
+            // cannot initialize in this browser/runtime.
+            console.warn("Clayium: HTTP/1 fallback unavailable; keeping the primary client.", fallbackError);
+            setStatus("Wisp ready · HTTP/1.1 + HTTP/2 (fallback unavailable).");
+        }
     } catch (error) {
         clayiumEpoxyClient = null;
         clayiumNetworkMode = "offline";
