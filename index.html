@@ -1803,10 +1803,16 @@ function createPage(tab) {
 
 const CLAYIUM_WISP_URL = "wss://anura.pro/";
 let clayiumEpoxyClient = null;
+let clayiumEpoxyHTTP1Client = null;
 let clayiumEpoxyReady = null;
 let clayiumNetworkMode = "starting";
 
-async function fetchClayiumPage(url) {
+function isClayiumHTTP2Error(error) {
+    const message = String(error?.stack || error?.message || error || "");
+    return /http\\s*\/??\\s*2|http2|protocol_error|streamid\\(/i.test(message);
+}
+
+async function fetchClayiumPage(url, forceHTTP1 = false) {
     if (window.anura?.net?.fetch) {
         clayiumNetworkMode = "anura";
         return window.anura.net.fetch(url);
@@ -1818,11 +1824,26 @@ async function fetchClayiumPage(url) {
 
     await clayiumEpoxyReady;
 
+    if (forceHTTP1) {
+        if (!clayiumEpoxyHTTP1Client) {
+            throw new Error("The HTTP/1 fallback client is unavailable.");
+        }
+        return clayiumEpoxyHTTP1Client.fetch(url);
+    }
+
     if (!clayiumEpoxyClient) {
         throw new Error("The standalone Wisp/TLS client is unavailable.");
     }
 
-    return clayiumEpoxyClient.fetch(url);
+    try {
+        return await clayiumEpoxyClient.fetch(url);
+    } catch (error) {
+        if (!isClayiumHTTP2Error(error) || !clayiumEpoxyHTTP1Client) {
+            throw error;
+        }
+        console.warn("Clayium: HTTP/2 request failed; retrying over HTTP/1.1.", error);
+        return clayiumEpoxyHTTP1Client.fetch(url);
+    }
 }
 
 const SAFE_PAGE_TAGS = new Set([
@@ -2114,7 +2135,23 @@ async function loadPage(tab, url, redirectCount = 0) {
             throw new Error("HTTP " + response.status + " from " + new URL(url).hostname);
         }
 
-        let html = await response.text();
+        let html;
+        try {
+            html = await response.text();
+        } catch (error) {
+            // Some HTTP/2 resets happen while the response body is streaming,
+            // after fetch() has already returned response headers.
+            if (!isClayiumHTTP2Error(error) || window.anura?.net?.fetch) {
+                throw error;
+            }
+
+            console.warn("Clayium: HTTP/2 response stream failed; retrying this page over HTTP/1.1.", error);
+            const fallbackResponse = await fetchClayiumPage(url, true);
+            if (!fallbackResponse.ok) {
+                throw new Error("HTTP " + fallbackResponse.status + " from " + new URL(url).hostname + " (HTTP/1.1 retry)");
+            }
+            html = await fallbackResponse.text();
+        }
         if (tab.loadToken !== token) return;
 
         // Some proxy responses wrap HTML as a JSON string or preserve escaped
@@ -2157,10 +2194,11 @@ async function initializeClayiumNetwork() {
     }
 
     try {
-        setStatus("Loading HTTP/1-compatible Wisp + TLS engine…");
+        setStatus("Loading dual-protocol Wisp + TLS engine…");
 
+        // Primary client: negotiates HTTP/1.1 or HTTP/2 with each destination.
         const epoxy = await import(
-            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal-bundled"
+            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/epoxy-bundled"
         );
 
         const initEpoxy = epoxy.default;
@@ -2172,7 +2210,7 @@ async function initializeClayiumNetwork() {
             typeof EpoxyClient !== "function" ||
             typeof EpoxyClientOptions !== "function"
         ) {
-            throw new Error("The Epoxy TLS module did not expose its expected client API.");
+            throw new Error("The full Epoxy TLS module did not expose its expected client API.");
         }
 
         await initEpoxy();
@@ -2184,11 +2222,33 @@ async function initializeClayiumNetwork() {
         const client = new EpoxyClient(CLAYIUM_WISP_URL, options);
         client.redirect_limit = 15;
 
-        // EpoxyClient connects to the Wisp relay when fetch() is used.
-        // EpoxyClient does not expose replace_stream_provider().
+        // HTTP/1-only fallback for servers or routes that reset HTTP/2 streams.
+        const epoxyHTTP1 = await import(
+            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal-bundled"
+        );
+        if (
+            typeof epoxyHTTP1.default !== "function" ||
+            typeof epoxyHTTP1.EpoxyClient !== "function" ||
+            typeof epoxyHTTP1.EpoxyClientOptions !== "function"
+        ) {
+            throw new Error("The Epoxy HTTP/1 fallback module did not expose its expected client API.");
+        }
+
+        await epoxyHTTP1.default();
+
+        const http1Options = new epoxyHTTP1.EpoxyClientOptions();
+        http1Options.user_agent = navigator.userAgent;
+        http1Options.wisp_v2 = true;
+
+        const http1Client = new epoxyHTTP1.EpoxyClient(CLAYIUM_WISP_URL, http1Options);
+        http1Client.redirect_limit = 15;
+
+        // Both clients use the same Wisp relay; the fallback is selected only
+        // when the full client's HTTP/2 request fails with a protocol error.
         clayiumEpoxyClient = client;
+        clayiumEpoxyHTTP1Client = http1Client;
         clayiumNetworkMode = "wisp";
-        setStatus("Wisp client initialized · HTTP/1 HTTPS/TLS ready.");
+        setStatus("Wisp ready · HTTP/1.1 + HTTP/2 with fallback.");
     } catch (error) {
         clayiumEpoxyClient = null;
         clayiumNetworkMode = "offline";
