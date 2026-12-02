@@ -2034,12 +2034,11 @@ async function initializeClayiumNetwork() {
         const client = new EpoxyClient(CLAYIUM_WISP_URL, options);
         client.redirect_limit = 15;
 
-        setStatus("Connecting to Wisp relay…");
-        await client.replace_stream_provider();
-
+        // EpoxyClient connects to the Wisp relay when fetch() is used.
+        // EpoxyClient does not expose replace_stream_provider().
         clayiumEpoxyClient = client;
         clayiumNetworkMode = "wisp";
-        setStatus("Wisp connected · HTTPS/TLS enabled.");
+        setStatus("Wisp client initialized · HTTPS/TLS ready.");
     } catch (error) {
         clayiumEpoxyClient = null;
         clayiumNetworkMode = "offline";
