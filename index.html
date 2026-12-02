@@ -1777,184 +1777,9 @@ function createPage(tab) {
 /* NETWORK + SAFE HTML RENDERING */
 
 const CLAYIUM_WISP_URL = "wss://anura.pro";
-let clayiumWisp = null;
-let clayiumWispReady = null;
-let clayiumWispModule = null;
+let clayiumEpoxyClient = null;
+let clayiumEpoxyReady = null;
 let clayiumNetworkMode = "starting";
-
-function setNetworkStatus(message) {
-    const current = $("status-left").textContent;
-    setStatus(message || current);
-}
-
-function concatBytes(chunks) {
-    const size = chunks.reduce((total, part) => total + part.length, 0);
-    const output = new Uint8Array(size);
-    let offset = 0;
-    for (const part of chunks) {
-        output.set(part, offset);
-        offset += part.length;
-    }
-    return output;
-}
-
-function decodeChunkedBody(bytes) {
-    const output = [];
-    let cursor = 0;
-
-    while (cursor < bytes.length) {
-        let lineEnd = cursor;
-        while (
-            lineEnd + 1 < bytes.length &&
-            !(bytes[lineEnd] === 13 && bytes[lineEnd + 1] === 10)
-        ) lineEnd++;
-
-        if (lineEnd + 1 >= bytes.length) {
-            throw new Error("Incomplete chunked HTTP response.");
-        }
-
-        const sizeLine = new TextDecoder().decode(bytes.slice(cursor, lineEnd));
-        const size = parseInt(sizeLine.split(";")[0].trim(), 16);
-        if (!Number.isFinite(size) || size < 0) {
-            throw new Error("Invalid chunk size in HTTP response.");
-        }
-
-        cursor = lineEnd + 2;
-        if (size === 0) break;
-        if (cursor + size + 2 > bytes.length) {
-            throw new Error("Incomplete HTTP response body.");
-        }
-
-        output.push(bytes.slice(cursor, cursor + size));
-        cursor += size + 2;
-    }
-
-    const total = output.reduce((n, part) => n + part.length, 0);
-    const body = new Uint8Array(total);
-    let offset = 0;
-    for (const part of output) {
-        body.set(part, offset);
-        offset += part.length;
-    }
-    return body;
-}
-
-async function fetchOverWisp(url) {
-    const target = new URL(url);
-
-    if (target.protocol !== "http:") {
-        throw new Error(
-            "Standalone Wisp mode currently supports HTTP only. HTTPS needs a TLS-capable HTTP proxy; Wisp alone is a TCP tunnel."
-        );
-    }
-
-    if (!clayiumWispReady) {
-        throw new Error("Wisp is not connected yet.");
-    }
-
-    await clayiumWispReady;
-
-    const port = Number(target.port || 80);
-    const stream = clayiumWisp.create_stream(target.hostname, port);
-
-    return new Promise((resolve, reject) => {
-        const chunks = [];
-        let settled = false;
-        const timeout = setTimeout(() => {
-            try { stream.close(); } catch {}
-            finish(new Error("The Wisp request timed out."));
-        }, 20000);
-
-        const finish = error => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timeout);
-
-            if (error) {
-                reject(error);
-                return;
-            }
-
-            try {
-                const raw = concatBytes(chunks);
-                let split = -1;
-
-                for (let i = 0; i <= raw.length - 4; i++) {
-                    if (
-                        raw[i] === 13 && raw[i + 1] === 10 &&
-                        raw[i + 2] === 13 && raw[i + 3] === 10
-                    ) {
-                        split = i;
-                        break;
-                    }
-                }
-
-                if (split < 0) {
-                    throw new Error("The HTTP server returned an incomplete response.");
-                }
-
-                const headers = new TextDecoder().decode(raw.slice(0, split));
-                const body = raw.slice(split + 4);
-                const headerLines = headers.split("\r\n");
-                const statusLine = headerLines.shift() || "";
-                const statusCode = Number(statusLine.split(" ")[1]);
-
-                if (!Number.isFinite(statusCode)) {
-                    throw new Error("The HTTP server returned an invalid status line.");
-                }
-
-                const responseHeaders = {};
-                for (const line of headerLines) {
-                    const colon = line.indexOf(":");
-                    if (colon > 0) {
-                        responseHeaders[line.slice(0, colon).trim().toLowerCase()] =
-                            line.slice(colon + 1).trim();
-                    }
-                }
-
-                const decodedBody =
-                    (responseHeaders["transfer-encoding"] || "").toLowerCase().includes("chunked")
-                        ? decodeChunkedBody(body)
-                        : body;
-
-                resolve({
-                    ok: statusCode >= 200 && statusCode < 300,
-                    status: statusCode,
-                    headers: {
-                        get: name => responseHeaders[String(name).toLowerCase()] || null
-                    },
-                    text: async () => new TextDecoder().decode(decodedBody),
-                    arrayBuffer: async () => decodedBody.buffer.slice(
-                        decodedBody.byteOffset,
-                        decodedBody.byteOffset + decodedBody.byteLength
-                    )
-                });
-            } catch (parseError) {
-                reject(parseError);
-            }
-        };
-
-        stream.onmessage = data => {
-            chunks.push(data instanceof Uint8Array ? data : new Uint8Array(data));
-        };
-        stream.onclose = () => finish();
-        stream.onerror = () => finish(new Error("The Wisp TCP stream failed."));
-
-        const request =
-            "GET " + (target.pathname || "/") + target.search + " HTTP/1.1\r\n" +
-            "Host: " + target.host + "\r\n" +
-            "User-Agent: Clayium/112.6\r\n" +
-            "Accept: text/html,application/xhtml+xml,text/plain,*/*\r\n" +
-            "Accept-Encoding: identity\r\n" +
-            "Connection: close\r\n\r\n";
-
-        try {
-            stream.send(new TextEncoder().encode(request));
-        } catch (sendError) {
-            finish(sendError);
-        }
-    });
-}
 
 async function fetchClayiumPage(url) {
     if (window.anura?.net?.fetch) {
@@ -1962,7 +1787,17 @@ async function fetchClayiumPage(url) {
         return window.anura.net.fetch(url);
     }
 
-    return fetchOverWisp(url);
+    if (!clayiumEpoxyReady) {
+        throw new Error("The standalone Wisp/TLS connection is not ready.");
+    }
+
+    await clayiumEpoxyReady;
+
+    if (!clayiumEpoxyClient) {
+        throw new Error("The standalone Wisp/TLS client is unavailable.");
+    }
+
+    return clayiumEpoxyClient.fetch(url);
 }
 
 const SAFE_PAGE_TAGS = new Set([
@@ -2162,7 +1997,7 @@ async function loadPage(tab, url, redirectCount = 0) {
     }
 }
 
-/* WISP CONNECTION */
+/* WISP + TLS CONNECTION */
 
 async function initializeClayiumNetwork() {
     if (window.anura?.net?.fetch) {
@@ -2172,48 +2007,52 @@ async function initializeClayiumNetwork() {
     }
 
     try {
-        const module = await import(
-            "https://esm.sh/@mercuryworkshop/wisp-js@0.5.4/client"
+        setStatus("Loading standalone Wisp + TLS engine…");
+
+        const epoxy = await import(
+            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/epoxy-bundled"
         );
-        clayiumWispModule = module.client || module;
-        clayiumWisp = new clayiumWispModule.ClientConnection(CLAYIUM_WISP_URL);
 
-        clayiumWispReady = new Promise((resolve, reject) => {
-            const timeout = setTimeout(
-                () => reject(new Error("Wisp connection timed out.")),
-                12000
-            );
+        const initEpoxy = epoxy.default;
+        const EpoxyClient = epoxy.EpoxyClient;
+        const EpoxyClientOptions = epoxy.EpoxyClientOptions;
 
-            clayiumWisp.onopen = () => {
-                clearTimeout(timeout);
-                clayiumNetworkMode = "wisp";
-                setStatus("Wisp connected · standalone HTTP mode.");
-                resolve();
-            };
+        if (
+            typeof initEpoxy !== "function" ||
+            typeof EpoxyClient !== "function" ||
+            typeof EpoxyClientOptions !== "function"
+        ) {
+            throw new Error("The Epoxy TLS module did not expose its expected client API.");
+        }
 
-            clayiumWisp.onerror = () => {
-                clearTimeout(timeout);
-                reject(new Error("Could not connect to the Wisp server."));
-            };
+        await initEpoxy();
 
-            clayiumWisp.onclose = () => {
-                if (clayiumNetworkMode === "wisp") {
-                    clayiumNetworkMode = "offline";
-                    setStatus("Wisp disconnected.");
-                }
-            };
-        });
+        const options = new EpoxyClientOptions();
+        options.user_agent = navigator.userAgent;
+        options.wisp_v2 = true;
 
-        await clayiumWispReady;
+        const client = new EpoxyClient(CLAYIUM_WISP_URL, options);
+        client.redirect_limit = 15;
+
+        setStatus("Connecting to Wisp relay…");
+        await client.replace_stream_provider();
+
+        clayiumEpoxyClient = client;
+        clayiumNetworkMode = "wisp";
+        setStatus("Wisp connected · HTTPS/TLS enabled.");
     } catch (error) {
+        clayiumEpoxyClient = null;
         clayiumNetworkMode = "offline";
-        setStatus("Network unavailable: " + error.message);
+        setStatus("Network unavailable: " + (error?.message || error));
+        console.error("Clayium Wisp/TLS initialization failed:", error);
     }
 }
 
-initializeClayiumNetwork();
+clayiumEpoxyReady = initializeClayiumNetwork();
 
 /* TAB MANAGEMENT */
+
+
 
 function createTab(
     url = settings.homepage || GOOGLE_HOME,
