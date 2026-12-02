@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 112.7.3320.0002</title>
+<title>Clayium 112.7.3320.0003</title>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -947,7 +947,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 112.7.3320.0002
+            Clayium 112.7.3320.0003
         </div>
 
         <div class="title-bar-controls">
@@ -1198,7 +1198,7 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 112.7.3320.0002</p>
+        <p class="status-bar-field">Clayium 112.7.3320.0003</p>
     </div>
 
 </div>
@@ -1212,7 +1212,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 112.7.3320.0002
+                Clayium 112.7.3320.0003
             </div>
         </div>
 
@@ -1234,15 +1234,13 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "112.7.3320.0002";
+const BROWSER_VERSION = "112.7.3320.0003";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 /* Bing is the home page and search engine; Google blocks searches
    that come from a Wisp server, so it is only one of the choices. */
 
 const DEFAULT_HOMEPAGE = "https://www.bing.com/";
-
-const LEGACY_GOOGLE_HOME = "https://www.google.com/?igu=1";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1324,10 +1322,23 @@ let settings = {
    unless the home page was changed, in which case Google stays the
    search engine as it may have been chosen on purpose. */
 
-if (settings.homepage === LEGACY_GOOGLE_HOME) {
+if (isGoogleHome(settings.homepage)) {
     settings.homepage = DEFAULT_HOMEPAGE;
 
     if (settings.engine === "Google") settings.engine = "Bing";
+}
+
+function isGoogleHome(url) {
+    try {
+        const target = new URL(url);
+
+        return (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.pathname === "/" || target.pathname === "")
+        );
+    } catch {
+        return false;
+    }
 }
 
 const iconCache = new Map();

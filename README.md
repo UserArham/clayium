@@ -38,4 +38,4 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 112.7.3320.0002
+Version: 112.7.3320.0003
