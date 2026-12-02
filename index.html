@@ -2132,15 +2132,11 @@ async function loadPage(tab, url, redirectCount = 0) {
                 }
             } catch {}
         }
-        if (
-            !html.includes("\n") &&
-            html.includes("\\n") &&
-            (html.trimStart().startsWith("<") || html.trimStart().startsWith("\\"))
-        ) {
+        if (html.includes("\\n<") || html.includes(">\\n")) {
             html = html
-                .split("\\r\\n").join("\n")
-                .split("\\n").join("\n")
-                .split("\\r").join("\n");
+                .split("\\r\\n<").join("\n<")
+                .split("\\n<").join("\n<")
+                .split(">\\n").join(">\n");
         }
 
         renderPageHTML(tab, html, url);
