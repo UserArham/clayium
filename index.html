@@ -1237,7 +1237,12 @@ const $ = id => document.getElementById(id);
 const BROWSER_VERSION = "112.7.3320.0002";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
-const GOOGLE_HOME = "https://www.google.com/?igu=1";
+/* Bing is the home page and search engine; Google blocks searches
+   that come from a Wisp server, so it is only one of the choices. */
+
+const DEFAULT_HOMEPAGE = "https://www.bing.com/";
+
+const LEGACY_GOOGLE_HOME = "https://www.google.com/?igu=1";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1246,13 +1251,13 @@ const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
 const ENGINES = {
-    Google: "https://www.google.com/search?q=",
     Bing: "https://www.bing.com/search?q=",
-    DuckDuckGo: "https://duckduckgo.com/?q="
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Google: "https://www.google.com/search?q="
 };
 
 const DEFAULT_SITES = [
-    ["Google", GOOGLE_HOME],
+    ["Bing", DEFAULT_HOMEPAGE],
     ["YouTube", "https://www.youtube.com"],
     ["GitHub", "https://github.com"],
     ["Wikipedia", "https://www.wikipedia.org"],
@@ -1308,12 +1313,22 @@ let bookmarks = load("clayium_bookmarks", []);
 let downloads = load("clayium_downloads", []);
 
 let settings = {
-    engine: "Google",
-    homepage: GOOGLE_HOME,
+    engine: "Bing",
+    homepage: DEFAULT_HOMEPAGE,
     wispURL: DEFAULT_WISP_URL,
     autoVPN: false,
     ...load("clayium_settings", {})
 };
+
+/* Settings saved while Google was still the default move to Bing,
+   unless the home page was changed, in which case Google stays the
+   search engine as it may have been chosen on purpose. */
+
+if (settings.homepage === LEGACY_GOOGLE_HOME) {
+    settings.homepage = DEFAULT_HOMEPAGE;
+
+    if (settings.engine === "Google") settings.engine = "Bing";
+}
 
 const iconCache = new Map();
 
@@ -1773,7 +1788,7 @@ function createIncognitoTab() {
     closePanel();
 
     createTab(
-        settings.homepage || GOOGLE_HOME,
+        settings.homepage || DEFAULT_HOMEPAGE,
         {incognito: true}
     );
 
@@ -1913,7 +1928,7 @@ function resolveURL(input) {
         return "https://" + value;
     }
 
-    return (ENGINES[settings.engine] || ENGINES.Google)
+    return (ENGINES[settings.engine] || ENGINES.Bing)
         + encodeURIComponent(value);
 }
 
@@ -2038,7 +2053,7 @@ function createFrame(tab) {
 /* TAB MANAGEMENT */
 
 function createTab(
-    url = settings.homepage || GOOGLE_HOME,
+    url = settings.homepage || DEFAULT_HOMEPAGE,
     options = {}
 ) {
     const tab = {
@@ -2185,7 +2200,7 @@ function closeTab(id) {
 
     if (!tabs.length) {
         activeId = null;
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
         return;
     }
 
@@ -2310,7 +2325,7 @@ function moveHistory(direction) {
 }
 
 function goHome() {
-    navigate(settings.homepage || GOOGLE_HOME);
+    navigate(settings.homepage || DEFAULT_HOMEPAGE);
 }
 
 function reloadPage() {
@@ -3067,9 +3082,9 @@ function showSettings() {
             <label for="engine">Default search engine</label>
 
             <select id="engine">
-                <option>Google</option>
                 <option>Bing</option>
                 <option>DuckDuckGo</option>
+                <option>Google</option>
             </select>
 
             <label for="homepage-setting">Homepage URL</label>
@@ -3232,8 +3247,8 @@ function showSettings() {
     };
 
     $("reset-settings").onclick = () => {
-        settings.engine = "Google";
-        settings.homepage = GOOGLE_HOME;
+        settings.engine = "Bing";
+        settings.homepage = DEFAULT_HOMEPAGE;
         settings.wispURL = DEFAULT_WISP_URL;
 
         save("clayium_settings", settings);
@@ -3606,7 +3621,7 @@ $("reopen-browser").onclick = () => {
     $("browser").hidden = false;
 
     if (!tabs.length) {
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
     }
 };
 
@@ -5697,7 +5712,7 @@ function openInitialTabs() {
         : null;
 
     if (!session || !session.tabs.length) {
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
         return;
     }
 
@@ -5712,7 +5727,7 @@ function openInitialTabs() {
     });
 
     if (!tabs.length) {
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
         return;
     }
 
