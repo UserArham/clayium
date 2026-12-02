@@ -2157,10 +2157,10 @@ async function initializeClayiumNetwork() {
     }
 
     try {
-        setStatus("Loading standalone Wisp + TLS engine…");
+        setStatus("Loading HTTP/1-compatible Wisp + TLS engine…");
 
         const epoxy = await import(
-            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/epoxy-bundled"
+            "https://esm.sh/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal-bundled"
         );
 
         const initEpoxy = epoxy.default;
@@ -2188,7 +2188,7 @@ async function initializeClayiumNetwork() {
         // EpoxyClient does not expose replace_stream_provider().
         clayiumEpoxyClient = client;
         clayiumNetworkMode = "wisp";
-        setStatus("Wisp client initialized · HTTPS/TLS ready.");
+        setStatus("Wisp client initialized · HTTP/1 HTTPS/TLS ready.");
     } catch (error) {
         clayiumEpoxyClient = null;
         clayiumNetworkMode = "offline";
