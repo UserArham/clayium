@@ -31,3 +31,7 @@ And so much more!
 ## Credits
 
 Credits © 2023-2026 Chromium.
+
+## Version
+
+Version: 112
