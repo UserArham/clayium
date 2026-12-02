@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 112.6.3314.948</title>
+<title>Clayium 112.7.3320.0003</title>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -753,6 +753,18 @@ body {
     min-height: 30px;
 }
 
+.settings-section input[type="text"][spellcheck="false"] {
+    font-family: Consolas, "Segoe UI", monospace;
+    font-size: 12px;
+}
+
+.settings-help {
+    margin: 6px 0 0;
+    color: #647c91;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 /* USER-AGENT CHECK WINDOW CONTENT */
 
 .ua-check {
@@ -935,7 +947,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 112.6.3314.948
+            Clayium 112.7.3320.0003
         </div>
 
         <div class="title-bar-controls">
@@ -1186,7 +1198,7 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 112.6.3314.948</p>
+        <p class="status-bar-field">Clayium 112.7.3320.0003</p>
     </div>
 
 </div>
@@ -1200,7 +1212,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 112.6.3314.948
+                Clayium 112.7.3320.0003
             </div>
         </div>
 
@@ -1222,10 +1234,13 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "112.6.3314.948";
+const BROWSER_VERSION = "112.7.3320.0003";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
-const GOOGLE_HOME = "https://www.google.com/?igu=1";
+/* Bing is the home page and search engine; Google blocks searches
+   that come from a Wisp server, so it is only one of the choices. */
+
+const DEFAULT_HOMEPAGE = "https://www.bing.com/";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1234,13 +1249,13 @@ const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
 const ENGINES = {
-    Google: "https://www.google.com/search?q=",
     Bing: "https://www.bing.com/search?q=",
-    DuckDuckGo: "https://duckduckgo.com/?q="
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Google: "https://www.google.com/search?q="
 };
 
 const DEFAULT_SITES = [
-    ["Google", GOOGLE_HOME],
+    ["Bing", DEFAULT_HOMEPAGE],
     ["YouTube", "https://www.youtube.com"],
     ["GitHub", "https://github.com"],
     ["Wikipedia", "https://www.wikipedia.org"],
@@ -1252,6 +1267,41 @@ const GLOBE =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#7199bb"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" stroke="white" fill="none"/></svg>'
 );
 
+const CLAYIUM_ICON = "https://i.postimg.cc/CRgv1Nmd/image.png";
+
+const CLAYIUM_REPOSITORY = "https://github.com/the-creative-master/clayium";
+
+/* Pages drawn by Clayium (experiments, error pages) quote this token in
+   their messages, so webpages shown in a frame cannot trigger Clayium
+   actions such as relaunching or changing experiments. */
+
+const PAGE_TOKEN = Math.random().toString(36).slice(2)
+    + Math.random().toString(36).slice(2);
+
+/* Wisp: websites are fetched through a Wisp server and drawn inside
+   Clayium, so websites that refuse to be embedded still work. TLS is
+   provided by epoxy-tls, loaded on demand. */
+
+const DEFAULT_WISP_URL = "wss://anura.pro";
+
+const WISP_TIMEOUT = 25000;
+
+const WISP_USER_AGENT =
+"Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 " +
+"(KHTML, like Gecko) Chrome/109.0.5414.120 Safari/537.36";
+
+/* epoxy-tls ships with Clayium so no CDN is needed; the copies on
+   npm's CDNs are only used when the page is opened from disk, where
+   modules cannot be loaded from the file system. */
+
+const WISP_MODULES = [
+    "wisp/epoxy-bundled.js",
+    "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js",
+    "https://unpkg.com/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js"
+];
+
+const WISP_TEST_URL = "https://example.com/";
+
 let tabs = [];
 let activeId = null;
 let nextId = 1;
@@ -1261,11 +1311,35 @@ let bookmarks = load("clayium_bookmarks", []);
 let downloads = load("clayium_downloads", []);
 
 let settings = {
-    engine: "Google",
-    homepage: GOOGLE_HOME,
+    engine: "Bing",
+    homepage: DEFAULT_HOMEPAGE,
+    wispURL: DEFAULT_WISP_URL,
     autoVPN: false,
     ...load("clayium_settings", {})
 };
+
+/* Settings saved while Google was still the default move to Bing,
+   unless the home page was changed, in which case Google stays the
+   search engine as it may have been chosen on purpose. */
+
+if (isGoogleHome(settings.homepage)) {
+    settings.homepage = DEFAULT_HOMEPAGE;
+
+    if (settings.engine === "Google") settings.engine = "Bing";
+}
+
+function isGoogleHome(url) {
+    try {
+        const target = new URL(url);
+
+        return (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.pathname === "/" || target.pathname === "")
+        );
+    } catch {
+        return false;
+    }
+}
 
 const iconCache = new Map();
 
@@ -1288,6 +1362,131 @@ function save(key, value) {
         setStatus("Storage unavailable or full.");
         return false;
     }
+}
+
+/* EXPERIMENTAL FLAGS (clayium://flags) */
+
+const FLAGS = [
+    {
+        id: "clayium-wisp",
+        name: "Wisp URL support",
+        description:
+            "Load websites through a Wisp server and draw them inside " +
+            "Clayium, so websites that refuse to be embedded still " +
+            "work. Clayium follows the links and search boxes inside " +
+            "such pages. The server address is set in Settings.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: true
+    },
+    {
+        id: "clayium-wisp-direct",
+        name: "Load embeddable websites directly",
+        description:
+            "Show websites that allow embedding straight in the frame, " +
+            "as Clayium always has, and use the Wisp server only for " +
+            "websites that refuse to be embedded. Links and search " +
+            "boxes inside such pages are not followed by Clayium.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: false
+    },
+    {
+        id: "clayium-wisp-fallback",
+        name: "Load directly when the Wisp server fails",
+        description:
+            "If the Wisp server cannot load a website, show the " +
+            "website as it would appear without Wisp instead of an " +
+            "error page.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: true
+    },
+    {
+        id: "clayium-wisp-user-agent",
+        name: "Identify as Chrome 109 on Windows 7 through Wisp",
+        description:
+            "Send Clayium's own user agent string to websites loaded " +
+            "through the Wisp server. Disable this to send the user " +
+            "agent of the browser running Clayium.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: true
+    },
+    {
+        id: "clayium-session-restore",
+        name: "Restore tabs after relaunch",
+        description:
+            "Reopen the tabs that were open when Clayium was " +
+            "relaunched, for example after changing experiments.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: true
+    },
+    {
+        id: "clayium-extensions",
+        name: "Native Chrome extensions",
+        description:
+            "Install and run Chrome extensions from the Chrome Web " +
+            "Store. Clayium is not a Chromium build, so extensions " +
+            "cannot run inside it.",
+        platforms: "Not available in this Clayium build",
+        supported: false,
+        enabled: false
+    },
+    {
+        id: "clayium-web-downloads",
+        name: "Save files from webpages",
+        description:
+            "Download files from websites inside Clayium. Downloads " +
+            "from the embedded webpage are handled by the browser " +
+            "running Clayium.",
+        platforms: "Not available in this Clayium build",
+        supported: false,
+        enabled: false
+    }
+];
+
+let flagOverrides = load("clayium_flags", {});
+
+if (!flagOverrides || typeof flagOverrides !== "object") {
+    flagOverrides = {};
+}
+
+/* Flags take effect on the next relaunch, so the browser keeps the
+   state it started with until then. */
+
+const activeFlags = new Set(
+    FLAGS.filter(flag => {
+        const override = flagOverrides[flag.id];
+
+        return override === "enabled"
+            ? true
+            : override === "disabled" ? false : flag.enabled;
+    }).map(flag => flag.id)
+);
+
+function flagEnabled(id) {
+    return activeFlags.has(id);
+}
+
+function setFlagOverride(id, value) {
+    const flag = FLAGS.find(item => item.id === id);
+
+    if (!flag || !flag.supported) return;
+
+    if (value === "enabled" || value === "disabled") {
+        flagOverrides[id] = value;
+    } else {
+        delete flagOverrides[id];
+    }
+
+    save("clayium_flags", flagOverrides);
+}
+
+function resetFlagOverrides() {
+    flagOverrides = {};
+    save("clayium_flags", flagOverrides);
 }
 
 function esc(value) {
@@ -1321,6 +1520,40 @@ function validWebURL(value) {
     } catch {
         return null;
     }
+}
+
+function validWispURL(value) {
+    const text = String(value || "").trim();
+
+    if (!/^wss?:\/\/\S+$/i.test(text)) return null;
+
+    try {
+        const url = new URL(text);
+
+        return ["ws:", "wss:"].includes(url.protocol) && url.hostname
+            ? text : null;
+    } catch {
+        return null;
+    }
+}
+
+/* CLAYIUM INTERNAL PAGES */
+
+function internalURL(value) {
+    const match = /^(?:clayium|about):(?:\/\/)?([a-z0-9._-]*)\/?$/i
+        .exec(String(value || "").trim());
+
+    if (!match || !match[1]) return null;
+
+    return "clayium://" + match[1].toLowerCase();
+}
+
+function isInternalURL(url) {
+    return String(url || "").startsWith("clayium://");
+}
+
+function internalPageName(url) {
+    return String(url || "").replace(/^clayium:\/\//i, "");
 }
 
 /* BOOKMARK DEDUPLICATION */
@@ -1566,7 +1799,7 @@ function createIncognitoTab() {
     closePanel();
 
     createTab(
-        settings.homepage || GOOGLE_HOME,
+        settings.homepage || DEFAULT_HOMEPAGE,
         {incognito: true}
     );
 
@@ -1645,6 +1878,11 @@ function toggleBookmark() {
         return;
     }
 
+    if (isInternalURL(tab.url)) {
+        setStatus("Clayium pages cannot be bookmarked.");
+        return;
+    }
+
     const key = bookmarkKey(tab.url);
 
     const existing = bookmarks.findIndex(
@@ -1686,6 +1924,10 @@ function resolveURL(input) {
 
     if (!value) return null;
 
+    const internal = internalURL(value);
+
+    if (internal) return internal;
+
     if (/^https?:\/\//i.test(value)) {
         return validWebURL(value);
     }
@@ -1697,13 +1939,45 @@ function resolveURL(input) {
         return "https://" + value;
     }
 
-    return (ENGINES[settings.engine] || ENGINES.Google)
+    return (ENGINES[settings.engine] || ENGINES.Bing)
         + encodeURIComponent(value);
+}
+
+/* Google only shows its homepage and search results inside another
+   page when the address carries igu=1. That matters for a frame that
+   loads Google directly; a page drawn from Wisp is not framed, and
+   Google's igu=1 pages misbehave there, so the address is left alone
+   on the Wisp path. */
+
+function googleFrameURL(url) {
+    try {
+        const target = new URL(url);
+
+        if (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.pathname === "/" || target.pathname === "" || target.pathname === "/search") &&
+            !target.searchParams.has("igu")
+        ) {
+            target.searchParams.set("igu", "1");
+
+            return target.href;
+        }
+    } catch {
+        // Not a web address.
+    }
+
+    return url;
 }
 
 /* PAGE TITLE */
 
 function fallbackTitle(url) {
+    if (isInternalURL(url)) {
+        const names = {flags: "Experiments", wisp: "Wisp"};
+
+        return names[internalPageName(url)] || "Clayium";
+    }
+
     try {
         const host = new URL(url).hostname.toLowerCase();
 
@@ -1734,7 +2008,11 @@ function updatePageTitle(tab) {
         // Cross-origin iframe security prevents reading the full title.
     }
 
-    tab.title = title || fallbackTitle(tab.url);
+    /* Pages drawn from srcdoc report their own title; the frame's
+       document is not readable from here. */
+
+    tab.title = title || (tab.usesSrcdoc
+        ? tab.title : fallbackTitle(tab.url));
 
     renderTabs();
 
@@ -1786,7 +2064,7 @@ function createFrame(tab) {
 /* TAB MANAGEMENT */
 
 function createTab(
-    url = settings.homepage || GOOGLE_HOME,
+    url = settings.homepage || DEFAULT_HOMEPAGE,
     options = {}
 ) {
     const tab = {
@@ -1799,6 +2077,8 @@ function createTab(
         favicon: GLOBE,
         iconStatus: "No site loaded",
         iconToken: 0,
+        loadId: 0,
+        usesSrcdoc: false,
         frame: null,
         article: null
     };
@@ -1931,7 +2211,7 @@ function closeTab(id) {
 
     if (!tabs.length) {
         activeId = null;
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
         return;
     }
 
@@ -1974,10 +2254,33 @@ function navigate(input, replace = false, selectedTab = null) {
 
     tab.url = url;
     tab.title = fallbackTitle(url);
+    tab.loadId++;
+
+    if (isInternalURL(url)) {
+        openInternalPage(tab, url);
+
+        renderTabs();
+
+        if (activeId === tab.id) {
+            $("address").value = url;
+            updateAddressIcon(tab);
+            refreshBookmarkStar();
+            updateIncognitoUI();
+
+            setStatus("Loaded: " + tab.title);
+        }
+
+        return;
+    }
+
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    tab.frame.src = url;
+    if (flagEnabled("clayium-wisp")) {
+        loadThroughWisp(tab, url);
+    } else {
+        loadDirect(tab, url);
+    }
 
     if (activeId === tab.id) {
         $("address").value = url;
@@ -2008,6 +2311,16 @@ function navigate(input, replace = false, selectedTab = null) {
     }
 }
 
+function loadDirect(tab, url) {
+    tab.usesSrcdoc = false;
+
+    tab.frame.removeAttribute("srcdoc");
+
+    /* Google asks for igu=1 when it is loaded straight into a frame. */
+
+    tab.frame.src = googleFrameURL(url);
+}
+
 function moveHistory(direction) {
     const tab = activeTab();
 
@@ -2023,7 +2336,7 @@ function moveHistory(direction) {
 }
 
 function goHome() {
-    navigate(settings.homepage || GOOGLE_HOME);
+    navigate(settings.homepage || DEFAULT_HOMEPAGE);
 }
 
 function reloadPage() {
@@ -2031,12 +2344,12 @@ function reloadPage() {
 
     if (!tab) return;
 
-    tab.frame.src = tab.url;
-
     setStatus(
         (tab.isIncognito ? "Incognito reloading: " : "Reloading: ")
         + tab.title
     );
+
+    navigate(tab.url, true, tab);
 }
 
 /* TOOLBAR */
@@ -2780,9 +3093,9 @@ function showSettings() {
             <label for="engine">Default search engine</label>
 
             <select id="engine">
-                <option>Google</option>
                 <option>Bing</option>
                 <option>DuckDuckGo</option>
+                <option>Google</option>
             </select>
 
             <label for="homepage-setting">Homepage URL</label>
@@ -2790,6 +3103,47 @@ function showSettings() {
             <input type="text"
                    id="homepage-setting"
                    value="${esc(settings.homepage)}">
+         </section>
+
+         <section class="settings-section">
+            <h4>Network</h4>
+
+            <label for="wisp-url-setting">Wisp server URL</label>
+
+            <input type="text"
+                   id="wisp-url-setting"
+                   value="${esc(settings.wispURL)}"
+                   placeholder="wss://anura.pro"
+                   spellcheck="false">
+
+            <p class="settings-help">
+                Websites are loaded through this Wisp server while Wisp
+                URL support is enabled. Default: wss://anura.pro
+            </p>
+
+            <p class="settings-help">
+                Wisp URL support: ${flagEnabled("clayium-wisp") ? "Enabled" : "Disabled"}
+            </p>
+
+            <div class="panel-actions">
+                <button id="wisp-test">Test Wisp server</button>
+                <button id="wisp-details">Details</button>
+            </div>
+
+            <p class="settings-help" id="wisp-test-result" hidden></p>
+         </section>
+
+         <section class="settings-section">
+            <h4>Experiments</h4>
+
+            <p class="settings-help">
+                Experimental features can be turned on by typing
+                clayium://flags in the address bar.
+            </p>
+
+            <div class="panel-actions">
+                <button id="settings-flags">Open clayium://flags</button>
+            </div>
          </section>
 
          <section class="settings-section">
@@ -2830,6 +3184,51 @@ function showSettings() {
     $("settings-export-history").onclick =
         () => exportJSON("clayium-history.json", historyData);
 
+    $("settings-flags").onclick = () => {
+        closePanel();
+
+        navigate("clayium://flags");
+    };
+
+    $("wisp-details").onclick = () => {
+        closePanel();
+
+        navigate("clayium://wisp");
+    };
+
+    $("wisp-test").onclick = async () => {
+        const button = $("wisp-test");
+        const result = $("wisp-test-result");
+
+        const wispURL = validWispURL($("wisp-url-setting").value);
+
+        if (!wispURL) {
+            setStatus("Enter a valid ws:// or wss:// Wisp server URL.");
+            return;
+        }
+
+        /* The server entered in the panel is the one that gets tested. */
+
+        settings.wispURL = wispURL;
+
+        save("clayium_settings", settings);
+
+        button.disabled = true;
+        result.hidden = false;
+        result.textContent = "Testing " + wispURL + "...";
+
+        const report = await wispSelfTest();
+
+        result.textContent = report.ok
+            ? "Wisp server " + wispURL + " is working. Websites load through it."
+            : "Not working (" + report.code + "): " + report.message
+              + " Open clayium://wisp for details.";
+
+        button.disabled = false;
+
+        setStatus(report.ok ? "Wisp server is working." : "Wisp test failed (" + report.code + ").");
+    };
+
     $("save-settings").onclick = () => {
         const homepage = validWebURL(
             $("homepage-setting").value.trim()
@@ -2840,8 +3239,16 @@ function showSettings() {
             return;
         }
 
+        const wispURL = validWispURL($("wisp-url-setting").value);
+
+        if (!wispURL) {
+            setStatus("Enter a valid ws:// or wss:// Wisp server URL.");
+            return;
+        }
+
         settings.engine = $("engine").value;
         settings.homepage = homepage;
+        settings.wispURL = wispURL;
 
         save("clayium_settings", settings);
 
@@ -2851,8 +3258,9 @@ function showSettings() {
     };
 
     $("reset-settings").onclick = () => {
-        settings.engine = "Google";
-        settings.homepage = GOOGLE_HOME;
+        settings.engine = "Bing";
+        settings.homepage = DEFAULT_HOMEPAGE;
+        settings.wispURL = DEFAULT_WISP_URL;
 
         save("clayium_settings", settings);
 
@@ -3224,7 +3632,7 @@ $("reopen-browser").onclick = () => {
     $("browser").hidden = false;
 
     if (!tabs.length) {
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
     }
 };
 
@@ -3291,10 +3699,2059 @@ document.addEventListener("keydown", event => {
     }
 });
 
+/* INTERNAL PAGES (clayium://) */
+
+function renderDocument(tab, html) {
+    tab.usesSrcdoc = true;
+
+    /* Keep exactly one of src or srcdoc on the frame so the browser
+       never navigates twice when switching between the two. */
+
+    tab.frame.removeAttribute("src");
+    tab.frame.srcdoc = html;
+}
+
+function openInternalPage(tab, url) {
+    const page = internalPageName(url);
+
+    tab.favicon = CLAYIUM_ICON;
+    tab.iconStatus = "Clayium";
+
+    if (page === "flags") {
+        tab.title = "Experiments";
+
+        renderDocument(tab, flagsPageHTML());
+    } else if (page === "wisp") {
+        tab.title = "Wisp";
+
+        renderDocument(tab, wispTestPageHTML());
+    } else {
+        tab.title = page;
+
+        renderDocument(tab, errorPageHTML({
+            title: page,
+            message: "The webpage at <strong>" + esc(url) + "</strong> " +
+                     "might be temporarily down or it may have moved " +
+                     "permanently to a new web address.",
+            code: "ERR_INVALID_URL"
+        }));
+    }
+
+    updateAddressIcon(tab);
+    updateTabIcon(tab);
+
+    renderTabs();
+}
+
+const FLAGS_PAGE_CSS = `
+html, body { margin: 0; padding: 0; }
+
+body {
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+body.has-restart { padding-bottom: 64px; }
+
+[hidden] { display: none !important; }
+
+a { color: #1a73e8; text-decoration: none; }
+
+a:hover { text-decoration: underline; }
+
+.container {
+    width: 700px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+header {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    width: 400px;
+    max-width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: #f1f3f4;
+    border-radius: 4px;
+    box-sizing: border-box;
+    cursor: text;
+}
+
+.search svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    fill: #5f6368;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: #202124;
+}
+
+.search input::placeholder { color: #5f6368; }
+
+button { font: inherit; }
+
+#reset {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#reset:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+#reset:active { background: #e8f0fe; }
+
+.title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 24px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+#version { color: #5f6368; font-size: 12px; }
+
+.warning { margin: 14px 0 0; }
+
+.warning-title { color: #d93025; }
+
+.beta { margin: 20px 0 0; }
+
+.tabs {
+    display: flex;
+    margin-top: 24px;
+    border-bottom: 1px solid #dadce0;
+}
+
+.tab {
+    flex: 1;
+    padding: 12px 0 10px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: #5f6368;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.tab:hover { color: #202124; }
+
+.tab.active,
+.tab.active:hover {
+    color: #1a73e8;
+    border-bottom-color: #1a73e8;
+}
+
+.flag {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8eaed;
+}
+
+.flag .text { flex: 1; min-width: 0; }
+
+.flag .name {
+    position: relative;
+    padding-left: 14px;
+    font-weight: 500;
+}
+
+.flag.is-new .name::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1a73e8;
+}
+
+.flag .description { margin-top: 2px; color: #5f6368; }
+
+.flag .id { margin-top: 2px; color: #5f6368; font-size: 12px; }
+
+.select { position: relative; flex-shrink: 0; }
+
+.select select {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 107px;
+    height: 36px;
+    margin: 0;
+    padding: 0 24px 0 8px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font: inherit;
+    text-align: center;
+    text-align-last: center;
+    cursor: pointer;
+}
+
+.select select:hover {
+    background: #f8fbff;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.select.changed select,
+.select.changed select:hover {
+    background: #1a73e8;
+    border-color: #1a73e8;
+    color: #fff;
+    box-shadow: none;
+}
+
+.select .arrow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    color: #1a73e8;
+    pointer-events: none;
+}
+
+.select .arrow::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -4px 0 0 -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    box-sizing: border-box;
+    transform: rotate(45deg);
+}
+
+.select.changed .arrow {
+    color: #fff;
+    background: #1967d2;
+    border-radius: 0 3px 3px 0;
+}
+
+.restart-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 0;
+    background: #fff;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.3);
+}
+
+#relaunch {
+    height: 36px;
+    padding: 0 24px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#relaunch:hover { background: #1967d2; border-color: #1967d2; }
+
+#no-results { margin: 20px 0 0; color: #5f6368; }
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const FLAGS_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var available = document.getElementById("available");
+    var unavailable = document.getElementById("unavailable");
+    var search = document.getElementById("search-input");
+    var restart = document.getElementById("restart");
+    var noResults = document.getElementById("no-results");
+    var changed = false;
+
+    function updateSelect(wrap) {
+        var select = wrap.querySelector("select");
+
+        wrap.classList.toggle("changed", select.value !== "default");
+    }
+
+    function markChanged() {
+        if (changed) return;
+
+        changed = true;
+
+        restart.hidden = false;
+        document.body.classList.add("has-restart");
+    }
+
+    function renderFlag(flag) {
+        var row = document.createElement("div");
+
+        row.className = "flag is-new";
+
+        row.setAttribute("data-search", (
+            flag.name + " " + flag.description + " " + flag.idText
+        ).toLowerCase());
+
+        var text = document.createElement("div");
+
+        text.className = "text";
+
+        var name = document.createElement("div");
+
+        name.className = "name";
+        name.textContent = flag.name;
+
+        var description = document.createElement("div");
+
+        description.className = "description";
+        description.textContent = flag.description;
+
+        var id = document.createElement("div");
+
+        id.className = "id";
+        id.textContent = flag.idText;
+
+        text.append(name, description, id);
+
+        row.appendChild(text);
+
+        if (flag.supported) {
+            var wrap = document.createElement("div");
+
+            wrap.className = "select";
+
+            var select = document.createElement("select");
+
+            select.setAttribute("aria-label", flag.name);
+
+            ["default", "enabled", "disabled"].forEach(function (value) {
+                var option = document.createElement("option");
+
+                option.value = value;
+                option.textContent =
+                    value.charAt(0).toUpperCase() + value.slice(1);
+
+                select.appendChild(option);
+            });
+
+            select.value = flag.value;
+
+            var arrow = document.createElement("span");
+
+            arrow.className = "arrow";
+
+            wrap.append(select, arrow);
+
+            updateSelect(wrap);
+
+            select.addEventListener("change", function () {
+                updateSelect(wrap);
+
+                markChanged();
+
+                send({type: "flag", id: flag.id, value: select.value});
+            });
+
+            row.appendChild(wrap);
+        }
+
+        return row;
+    }
+
+    FLAGS.forEach(function (flag) {
+        (flag.supported ? available : unavailable)
+            .appendChild(renderFlag(flag));
+    });
+
+    function filter() {
+        var query = search.value.trim().toLowerCase();
+
+        var panel = unavailable.hidden ? available : unavailable;
+
+        var visible = 0;
+
+        panel.querySelectorAll(".flag").forEach(function (row) {
+            var show = !query
+                || row.getAttribute("data-search").indexOf(query) !== -1;
+
+            row.hidden = !show;
+
+            if (show) visible++;
+        });
+
+        noResults.hidden = visible !== 0;
+    }
+
+    search.addEventListener("input", filter);
+
+    document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            document.querySelectorAll(".tab").forEach(function (other) {
+                other.classList.toggle("active", other === tab);
+            });
+
+            var name = tab.getAttribute("data-tab");
+
+            available.hidden = name !== "available";
+            unavailable.hidden = name !== "unavailable";
+
+            filter();
+        });
+    });
+
+    document.getElementById("reset").addEventListener("click", function () {
+        document.querySelectorAll(".select").forEach(function (wrap) {
+            var select = wrap.querySelector("select");
+
+            select.value = "default";
+
+            updateSelect(wrap);
+        });
+
+        send({type: "flags-reset"});
+    });
+
+    document.getElementById("relaunch").addEventListener("click", function () {
+        send({type: "relaunch"});
+    });
+
+    document.addEventListener("click", function (event) {
+        var target = event.target;
+
+        var link = target && target.closest
+            ? target.closest("a[data-clayium]") : null;
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        send({
+            type: "navigate",
+            url: link.getAttribute("href"),
+            newTab: true
+        });
+    });
+
+    if (FLAGS.some(function (flag) { return flag.value !== "default"; })) {
+        markChanged();
+    }
+
+    send({type: "title", title: document.title});
+})();
+`;
+
+function flagsPageHTML() {
+    const list = FLAGS.map(flag => ({
+        id: flag.id,
+        name: flag.name,
+        description: flag.description + " \u2013 " + flag.platforms,
+        idText: "#" + flag.id,
+        supported: flag.supported,
+        value: flagOverrides[flag.id] || "default"
+    }));
+
+    const data = JSON.stringify(list).replace(/</g, "\\u003c");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Experiments</title>
+<style>
+${FLAGS_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container row">
+        <label class="search" for="search-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/>
+            </svg>
+
+            <input id="search-input"
+                   type="search"
+                   placeholder="Search flags"
+                   autocomplete="off"
+                   spellcheck="false">
+        </label>
+
+        <button type="button" id="reset">Reset all</button>
+    </div>
+</header>
+
+<main class="container">
+    <div class="title-row">
+        <h1>Experiments</h1>
+        <span id="version">${BROWSER_VERSION}</span>
+    </div>
+
+    <p class="warning">
+        <span class="warning-title">WARNING: EXPERIMENTAL FEATURES AHEAD!</span>
+        By enabling these features, you could lose browser data or
+        compromise your security or privacy. Enabled features apply to
+        all users of this browser. If you are an enterprise admin you
+        should not be using these flags in production.
+    </p>
+
+    <p class="beta">
+        Interested in cool new Clayium features? Visit the
+        <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>.
+    </p>
+
+    <div class="tabs" role="tablist">
+        <div class="tab active" role="tab" data-tab="available">Available</div>
+        <div class="tab" role="tab" data-tab="unavailable">Unavailable</div>
+    </div>
+
+    <section id="available" class="flags"></section>
+
+    <section id="unavailable" class="flags" hidden></section>
+
+    <p id="no-results" hidden>No search results found.</p>
+</main>
+
+<div class="restart-bar" id="restart" hidden>
+    <div class="container row">
+        <span>
+            Your changes will take effect the next time you relaunch
+            Clayium.
+        </span>
+
+        <button type="button" id="relaunch">Relaunch</button>
+    </div>
+</div>
+
+<script>
+const FLAGS = ${data};
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${FLAGS_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* ERROR PAGES */
+
+const ERROR_PAGE_CSS = `
+html, body { margin: 0; }
+
+body {
+    background: #fff;
+    color: #646464;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+}
+
+.interstitial-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 100px 24px 0;
+    box-sizing: border-box;
+}
+
+.icon {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0 0 12px;
+    color: #333;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+p { margin: 0 0 16px; line-height: 20px; }
+
+strong { color: #333; font-weight: 500; }
+
+ul { margin: 0 0 16px; padding: 0; }
+
+li { margin: 0; }
+
+.error-code { margin: 12px 0 0; color: #808080; font-size: 12px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
+button {
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 4px;
+    font: 500 14px Roboto, "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+}
+
+.primary { background: #1a73e8; color: #fff; }
+
+.primary:hover { background: #1967d2; }
+
+#direct { background: #f1f3f4; color: #202124; }
+
+#direct:hover { background: #e8eaed; }
+`;
+
+function errorPageHTML(options) {
+    const title = esc(options.title || options.url || "Clayium");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${title}</title>
+<style>
+${ERROR_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<div class="interstitial-wrapper">
+    <svg class="icon" viewBox="0 0 72 72" aria-hidden="true">
+        <path d="M16 6h26l14 14v46H16z" fill="#fff" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M42 6v14h14" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="29" cy="37" r="3" fill="#5f6368"/>
+        <circle cx="43" cy="37" r="3" fill="#5f6368"/>
+        <path d="M27 53q9-8 18 0" fill="none" stroke="#5f6368" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <h1>This site can't be reached</h1>
+
+    <p>${options.message}</p>
+
+    <p>Try:</p>
+
+    <ul>
+        <li>Checking the connection</li>
+        <li>Checking the proxy and the firewall</li>
+        <li>Running Windows Network Diagnostics</li>
+    </ul>
+
+    <p class="error-code">${esc(options.code || "ERR_FAILED")}</p>
+
+    <div class="actions">
+        <button type="button" class="primary" id="reload">Reload</button>
+        ${options.showDirect
+            ? '<button type="button" id="direct">Load directly</button>'
+            : ""}
+    </div>
+</div>
+
+<script>
+(function () {
+    function send(message) {
+        message.clayium = true;
+        message.token = ${JSON.stringify(PAGE_TOKEN)};
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    document.getElementById("reload").onclick = function () {
+        send({type: "reload"});
+    };
+
+    var direct = document.getElementById("direct");
+
+    if (direct) {
+        direct.onclick = function () {
+            send({type: "load-direct"});
+        };
+    }
+
+    send({type: "title", title: document.title});
+})();
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* WISP TEST PAGE (clayium://wisp) */
+
+const WISP_TEST_PAGE_CSS = `
+html, body { margin: 0; padding: 0; }
+
+body {
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.container { max-width: 656px; margin: 0 auto; padding: 0 24px; }
+
+h1 { margin: 24px 0 0; font-size: 22px; font-weight: 400; color: #202124; }
+
+.muted { margin: 4px 0 0; color: #5f6368; font-size: 12px; }
+
+.summary {
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+}
+
+.summary.ok { border-color: #188038; }
+.summary.fail { border-color: #d93025; }
+
+.summary h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; color: #202124; }
+.summary.ok h2 { color: #188038; }
+.summary.fail h2 { color: #d93025; }
+
+.summary p { margin: 0; color: #5f6368; }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+
+td { padding: 11px 0; border-bottom: 1px solid #e8eaed; vertical-align: top; }
+
+td.name { width: 190px; padding-right: 16px; font-weight: 500; white-space: nowrap; }
+td.detail { color: #5f6368; word-break: break-word; }
+
+td.state { width: 64px; padding-left: 16px; text-align: right; font-weight: 500; white-space: nowrap; }
+td.state.ok { color: #188038; }
+td.state.fail { color: #d93025; }
+
+button { font: inherit; height: 36px; padding: 0 16px; border-radius: 4px; font-weight: 500; cursor: pointer; }
+
+#again { border: 1px solid #1a73e8; background: #1a73e8; color: #fff; }
+#again:hover { background: #1967d2; border-color: #1967d2; }
+#again:disabled { opacity: 0.6; cursor: default; }
+
+#settings { margin-left: 8px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; }
+#settings:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+.actions { margin-top: 24px; }
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const WISP_TEST_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var rows = document.getElementById("steps");
+    var summary = document.getElementById("summary");
+    var again = document.getElementById("again");
+
+    function render(report) {
+        rows.textContent = "";
+
+        report.steps.forEach(function (step) {
+            var row = document.createElement("tr");
+
+            var name = document.createElement("td");
+            name.className = "name";
+            name.textContent = step.name;
+
+            var detail = document.createElement("td");
+            detail.className = "detail";
+            detail.textContent = step.detail + " \\u2014 " + step.ms + " ms";
+
+            var state = document.createElement("td");
+            state.className = "state " + (step.ok ? "ok" : "fail");
+            state.textContent = step.ok ? "OK" : "Failed";
+
+            row.appendChild(name);
+            row.appendChild(detail);
+            row.appendChild(state);
+            rows.appendChild(row);
+        });
+
+        summary.className = "summary " + (report.ok ? "ok" : "fail");
+
+        summary.querySelector("h2").textContent = report.ok
+            ? "Wisp is working"
+            : "Wisp is not working";
+
+        summary.querySelector("p").textContent = report.ok
+            ? "Websites are loaded through " + report.server + "."
+            : (report.message || "The test stopped at the first step that failed.");
+
+        again.disabled = false;
+    }
+
+    window.addEventListener("message", function (event) {
+        var data = event.data;
+
+        if (!data || data.clayium !== true || data.type !== "wisp-report") return;
+
+        var report = data.report;
+
+        if (report.running) {
+            summary.className = "summary";
+            summary.querySelector("h2").textContent = "Testing\\u2026";
+            summary.querySelector("p").textContent = "Checking " + report.server;
+            again.disabled = true;
+
+            return;
+        }
+
+        render(report);
+    });
+
+    again.onclick = function () {
+        send({type: "wisp-test"});
+    };
+
+    document.getElementById("settings").onclick = function () {
+        send({type: "settings"});
+    };
+
+    send({type: "wisp-test"});
+})();
+`;
+
+function wispTestPageHTML() {
+    const server = wispServerURL();
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wisp</title>
+<style>
+${WISP_TEST_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<main class="container">
+    <h1>Wisp</h1>
+
+    <p class="muted">Clayium ${BROWSER_VERSION} &middot; ${esc(server)}</p>
+
+    <div class="summary" id="summary">
+        <h2>Testing&hellip;</h2>
+        <p>Checking ${esc(server)}</p>
+    </div>
+
+    <table>
+        <tbody id="steps"></tbody>
+    </table>
+
+    <div class="actions">
+        <button type="button" id="again" disabled>Run again</button>
+        <button type="button" id="settings">Wisp server settings</button>
+    </div>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${WISP_TEST_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* WISP */
+
+let wispModulePromise = null;
+let wispClient = null;
+let wispClientURL = null;
+
+function withTimeout(promise, ms, code = "timeout") {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(Object.assign(new Error(code), {code}));
+        }, ms);
+
+        promise.then(
+            value => {
+                clearTimeout(timer);
+                resolve(value);
+            },
+            error => {
+                clearTimeout(timer);
+                reject(error);
+            }
+        );
+    });
+}
+
+function wispServerURL() {
+    return validWispURL(settings.wispURL) || DEFAULT_WISP_URL;
+}
+
+function loadWispModule() {
+    if (wispModulePromise) return wispModulePromise;
+
+    wispModulePromise = (async () => {
+        let lastError = null;
+
+        for (const url of WISP_MODULES) {
+            try {
+                const module = await withTimeout(import(url), 30000);
+
+                if (typeof module.default === "function") {
+                    await withTimeout(module.default(), 30000);
+                }
+
+                if (
+                    typeof module.EpoxyClient !== "function" ||
+                    typeof module.EpoxyClientOptions !== "function"
+                ) {
+                    throw new Error("Invalid Wisp module");
+                }
+
+                return module;
+            } catch (error) {
+                lastError = error;
+            }
+        }
+
+        wispModulePromise = null;
+
+        throw new Error(
+            "Wisp module could not be loaded: "
+            + String(lastError?.message || lastError || "unknown error")
+        );
+    })();
+
+    return wispModulePromise;
+}
+
+/* The networking module only opens the connection to the Wisp server
+   when a page is asked for, which would leave a blank frame for the
+   whole timeout if the server cannot be reached. A quick handshake
+   tells us up front; it is done once per server. */
+
+let wispProbe = null;
+
+function probeWispServer(url) {
+    if (wispProbe && wispProbe.url === url) return wispProbe.promise;
+
+    const promise = new Promise((resolve, reject) => {
+        let socket;
+
+        try {
+            socket = new WebSocket(url);
+        } catch (error) {
+            reject(new Error("Wisp server address is not a valid WebSocket URL"));
+
+            return;
+        }
+
+        const fail = message => () => reject(new Error(message));
+
+        const timer = setTimeout(() => {
+            fail("Wisp server did not answer in time")();
+
+            socket.close();
+        }, 6000);
+
+        socket.onopen = () => {
+            clearTimeout(timer);
+
+            socket.close();
+
+            resolve();
+        };
+
+        socket.onerror = fail("WebSocket to the Wisp server failed to open");
+
+        socket.onclose = fail("WebSocket to the Wisp server was closed before opening");
+    });
+
+    wispProbe = {url, promise};
+
+    /* Try again next time if the server could not be reached. */
+
+    promise.catch(() => {
+        if (wispProbe && wispProbe.promise === promise) wispProbe = null;
+    });
+
+    return promise;
+}
+
+async function getWispClient() {
+    const url = wispServerURL();
+
+    if (wispClient && wispClientURL === url) return wispClient;
+
+    await probeWispServer(url);
+
+    const module = await loadWispModule();
+
+    const options = new module.EpoxyClientOptions();
+
+    options.user_agent = flagEnabled("clayium-wisp-user-agent")
+        ? WISP_USER_AGENT
+        : navigator.userAgent;
+
+    wispClient = new module.EpoxyClient(url, options);
+    wispClientURL = url;
+
+    return wispClient;
+}
+
+/* The page itself is asked for as a top-level navigation, so servers
+   that serve a lesser page to frames hand out the full one. */
+
+function wispFetch(client, url) {
+    return withTimeout(
+        client.fetch(url, {
+            method: "GET",
+            redirect: "follow",
+            headers: navigationHeaders("document", "none", true)
+        }),
+        WISP_TIMEOUT,
+        "timeout"
+    );
+}
+
+function wispErrorCode(error) {
+    const message = String(error?.message || error || "");
+    const code = error?.code;
+
+    if (code === "timeout" || /timeout|timed out/i.test(message)) {
+        return "ERR_CONNECTION_TIMED_OUT";
+    }
+
+    /* The Wisp server itself could not be reached. */
+
+    if (/websocket|wisp|transport|proxy/i.test(message)) {
+        return "ERR_PROXY_CONNECTION_FAILED";
+    }
+
+    if (/certificate|unknownca|cert\b/i.test(message)) {
+        return "ERR_CERT_AUTHORITY_INVALID";
+    }
+
+    if (/tls|handshake|alert/i.test(message)) return "ERR_SSL_PROTOCOL_ERROR";
+
+    if (/dns|resolve|lookup|no address/i.test(message)) {
+        return "ERR_NAME_NOT_RESOLVED";
+    }
+
+    if (/refused/i.test(message)) return "ERR_CONNECTION_REFUSED";
+
+    if (/reset/i.test(message)) return "ERR_CONNECTION_RESET";
+
+    if (/unreachable/i.test(message)) return "ERR_ADDRESS_UNREACHABLE";
+
+    if (/blocked|denied|forbidden/i.test(message)) return "ERR_ACCESS_DENIED";
+
+    if (/scheme|invalid url|invalidurl/i.test(message)) {
+        return "ERR_INVALID_URL";
+    }
+
+    /* The stream was closed before a response arrived; the Wisp
+       close reason is not reported by the networking module. */
+
+    return "ERR_EMPTY_RESPONSE";
+}
+
+function hostnameOf(url) {
+    try {
+        return new URL(url).hostname || url;
+    } catch {
+        return url;
+    }
+}
+
+/* What the error pages and the Wisp test say for each error code. */
+
+function wispErrorMessage(code, host, server) {
+    switch (code) {
+        case "ERR_CONNECTION_TIMED_OUT":
+            return host + " took too long to respond.";
+        case "ERR_PROXY_CONNECTION_FAILED":
+            return "Clayium could not connect to the Wisp server at "
+                + server + ". Check the Wisp server URL in Settings.";
+        case "ERR_NAME_NOT_RESOLVED":
+            return host + "'s server IP address could not be found.";
+        case "ERR_CONNECTION_REFUSED":
+            return host + " refused to connect.";
+        case "ERR_CONNECTION_RESET":
+            return "The connection was reset.";
+        case "ERR_ADDRESS_UNREACHABLE":
+            return host + " is unreachable.";
+        case "ERR_CERT_AUTHORITY_INVALID":
+            return "Clayium could not verify the security certificate of "
+                + host + ".";
+        case "ERR_SSL_PROTOCOL_ERROR":
+            return "Clayium could not establish a secure connection to "
+                + host + ".";
+        case "ERR_ACCESS_DENIED":
+            return "The Wisp server refused to load " + host + ".";
+        case "ERR_INVALID_URL":
+            return "The URL is invalid.";
+        default:
+            return host + " didn't send any data.";
+    }
+}
+
+function showWispError(tab, url, code) {
+    const host = hostnameOf(url);
+    const server = wispServerURL();
+
+    const message = esc(wispErrorMessage(code, host, server));
+
+    tab.title = host;
+    tab.iconStatus = "Wisp: " + code;
+
+    renderDocument(tab, errorPageHTML({
+        url,
+        message: code === "ERR_PROXY_CONNECTION_FAILED"
+            ? message.replace(esc(server), "<strong>" + esc(server) + "</strong>")
+            : message,
+        code,
+        showDirect: !flagEnabled("clayium-wisp-fallback")
+    }));
+
+    updateAddressIcon(tab);
+    updateTabIcon(tab);
+    renderTabs();
+
+    if (activeId === tab.id) {
+        setStatus("Wisp could not load " + host + " (" + code + ").");
+    }
+}
+
+/* Runs the Wisp path step by step and reports where it stops, for
+   Settings > Network and clayium://wisp. */
+
+async function wispSelfTest() {
+    const server = wispServerURL();
+
+    const report = {
+        ok: false,
+        server,
+        origin: location.origin,
+        userAgent: navigator.userAgent,
+        steps: []
+    };
+
+    let failure = null;
+
+    const step = async (name, run) => {
+        const started = performance.now();
+
+        try {
+            const detail = await run();
+
+            report.steps.push({
+                name,
+                ok: true,
+                ms: Math.round(performance.now() - started),
+                detail: String(detail ?? "")
+            });
+        } catch (error) {
+            failure = error;
+
+            report.steps.push({
+                name,
+                ok: false,
+                ms: Math.round(performance.now() - started),
+                detail: String(error?.message || error)
+            });
+
+            throw error;
+        }
+    };
+
+    const request = async url => {
+        const response = await wispFetch(await getWispClient(), url);
+
+        const bytes = (await response.arrayBuffer()).byteLength;
+
+        return url + " answered " + response.status + " (" + bytes + " bytes)";
+    };
+
+    try {
+        await step("WebSocket", async () => {
+            if (typeof WebSocket !== "function") {
+                throw new Error("This browser cannot open WebSocket connections");
+            }
+
+            return "Supported";
+        });
+
+        await step("WebAssembly", async () => {
+            if (
+                typeof WebAssembly !== "object" ||
+                typeof WebAssembly.instantiate !== "function"
+            ) {
+                throw new Error("This browser cannot run WebAssembly");
+            }
+
+            return "Supported";
+        });
+
+        await step("Wisp server connection", async () => {
+            wispProbe = null;
+
+            await probeWispServer(server);
+
+            return "Connected to " + server;
+        });
+
+        await step("Networking module", async () => {
+            const module = await loadWispModule();
+
+            return "epoxy-tls " + (module.info?.version || "");
+        });
+
+        await step("HTTP request", async () => {
+            wispClient = null;
+            wispClientURL = null;
+
+            return request("http://example.com/");
+        });
+
+        await step("HTTPS request", async () => request(WISP_TEST_URL));
+
+        report.ok = true;
+    } catch (error) {
+        report.code = wispErrorCode(failure);
+        report.message = wispErrorMessage(report.code, hostnameOf(WISP_TEST_URL), server);
+    }
+
+    return report;
+}
+
+/* Runs the test for a page and hands it the report. */
+
+async function runWispTest(tab) {
+    const server = wispServerURL();
+
+    const post = report => {
+        if (!tab.frame || !tab.usesSrcdoc) return;
+
+        tab.frame.contentWindow.postMessage({
+            clayium: true,
+            type: "wisp-report",
+            report
+        }, "*");
+    };
+
+    post({running: true, server});
+
+    if (activeId === tab.id) setStatus("Testing Wisp server " + server + "...");
+
+    const report = await wispSelfTest();
+
+    post(report);
+
+    if (activeId === tab.id) {
+        setStatus(report.ok
+            ? "Wisp server " + server + " is working."
+            : "Wisp test failed (" + report.code + ").");
+    }
+
+    return report;
+}
+
+function adoptFinalURL(tab, originalURL, finalURL) {
+    if (finalURL === originalURL) return;
+
+    tab.url = finalURL;
+    tab.title = fallbackTitle(finalURL);
+
+    if (tab.index >= 0 && tab.navigation[tab.index] === originalURL) {
+        tab.navigation[tab.index] = finalURL;
+    }
+
+    if (!tab.isIncognito && historyData[0]?.url === originalURL) {
+        historyData[0].url = finalURL;
+        historyData[0].title = tab.title;
+
+        save("clayium_history", historyData);
+    }
+
+    if (activeId === tab.id) $("address").value = finalURL;
+
+    renderTabs();
+}
+
+function looksLikeHTML(bytes) {
+    const head = new TextDecoder("windows-1252")
+        .decode(bytes.subarray(0, 2048))
+        .replace(/^\s+/, "")
+        .toLowerCase();
+
+    return /^<(?:!doctype|html|head|body|title|script|meta|link|div|p|br|h[1-6]|span|table|form|img|center|font)\b/.test(head);
+}
+
+function decodeText(bytes, contentType) {
+    let charset = /charset\s*=\s*"?([\w:-]+)"?/i.exec(contentType)?.[1];
+
+    if (!charset) {
+        const head = new TextDecoder("windows-1252")
+            .decode(bytes.subarray(0, 4096));
+
+        charset = /<meta[^>]+charset=["']?([\w:-]+)/i.exec(head)?.[1];
+    }
+
+    try {
+        return new TextDecoder(charset || "utf-8").decode(bytes);
+    } catch {
+        return new TextDecoder("utf-8").decode(bytes);
+    }
+}
+
+/* Runs inside Wisp pages: links, GET forms and popups are handed back
+   to Clayium so they load through the Wisp server as well. */
+
+const WISP_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    function absolute(value) {
+        try {
+            return new URL(value, document.baseURI).href;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function webURL(value) {
+        var url = absolute(value);
+
+        return url && /^https?:/i.test(url) ? url : null;
+    }
+
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0) return;
+
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        var target = event.target;
+
+        var anchor = target && target.closest ? target.closest("a[href]") : null;
+
+        if (!anchor) return;
+
+        var href = anchor.getAttribute("href");
+
+        if (!href || /^(javascript:|mailto:|tel:|sms:|data:|blob:|#)/i.test(href)) {
+            return;
+        }
+
+        var url = webURL(href);
+
+        if (!url) return;
+
+        event.preventDefault();
+
+        send({type: "navigate", url: url, newTab: anchor.target === "_blank"});
+    }, true);
+
+    function formURL(form) {
+        if (!form || !form.getAttribute) return null;
+
+        if ((form.getAttribute("method") || "get").toLowerCase() !== "get") {
+            return null;
+        }
+
+        var url = webURL(form.getAttribute("action") || document.baseURI);
+
+        if (!url) return null;
+
+        var query = new URLSearchParams(new FormData(form)).toString();
+
+        if (query) url += (url.indexOf("?") === -1 ? "?" : "&") + query;
+
+        return url;
+    }
+
+    document.addEventListener("submit", function (event) {
+        var url = formURL(event.target);
+
+        if (!url) return;
+
+        event.preventDefault();
+
+        send({type: "navigate", url: url});
+    }, true);
+
+    /* A form submitted by a script raises no submit event (search
+       boxes that call form.submit() themselves, for example). */
+
+    var nativeSubmit = HTMLFormElement.prototype.submit;
+
+    HTMLFormElement.prototype.submit = function () {
+        var url = formURL(this);
+
+        if (url) {
+            send({type: "navigate", url: url});
+
+            return;
+        }
+
+        return nativeSubmit.apply(this, arguments);
+    };
+
+    window.open = function (value) {
+        var url = value ? webURL(String(value)) : null;
+
+        if (url) send({type: "navigate", url: url, newTab: true});
+
+        return null;
+    };
+
+    /* Pages whose scripts move the page themselves (a search box that
+       sets location, for example) are caught here, where the browser
+       lets a page listen for its own navigations. */
+
+    var navigation = window.navigation;
+
+    if (navigation && typeof navigation.addEventListener === "function") {
+        navigation.addEventListener("navigate", function (event) {
+            if (!event.cancelable || event.hashChange) return;
+
+            var url = webURL(event.destination.url);
+
+            if (!url) return;
+
+            event.preventDefault();
+
+            send({type: "navigate", url: url});
+        });
+    }
+
+    var lastTitle = null;
+
+    function report() {
+        var title = document.title || "";
+
+        if (title === lastTitle) return;
+
+        lastTitle = title;
+
+        send({type: "title", title: title});
+    }
+
+    report();
+
+    if (document.head && typeof MutationObserver === "function") {
+        new MutationObserver(report).observe(document.head, {
+            subtree: true,
+            childList: true,
+            characterData: true
+        });
+    }
+})();
+`;
+
+/* Pages drawn from Wisp have no origin of their own, so the browser
+   denies them storage; many pages expect it to exist regardless. */
+
+const WISP_STORAGE_SCRIPT = `<script>
+(function () {
+    try {
+        void window.localStorage;
+        void window.sessionStorage;
+        void document.cookie;
+        return;
+    } catch (error) {}
+
+    function memory() {
+        var data = Object.create(null);
+
+        return {
+            get length() { return Object.keys(data).length; },
+            key: function (index) {
+                var keys = Object.keys(data);
+
+                return index in keys ? keys[index] : null;
+            },
+            getItem: function (key) {
+                key = String(key);
+
+                return key in data ? data[key] : null;
+            },
+            setItem: function (key, value) { data[String(key)] = String(value); },
+            removeItem: function (key) { delete data[String(key)]; },
+            clear: function () { data = Object.create(null); }
+        };
+    }
+
+    try {
+        Object.defineProperty(window, "localStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(window, "sessionStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(document, "cookie", {
+            get: function () { return ""; },
+            set: function () {},
+            configurable: true
+        });
+    } catch (error) {}
+})();
+<\/script>`;
+
+function prepareWispDocument(html, baseURL) {
+    const base = '<base href="' + esc(baseURL) + '">';
+
+    /* The storage shim must run before any of the page's scripts. */
+
+    const head = base + WISP_STORAGE_SCRIPT;
+
+    let document = html;
+
+    if (/<head[^>]*>/i.test(document)) {
+        document = document.replace(/<head[^>]*>/i, match => match + head);
+    } else if (/<html[^>]*>/i.test(document)) {
+        document = document.replace(
+            /<html[^>]*>/i,
+            match => match + "<head>" + head + "</head>"
+        );
+    } else {
+        document = head + document;
+    }
+
+    const script = "<script>" + WISP_PAGE_SCRIPT + "<\/script>";
+
+    if (/<\/body>/i.test(document)) {
+        document = document.replace(/<\/body>/i, match => script + match);
+    } else {
+        document += script;
+    }
+
+    return document;
+}
+
+function renderWispPage(tab, html, baseURL) {
+    renderDocument(tab, prepareWispDocument(html, baseURL));
+
+    renderTabs();
+
+    if (activeId === tab.id) {
+        setStatus(
+            (tab.isIncognito ? "Incognito loaded through Wisp: " : "Loaded through Wisp: ")
+            + tab.title
+        );
+    }
+}
+
+function renderImagePage(tab, url) {
+    const name = decodeURIComponent(
+        url.split("/").pop().split("?")[0] || url
+    );
+
+    renderDocument(tab, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(name)}</title>
+<style>
+html, body { height: 100%; margin: 0; background: #2e2e2e; }
+img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; }
+</style>
+</head>
+<body>
+<img src="${esc(url)}" alt="${esc(url)}">
+<script>
+(function () {
+    var image = document.querySelector("img");
+
+    function send(message) {
+        message.clayium = true;
+
+        try { window.parent.postMessage(message, "*"); } catch (error) {}
+    }
+
+    image.onload = function () {
+        document.title = ${JSON.stringify(name)}
+            + " (" + image.naturalWidth + " \u00d7 " + image.naturalHeight + ")";
+
+        send({type: "title", title: document.title});
+    };
+})();
+<\/script>
+</body>
+</html>`);
+}
+
+function renderTextPage(tab, url, text) {
+    renderDocument(tab, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(hostnameOf(url))}</title>
+<style>
+html, body { margin: 0; }
+pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 monospace; }
+</style>
+</head>
+<body>
+<pre>${esc(text)}</pre>
+</body>
+</html>`);
+}
+
+/* A website can be embedded unless X-Frame-Options or a CSP
+   frame-ancestors directive says otherwise. The headers are read
+   through the Wisp server, since the browser hides them from us. */
+
+function frameAllowedBy(headers) {
+    const options = (headers.get("x-frame-options") || "")
+        .toLowerCase()
+        .split(",")
+        .map(value => value.trim());
+
+    if (options.some(value => value === "deny" || value === "sameorigin")) {
+        return false;
+    }
+
+    const origin = location.origin;
+
+    for (const policy of (headers.get("content-security-policy") || "")
+        .split(",")) {
+        for (const directive of policy.split(";")) {
+            const [name, ...sources] = directive.trim().split(/\s+/);
+
+            if (!name || name.toLowerCase() !== "frame-ancestors") continue;
+
+            const allowed = sources.some(source => {
+                if (source === "*") return true;
+
+                if (source.endsWith(":")) return source === location.protocol;
+
+                try {
+                    return new URL(source).origin === origin;
+                } catch {
+                    return false;
+                }
+            });
+
+            if (!allowed) return false;
+        }
+    }
+
+    return true;
+}
+
+/* The headers Chrome sends for a navigation, so that servers answer
+   the way they would answer the frame itself. */
+
+function navigationHeaders(dest, site, userInitiated = false) {
+    const headers = {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": (navigator.language || "en-US") + ",en;q=0.9",
+        "Sec-Fetch-Dest": dest,
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": site,
+        "Upgrade-Insecure-Requests": "1"
+    };
+
+    if (userInitiated) headers["Sec-Fetch-User"] = "?1";
+
+    return headers;
+}
+
+async function isEmbedBlocked(client, url) {
+    const response = await withTimeout(
+        client.fetch(url, {
+            method: "HEAD",
+            redirect: "follow",
+            headers: navigationHeaders("iframe", "cross-site")
+        }),
+        WISP_TIMEOUT,
+        "timeout"
+    );
+
+    /* Servers that reject HEAD requests tell us nothing. */
+
+    if (response.status === 405 || response.status === 501) return false;
+
+    return !frameAllowedBy(response.headers);
+}
+
+async function loadThroughWisp(tab, url) {
+    const loadId = tab.loadId;
+
+    /* By default the page is drawn from the Wisp server once it
+       arrives, which lets Clayium follow the links and search boxes
+       inside it. With direct frames on, the frame loads the website
+       right away and Wisp only steps in when the website refuses to
+       be embedded. */
+
+    const directFirst = flagEnabled("clayium-wisp-direct");
+
+    let direct = false;
+    let stage = "connect";
+
+    if (directFirst) {
+        direct = true;
+
+        loadDirect(tab, url);
+    }
+
+    try {
+        const client = await getWispClient();
+
+        if (tab.loadId !== loadId) return;
+
+        if (directFirst) {
+            stage = "check";
+
+            const blocked = await isEmbedBlocked(client, url);
+
+            if (tab.loadId !== loadId || !blocked) return;
+        }
+
+        stage = "load";
+
+        if (activeId === tab.id) {
+            setStatus(
+                (tab.isIncognito ? "Incognito loading through Wisp: " : "Loading through Wisp: ")
+                + tab.title
+            );
+        }
+
+        const response = await wispFetch(client, url);
+
+        if (tab.loadId !== loadId) return;
+
+        const finalURL = validWebURL(response.url) || url;
+
+        const contentType = response.headers.get("content-type") || "";
+
+        const mime = contentType.split(";")[0].trim().toLowerCase();
+
+        const bytes = new Uint8Array(
+            await withTimeout(response.arrayBuffer(), WISP_TIMEOUT)
+        );
+
+        if (tab.loadId !== loadId) return;
+
+        adoptFinalURL(tab, url, finalURL);
+
+        if (
+            mime === "text/html" ||
+            mime === "application/xhtml+xml" ||
+            (!mime && looksLikeHTML(bytes))
+        ) {
+            renderWispPage(tab, decodeText(bytes, contentType), finalURL);
+        } else if (mime.startsWith("image/")) {
+            renderImagePage(tab, finalURL);
+
+            if (activeId === tab.id) setStatus("Loaded through Wisp: " + tab.title);
+        } else if (mime === "text/plain") {
+            renderTextPage(tab, finalURL, decodeText(bytes, contentType));
+
+            if (activeId === tab.id) setStatus("Loaded through Wisp: " + tab.title);
+        } else {
+            /* PDFs, downloads and everything else are handled by the
+               browser running Clayium. */
+
+            direct = true;
+
+            loadDirect(tab, finalURL);
+        }
+    } catch (error) {
+        if (tab.loadId !== loadId) return;
+
+        const code = wispErrorCode(error);
+
+        /* Start a fresh connection to the server next time. */
+
+        if (code === "ERR_PROXY_CONNECTION_FAILED") {
+            wispClient = null;
+            wispClientURL = null;
+            wispProbe = null;
+        }
+
+        /* A direct frame that already shows the website stays; with
+           the fallback on, so does a website Wisp could not load. */
+
+        if ((direct && stage !== "load") || flagEnabled("clayium-wisp-fallback")) {
+            if (!direct) loadDirect(tab, url);
+
+            if (activeId === tab.id) {
+                setStatus(stage === "load"
+                    ? "Wisp could not load the page (" + code + "). Loading directly."
+                    : "Wisp is unavailable (" + code + "). Websites load directly.");
+            }
+
+            return;
+        }
+
+        showWispError(tab, url, code);
+    }
+}
+
+/* MESSAGES FROM EMBEDDED PAGES */
+
+/* Webpages may ask Clayium to open a link; everything else needs the
+   token that only pages drawn by Clayium themselves carry. */
+
+window.addEventListener("message", event => {
+    const data = event.data;
+
+    if (!data || data.clayium !== true || typeof data.type !== "string") {
+        return;
+    }
+
+    const tab = tabs.find(item => item.frame && item.frame.contentWindow === event.source);
+
+    if (!tab) return;
+
+    const trusted = data.token === PAGE_TOKEN;
+
+    switch (data.type) {
+        case "title":
+            if (typeof data.title === "string" && tab.usesSrcdoc) {
+                tab.title = data.title.trim() || fallbackTitle(tab.url);
+
+                renderTabs();
+
+                if (activeId === tab.id) {
+                    setStatus(
+                        (tab.isIncognito ? "Incognito: " : "Loaded: ") + tab.title
+                    );
+                }
+            }
+            break;
+
+        case "navigate": {
+            const target = resolveURL(String(data.url || ""));
+
+            if (!target) return;
+
+            /* Like a popup blocker: a webpage may open at most one
+               tab per second. */
+
+            if (data.newTab === true) {
+                if (!trusted && Date.now() - (tab.popupAt || 0) <= 1000) {
+                    return;
+                }
+
+                tab.popupAt = Date.now();
+
+                createTab(target);
+            } else {
+                navigate(target, false, tab);
+            }
+            break;
+        }
+
+        case "flag":
+            if (!trusted) return;
+
+            setFlagOverride(String(data.id || ""), data.value);
+
+            setStatus("Experiment saved. Relaunch Clayium to apply it.");
+            break;
+
+        case "flags-reset":
+            if (!trusted) return;
+
+            resetFlagOverrides();
+
+            setStatus("Experiments reset to defaults.");
+            break;
+
+        case "relaunch":
+            if (trusted) relaunchBrowser();
+            break;
+
+        case "reload":
+            if (!trusted) return;
+
+            if (activeId === tab.id) {
+                reloadPage();
+            } else {
+                navigate(tab.url, true, tab);
+            }
+            break;
+
+        case "load-direct":
+            if (!trusted) return;
+
+            loadDirect(tab, tab.url);
+
+            if (activeId === tab.id) setStatus("Loading directly: " + tab.title);
+            break;
+
+        case "wisp-test":
+            if (trusted) runWispTest(tab);
+            break;
+
+        case "settings":
+            if (trusted) showSettings();
+            break;
+    }
+});
+
+/* RELAUNCH */
+
+const SESSION_KEY = "clayium_session";
+
+function relaunchBrowser() {
+    setStatus("Relaunching Clayium...");
+
+    if (flagEnabled("clayium-session-restore")) {
+        try {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+                active: activeId,
+                tabs: tabs.map(tab => ({
+                    id: tab.id,
+                    url: tab.url,
+                    incognito: tab.isIncognito
+                }))
+            }));
+        } catch {
+            // Session storage is optional.
+        }
+    }
+
+    location.reload();
+}
+
+function takeSession() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+
+        if (!raw) return null;
+
+        sessionStorage.removeItem(SESSION_KEY);
+
+        const data = JSON.parse(raw);
+
+        return data && Array.isArray(data.tabs) ? data : null;
+    } catch {
+        return null;
+    }
+}
+
+function openInitialTabs() {
+    const session = flagEnabled("clayium-session-restore")
+        ? takeSession()
+        : null;
+
+    if (!session || !session.tabs.length) {
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        return;
+    }
+
+    let focus = null;
+
+    session.tabs.forEach(item => {
+        if (!item || typeof item.url !== "string") return;
+
+        const tab = createTab(item.url, {incognito: item.incognito === true});
+
+        if (item.id === session.active) focus = tab;
+    });
+
+    if (!tabs.length) {
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        return;
+    }
+
+    activeId = (focus || tabs[tabs.length - 1]).id;
+
+    renderTabs();
+    activateTab();
+}
+
 /* INITIALIZE */
 
 renderBookmarks();
-createTab(settings.homepage || GOOGLE_HOME);
+openInitialTabs();
 
 </script>
 </body>
