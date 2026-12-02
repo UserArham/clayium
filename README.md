@@ -25,7 +25,7 @@ Clayium inspires multiple products, including:
 - **Incognito Windows** - Includes Incognito mode for browsing privately
 - **Windows Aero** - Uses Windows Aero using the 7.css framework
 - **Tabbed browsing** - Includes tabs for tabbed browsing
-- **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed under Settings → Network
+- **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
 - **Clayium flags** - Type `clayium://flags` in the address bar to turn experimental features on or off, then relaunch Clayium to apply them
 
 And so much more!
@@ -34,8 +34,8 @@ And so much more!
 
 Credits © 2023-2026 Chromium.
 
-Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Encrypted connections through the Wisp server are made with [epoxy-tls](https://github.com/MercuryWorkshop/epoxy-tls) (AGPL-3.0), which Clayium loads from a CDN the first time a website is opened.
+Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Encrypted connections through the Wisp server are made with [epoxy-tls](https://github.com/MercuryWorkshop/epoxy-tls) 2.1.20-1 (AGPL-3.0, see `wisp/LICENSE.epoxy-tls`), which ships in the `wisp/` folder.
 
 ## Version
 
-Version: 112.6.3320.0002
+Version: 112.7.3320.0002

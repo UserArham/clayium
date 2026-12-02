@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 112.6.3320.0002</title>
+<title>Clayium 112.7.3320.0002</title>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -947,7 +947,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 112.6.3320.0002
+            Clayium 112.7.3320.0002
         </div>
 
         <div class="title-bar-controls">
@@ -1198,7 +1198,7 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 112.6.3320.0002</p>
+        <p class="status-bar-field">Clayium 112.7.3320.0002</p>
     </div>
 
 </div>
@@ -1212,7 +1212,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 112.6.3320.0002
+                Clayium 112.7.3320.0002
             </div>
         </div>
 
@@ -1234,7 +1234,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "112.6.3320.0002";
+const BROWSER_VERSION = "112.7.3320.0002";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 const GOOGLE_HOME = "https://www.google.com/?igu=1";
@@ -1290,10 +1290,17 @@ const WISP_USER_AGENT =
 "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 " +
 "(KHTML, like Gecko) Chrome/109.0.5414.120 Safari/537.36";
 
+/* epoxy-tls ships with Clayium so no CDN is needed; the copies on
+   npm's CDNs are only used when the page is opened from disk, where
+   modules cannot be loaded from the file system. */
+
 const WISP_MODULES = [
+    "wisp/epoxy-bundled.js",
     "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js",
     "https://unpkg.com/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js"
 ];
+
+const WISP_TEST_URL = "https://example.com/";
 
 let tabs = [];
 let activeId = null;
@@ -1940,8 +1947,9 @@ function googleEmbedURL(url) {
 
 function fallbackTitle(url) {
     if (isInternalURL(url)) {
-        return internalPageName(url) === "flags"
-            ? "Experiments" : "Clayium";
+        const names = {flags: "Experiments", wisp: "Wisp"};
+
+        return names[internalPageName(url)] || "Clayium";
     }
 
     try {
@@ -3087,6 +3095,13 @@ function showSettings() {
             <p class="settings-help">
                 Wisp URL support: ${flagEnabled("clayium-wisp") ? "Enabled" : "Disabled"}
             </p>
+
+            <div class="panel-actions">
+                <button id="wisp-test">Test Wisp server</button>
+                <button id="wisp-details">Details</button>
+            </div>
+
+            <p class="settings-help" id="wisp-test-result" hidden></p>
          </section>
 
          <section class="settings-section">
@@ -3144,6 +3159,45 @@ function showSettings() {
         closePanel();
 
         navigate("clayium://flags");
+    };
+
+    $("wisp-details").onclick = () => {
+        closePanel();
+
+        navigate("clayium://wisp");
+    };
+
+    $("wisp-test").onclick = async () => {
+        const button = $("wisp-test");
+        const result = $("wisp-test-result");
+
+        const wispURL = validWispURL($("wisp-url-setting").value);
+
+        if (!wispURL) {
+            setStatus("Enter a valid ws:// or wss:// Wisp server URL.");
+            return;
+        }
+
+        /* The server entered in the panel is the one that gets tested. */
+
+        settings.wispURL = wispURL;
+
+        save("clayium_settings", settings);
+
+        button.disabled = true;
+        result.hidden = false;
+        result.textContent = "Testing " + wispURL + "...";
+
+        const report = await wispSelfTest();
+
+        result.textContent = report.ok
+            ? "Wisp server " + wispURL + " is working. Websites load through it."
+            : "Not working (" + report.code + "): " + report.message
+              + " Open clayium://wisp for details.";
+
+        button.disabled = false;
+
+        setStatus(report.ok ? "Wisp server is working." : "Wisp test failed (" + report.code + ").");
     };
 
     $("save-settings").onclick = () => {
@@ -3638,6 +3692,10 @@ function openInternalPage(tab, url) {
         tab.title = "Experiments";
 
         renderDocument(tab, flagsPageHTML());
+    } else if (page === "wisp") {
+        tab.title = "Wisp";
+
+        renderDocument(tab, wispTestPageHTML());
     } else {
         tab.title = page;
 
@@ -4344,6 +4402,196 @@ ${ERROR_PAGE_CSS}
 </html>`;
 }
 
+/* WISP TEST PAGE (clayium://wisp) */
+
+const WISP_TEST_PAGE_CSS = `
+html, body { margin: 0; padding: 0; }
+
+body {
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.container { max-width: 656px; margin: 0 auto; padding: 0 24px; }
+
+h1 { margin: 24px 0 0; font-size: 22px; font-weight: 400; color: #202124; }
+
+.muted { margin: 4px 0 0; color: #5f6368; font-size: 12px; }
+
+.summary {
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+}
+
+.summary.ok { border-color: #188038; }
+.summary.fail { border-color: #d93025; }
+
+.summary h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; color: #202124; }
+.summary.ok h2 { color: #188038; }
+.summary.fail h2 { color: #d93025; }
+
+.summary p { margin: 0; color: #5f6368; }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+
+td { padding: 11px 0; border-bottom: 1px solid #e8eaed; vertical-align: top; }
+
+td.name { width: 190px; padding-right: 16px; font-weight: 500; white-space: nowrap; }
+td.detail { color: #5f6368; word-break: break-word; }
+
+td.state { width: 64px; padding-left: 16px; text-align: right; font-weight: 500; white-space: nowrap; }
+td.state.ok { color: #188038; }
+td.state.fail { color: #d93025; }
+
+button { font: inherit; height: 36px; padding: 0 16px; border-radius: 4px; font-weight: 500; cursor: pointer; }
+
+#again { border: 1px solid #1a73e8; background: #1a73e8; color: #fff; }
+#again:hover { background: #1967d2; border-color: #1967d2; }
+#again:disabled { opacity: 0.6; cursor: default; }
+
+#settings { margin-left: 8px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; }
+#settings:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+.actions { margin-top: 24px; }
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const WISP_TEST_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var rows = document.getElementById("steps");
+    var summary = document.getElementById("summary");
+    var again = document.getElementById("again");
+
+    function render(report) {
+        rows.textContent = "";
+
+        report.steps.forEach(function (step) {
+            var row = document.createElement("tr");
+
+            var name = document.createElement("td");
+            name.className = "name";
+            name.textContent = step.name;
+
+            var detail = document.createElement("td");
+            detail.className = "detail";
+            detail.textContent = step.detail + " \\u2014 " + step.ms + " ms";
+
+            var state = document.createElement("td");
+            state.className = "state " + (step.ok ? "ok" : "fail");
+            state.textContent = step.ok ? "OK" : "Failed";
+
+            row.appendChild(name);
+            row.appendChild(detail);
+            row.appendChild(state);
+            rows.appendChild(row);
+        });
+
+        summary.className = "summary " + (report.ok ? "ok" : "fail");
+
+        summary.querySelector("h2").textContent = report.ok
+            ? "Wisp is working"
+            : "Wisp is not working";
+
+        summary.querySelector("p").textContent = report.ok
+            ? "Websites are loaded through " + report.server + "."
+            : (report.message || "The test stopped at the first step that failed.");
+
+        again.disabled = false;
+    }
+
+    window.addEventListener("message", function (event) {
+        var data = event.data;
+
+        if (!data || data.clayium !== true || data.type !== "wisp-report") return;
+
+        var report = data.report;
+
+        if (report.running) {
+            summary.className = "summary";
+            summary.querySelector("h2").textContent = "Testing\\u2026";
+            summary.querySelector("p").textContent = "Checking " + report.server;
+            again.disabled = true;
+
+            return;
+        }
+
+        render(report);
+    });
+
+    again.onclick = function () {
+        send({type: "wisp-test"});
+    };
+
+    document.getElementById("settings").onclick = function () {
+        send({type: "settings"});
+    };
+
+    send({type: "wisp-test"});
+})();
+`;
+
+function wispTestPageHTML() {
+    const server = wispServerURL();
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wisp</title>
+<style>
+${WISP_TEST_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<main class="container">
+    <h1>Wisp</h1>
+
+    <p class="muted">Clayium ${BROWSER_VERSION} &middot; ${esc(server)}</p>
+
+    <div class="summary" id="summary">
+        <h2>Testing&hellip;</h2>
+        <p>Checking ${esc(server)}</p>
+    </div>
+
+    <table>
+        <tbody id="steps"></tbody>
+    </table>
+
+    <div class="actions">
+        <button type="button" id="again" disabled>Run again</button>
+        <button type="button" id="settings">Wisp server settings</button>
+    </div>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${WISP_TEST_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
 /* WISP */
 
 let wispModulePromise = null;
@@ -4411,10 +4659,65 @@ function loadWispModule() {
     return wispModulePromise;
 }
 
+/* The networking module only opens the connection to the Wisp server
+   when a page is asked for, which would leave a blank frame for the
+   whole timeout if the server cannot be reached. A quick handshake
+   tells us up front; it is done once per server. */
+
+let wispProbe = null;
+
+function probeWispServer(url) {
+    if (wispProbe && wispProbe.url === url) return wispProbe.promise;
+
+    const promise = new Promise((resolve, reject) => {
+        let socket;
+
+        try {
+            socket = new WebSocket(url);
+        } catch (error) {
+            reject(new Error("Wisp server address is not a valid WebSocket URL"));
+
+            return;
+        }
+
+        const fail = message => () => reject(new Error(message));
+
+        const timer = setTimeout(() => {
+            fail("Wisp server did not answer in time")();
+
+            socket.close();
+        }, 6000);
+
+        socket.onopen = () => {
+            clearTimeout(timer);
+
+            socket.close();
+
+            resolve();
+        };
+
+        socket.onerror = fail("WebSocket to the Wisp server failed to open");
+
+        socket.onclose = fail("WebSocket to the Wisp server was closed before opening");
+    });
+
+    wispProbe = {url, promise};
+
+    /* Try again next time if the server could not be reached. */
+
+    promise.catch(() => {
+        if (wispProbe && wispProbe.promise === promise) wispProbe = null;
+    });
+
+    return promise;
+}
+
 async function getWispClient() {
     const url = wispServerURL();
 
     if (wispClient && wispClientURL === url) return wispClient;
+
+    await probeWispServer(url);
 
     const module = await loadWispModule();
 
@@ -4495,37 +4798,52 @@ function hostnameOf(url) {
     }
 }
 
+/* What the error pages and the Wisp test say for each error code. */
+
+function wispErrorMessage(code, host, server) {
+    switch (code) {
+        case "ERR_CONNECTION_TIMED_OUT":
+            return host + " took too long to respond.";
+        case "ERR_PROXY_CONNECTION_FAILED":
+            return "Clayium could not connect to the Wisp server at "
+                + server + ". Check the Wisp server URL in Settings.";
+        case "ERR_NAME_NOT_RESOLVED":
+            return host + "'s server IP address could not be found.";
+        case "ERR_CONNECTION_REFUSED":
+            return host + " refused to connect.";
+        case "ERR_CONNECTION_RESET":
+            return "The connection was reset.";
+        case "ERR_ADDRESS_UNREACHABLE":
+            return host + " is unreachable.";
+        case "ERR_CERT_AUTHORITY_INVALID":
+            return "Clayium could not verify the security certificate of "
+                + host + ".";
+        case "ERR_SSL_PROTOCOL_ERROR":
+            return "Clayium could not establish a secure connection to "
+                + host + ".";
+        case "ERR_ACCESS_DENIED":
+            return "The Wisp server refused to load " + host + ".";
+        case "ERR_INVALID_URL":
+            return "The URL is invalid.";
+        default:
+            return host + " didn't send any data.";
+    }
+}
+
 function showWispError(tab, url, code) {
     const host = hostnameOf(url);
     const server = wispServerURL();
 
-    const messages = {
-        ERR_CONNECTION_TIMED_OUT: host + " took too long to respond.",
-        ERR_PROXY_CONNECTION_FAILED:
-            "Clayium could not connect to the Wisp server at <strong>"
-            + esc(server) + "</strong>. Check the Wisp server URL in Settings.",
-        ERR_NAME_NOT_RESOLVED:
-            host + "'s server IP address could not be found.",
-        ERR_CONNECTION_REFUSED: host + " refused to connect.",
-        ERR_CONNECTION_RESET: "The connection was reset.",
-        ERR_ADDRESS_UNREACHABLE: host + " is unreachable.",
-        ERR_CERT_AUTHORITY_INVALID:
-            "Clayium could not verify the security certificate of "
-            + host + ".",
-        ERR_SSL_PROTOCOL_ERROR:
-            "Clayium could not establish a secure connection to " + host + ".",
-        ERR_ACCESS_DENIED:
-            "The Wisp server refused to load " + host + ".",
-        ERR_INVALID_URL: "The URL is invalid.",
-        ERR_EMPTY_RESPONSE: host + " didn't send any data."
-    };
+    const message = esc(wispErrorMessage(code, host, server));
 
     tab.title = host;
     tab.iconStatus = "Wisp: " + code;
 
     renderDocument(tab, errorPageHTML({
         url,
-        message: messages[code] || messages.ERR_EMPTY_RESPONSE,
+        message: code === "ERR_PROXY_CONNECTION_FAILED"
+            ? message.replace(esc(server), "<strong>" + esc(server) + "</strong>")
+            : message,
         code,
         showDirect: !flagEnabled("clayium-wisp-fallback")
     }));
@@ -4537,6 +4855,140 @@ function showWispError(tab, url, code) {
     if (activeId === tab.id) {
         setStatus("Wisp could not load " + host + " (" + code + ").");
     }
+}
+
+/* Runs the Wisp path step by step and reports where it stops, for
+   Settings > Network and clayium://wisp. */
+
+async function wispSelfTest() {
+    const server = wispServerURL();
+
+    const report = {
+        ok: false,
+        server,
+        origin: location.origin,
+        userAgent: navigator.userAgent,
+        steps: []
+    };
+
+    let failure = null;
+
+    const step = async (name, run) => {
+        const started = performance.now();
+
+        try {
+            const detail = await run();
+
+            report.steps.push({
+                name,
+                ok: true,
+                ms: Math.round(performance.now() - started),
+                detail: String(detail ?? "")
+            });
+        } catch (error) {
+            failure = error;
+
+            report.steps.push({
+                name,
+                ok: false,
+                ms: Math.round(performance.now() - started),
+                detail: String(error?.message || error)
+            });
+
+            throw error;
+        }
+    };
+
+    const request = async url => {
+        const response = await wispFetch(await getWispClient(), url);
+
+        const bytes = (await response.arrayBuffer()).byteLength;
+
+        return url + " answered " + response.status + " (" + bytes + " bytes)";
+    };
+
+    try {
+        await step("WebSocket", async () => {
+            if (typeof WebSocket !== "function") {
+                throw new Error("This browser cannot open WebSocket connections");
+            }
+
+            return "Supported";
+        });
+
+        await step("WebAssembly", async () => {
+            if (
+                typeof WebAssembly !== "object" ||
+                typeof WebAssembly.instantiate !== "function"
+            ) {
+                throw new Error("This browser cannot run WebAssembly");
+            }
+
+            return "Supported";
+        });
+
+        await step("Wisp server connection", async () => {
+            wispProbe = null;
+
+            await probeWispServer(server);
+
+            return "Connected to " + server;
+        });
+
+        await step("Networking module", async () => {
+            const module = await loadWispModule();
+
+            return "epoxy-tls " + (module.info?.version || "");
+        });
+
+        await step("HTTP request", async () => {
+            wispClient = null;
+            wispClientURL = null;
+
+            return request("http://example.com/");
+        });
+
+        await step("HTTPS request", async () => request(WISP_TEST_URL));
+
+        report.ok = true;
+    } catch (error) {
+        report.code = wispErrorCode(failure);
+        report.message = wispErrorMessage(report.code, hostnameOf(WISP_TEST_URL), server);
+    }
+
+    return report;
+}
+
+/* Runs the test for a page and hands it the report. */
+
+async function runWispTest(tab) {
+    const server = wispServerURL();
+
+    const post = report => {
+        if (!tab.frame || !tab.usesSrcdoc) return;
+
+        tab.frame.contentWindow.postMessage({
+            clayium: true,
+            type: "wisp-report",
+            report
+        }, "*");
+    };
+
+    post({running: true, server});
+
+    if (activeId === tab.id) setStatus("Testing Wisp server " + server + "...");
+
+    const report = await wispSelfTest();
+
+    post(report);
+
+    if (activeId === tab.id) {
+        setStatus(report.ok
+            ? "Wisp server " + server + " is working."
+            : "Wisp test failed (" + report.code + ").");
+    }
+
+    return report;
 }
 
 function adoptFinalURL(tab, originalURL, finalURL) {
@@ -5024,9 +5476,10 @@ async function loadThroughWisp(tab, url) {
 
         /* Start a fresh connection to the server next time. */
 
-        if (wispClient && code === "ERR_PROXY_CONNECTION_FAILED") {
+        if (code === "ERR_PROXY_CONNECTION_FAILED") {
             wispClient = null;
             wispClientURL = null;
+            wispProbe = null;
         }
 
         /* A direct frame that already shows the website stays; with
@@ -5139,6 +5592,14 @@ window.addEventListener("message", event => {
             loadDirect(tab, tab.url);
 
             if (activeId === tab.id) setStatus("Loading directly: " + tab.title);
+            break;
+
+        case "wisp-test":
+            if (trusted) runWispTest(tab);
+            break;
+
+        case "settings":
+            if (trusted) showSettings();
             break;
     }
 });
