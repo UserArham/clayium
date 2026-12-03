@@ -1403,11 +1403,12 @@ const FLAGS = [
         id: "clayium-wisp-user-agent",
         name: "Use Chrome 144 on Windows 10 user agent through Wisp",
         description:
-            "Send a Chrome 144 user agent identifying as Windows 10 " +
-            "22H2 to websites loaded through Wisp.",
+            "Optional compatibility override. Some websites may fail " +
+            "when a spoofed browser version is used. Leave disabled to " +
+            "send the actual browser's user agent through Wisp.",
         platforms: "Any web browser",
         supported: true,
-        enabled: true
+        enabled: false
     },
     {
         id: "clayium-session-restore",
