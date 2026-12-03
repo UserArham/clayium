@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#b7d6ef">
 <title>Clayium 125.14.1422.9974</title>
 
+<script src="public/scramjet/scramjet.js"></script>
+<script src="public/scramjet/controller.api.js"></script>
+<script src="public/scramjet/epoxy-transport.js"></script>
+
 <link rel="icon" type="image/png"
       href="public/64x64.png">
 
@@ -1297,6 +1301,11 @@ const WISP_MODULES = [
 
 const WISP_TEST_URL = "https://example.com/";
 
+/* Scramjet runtime paths follow Clayium’s GitHub Pages project root. */
+const CLAYIUM_BASE_PATH = new URL(".", location.href).pathname;
+const SCRAMJET_ASSET_PATH = CLAYIUM_BASE_PATH + "public/scramjet/";
+let scramjetControllerPromise = null;
+
 let tabs = [];
 let activeId = null;
 let nextId = 1;
@@ -2074,6 +2083,7 @@ function createTab(
         iconToken: 0,
         loadId: 0,
         usesSrcdoc: false,
+        scramjetFrame: null,
         frame: null,
         article: null
     };
@@ -2277,7 +2287,7 @@ function navigate(input, replace = false, selectedTab = null) {
        Google's iframe-compatible igu=1 parameter. All other sites
        continue to use Wisp as configured. */
     if (flagEnabled("clayium-wisp") && !isGoogleSearchURL(url)) {
-        loadThroughWisp(tab, url);
+        loadThroughScramjet(tab, url);
     } else {
         loadDirect(tab, url);
     }
@@ -2314,6 +2324,10 @@ function navigate(input, replace = false, selectedTab = null) {
 function loadDirect(tab, url) {
     tab.usesSrcdoc = false;
 
+    tab.frame.setAttribute(
+        "sandbox",
+        "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+    );
     tab.frame.removeAttribute("srcdoc");
 
     /* Google asks for igu=1 when it is loaded straight into a frame. */
@@ -3704,6 +3718,11 @@ document.addEventListener("keydown", event => {
 function renderDocument(tab, html) {
     tab.usesSrcdoc = true;
 
+    tab.frame.setAttribute(
+        "sandbox",
+        "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+    );
+
     /* Keep exactly one of src or srcdoc on the frame so the browser
        never navigates twice when switching between the two. */
 
@@ -4651,6 +4670,60 @@ function wispServerURL() {
     return validWispURL(settings.wispURL) || DEFAULT_WISP_URL;
 }
 
+/* Start Scramjet's service-worker proxy once and share it between tabs. */
+function getScramjetController() {
+    if (scramjetControllerPromise) return scramjetControllerPromise;
+
+    const promise = (async () => {
+        if (!("serviceWorker" in navigator)) {
+            throw new Error("This browser does not support service workers.");
+        }
+        if (!window.$scramjet || !window.$scramjetController?.Controller) {
+            throw new Error("Scramjet runtime files have not been built or loaded.");
+        }
+        if (!window.EpoxyTransport?.EpoxyClient) {
+            throw new Error("Epoxy transport 3.0.2 is unavailable.");
+        }
+
+        const registration = await navigator.serviceWorker.register(
+            CLAYIUM_BASE_PATH + "sw.js",
+            {scope: CLAYIUM_BASE_PATH, updateViaCache: "none"}
+        );
+        await navigator.serviceWorker.ready;
+
+        const serviceworker =
+            navigator.serviceWorker.controller || registration.active;
+        if (!serviceworker) {
+            throw new Error("The Scramjet service worker did not activate.");
+        }
+
+        const transport = new window.EpoxyTransport.EpoxyClient({
+            wisp: wispServerURL()
+        });
+        const controller = new window.$scramjetController.Controller({
+            serviceworker,
+            transport,
+            config: {
+                prefix: CLAYIUM_BASE_PATH + "~/sj/",
+                scramjetPath: SCRAMJET_ASSET_PATH + "scramjet.js",
+                injectPath: SCRAMJET_ASSET_PATH + "controller.inject.js",
+                wasmPath: SCRAMJET_ASSET_PATH + "scramjet.wasm"
+            }
+        });
+
+        await controller.wait();
+        return controller;
+    })();
+
+    scramjetControllerPromise = promise;
+    promise.catch(() => {
+        if (scramjetControllerPromise === promise) {
+            scramjetControllerPromise = null;
+        }
+    });
+    return promise;
+}
+
 function loadWispModule() {
     if (wispModulePromise) return wispModulePromise;
 
@@ -5530,6 +5603,39 @@ async function isEmbedBlocked(client, url) {
     if (response.status === 405 || response.status === 501) return false;
 
     return !frameAllowedBy(response.headers);
+}
+
+async function loadThroughScramjet(tab, url) {
+    const loadId = tab.loadId;
+
+    try {
+        const controller = await getScramjetController();
+        if (tab.loadId !== loadId) return;
+
+        /* Scramjet must own the iframe to intercept its full request lifecycle. */
+        tab.frame.removeAttribute("sandbox");
+        tab.frame.removeAttribute("srcdoc");
+        tab.usesSrcdoc = false;
+
+        if (!tab.scramjetFrame) {
+            tab.scramjetFrame = controller.createFrame(tab.frame);
+        }
+        tab.scramjetFrame.go(url);
+
+        if (activeId === tab.id) {
+            setStatus(
+                (tab.isIncognito ? "Incognito loading through Scramjet: " : "Loading through Scramjet: ")
+                + tab.title
+            );
+        }
+    } catch (error) {
+        if (tab.loadId !== loadId) return;
+        console.error("Scramjet failed to initialize or navigate:", error);
+        if (activeId === tab.id) {
+            setStatus("Scramjet unavailable; trying the legacy Wisp loader.");
+        }
+        await loadThroughWisp(tab, url);
+    }
 }
 
 async function loadThroughWisp(tab, url) {
