@@ -2281,16 +2281,14 @@ function navigate(input, replace = false, selectedTab = null) {
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    /* Google Search can return an SG_REL fallback page when the
-       request comes from a shared Wisp egress IP. Load search results
-       directly in the browser frame instead; googleFrameURL() adds
-       Google's iframe-compatible igu=1 parameter. All other sites
-       continue to use Wisp as configured. */
-    if (flagEnabled("clayium-wisp") && !isGoogleSearchURL(url)) {
-        loadThroughScramjet(tab, url);
-    } else {
-        loadDirect(tab, url);
-    }
+    /*
+       Every external website must use Scramjet. Do not gate this on the
+       legacy clayium-wisp experiment flag or bypass Google Search: either
+       branch would load the site directly in an iframe, which only displays
+       the top-level HTML and cannot proxy the site's scripts, APIs, workers,
+       stylesheets, or other subresources.
+    */
+    loadThroughScramjet(tab, url);
 
     if (activeId === tab.id) {
         $("address").value = url;
