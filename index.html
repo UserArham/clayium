@@ -1947,6 +1947,19 @@ function resolveURL(input) {
    Google's igu=1 pages misbehave there, so the address is left alone
    on the Wisp path. */
 
+function isGoogleSearchURL(url) {
+    try {
+        const target = new URL(url);
+
+        return (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            target.pathname === "/search"
+        );
+    } catch {
+        return false;
+    }
+}
+
 function googleFrameURL(url) {
     try {
         const target = new URL(url);
@@ -2274,7 +2287,12 @@ function navigate(input, replace = false, selectedTab = null) {
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    if (flagEnabled("clayium-wisp")) {
+    /* Google Search can return an SG_REL fallback page when the
+       request comes from a shared Wisp egress IP. Load search results
+       directly in the browser frame instead; googleFrameURL() adds
+       Google's iframe-compatible igu=1 parameter. All other sites
+       continue to use Wisp as configured. */
+    if (flagEnabled("clayium-wisp") && !isGoogleSearchURL(url)) {
         loadThroughWisp(tab, url);
     } else {
         loadDirect(tab, url);
