@@ -4679,8 +4679,13 @@ function getScramjetController() {
         if (!window.$scramjet || !window.$scramjetController?.Controller) {
             throw new Error("Scramjet runtime files have not been built or loaded.");
         }
-        if (!window.EpoxyTransport?.EpoxyClient) {
-            throw new Error("Epoxy transport 3.0.2 is unavailable.");
+        // Epoxy transport 3.0.2's UMD bundle exposes its ProxyTransport
+        // constructor as the module's default export, not as EpoxyClient.
+        const EpoxyTransportClass = window.EpoxyTransport?.default;
+        if (typeof EpoxyTransportClass !== "function") {
+            throw new Error(
+                "Epoxy transport 3.0.2 did not expose its default EpoxyTransport constructor."
+            );
         }
 
         const registration = await navigator.serviceWorker.register(
@@ -4716,7 +4721,7 @@ function getScramjetController() {
             );
         }
 
-        const transport = new window.EpoxyTransport.EpoxyClient({
+        const transport = new EpoxyTransportClass({
             wisp: wispServerURL()
         });
         const controller = new window.$scramjetController.Controller({
