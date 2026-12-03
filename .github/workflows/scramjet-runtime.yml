@@ -72,7 +72,7 @@ jobs:
           cp .scramjet-src/packages/controller/dist/controller.inject.js public/scramjet/
           cp .scramjet-src/packages/controller/dist/controller.sw.js public/scramjet/
           cp /tmp/epoxy-package/package/dist/index.js public/scramjet/epoxy-transport.js
-          cp .scramjet-src/LICENSE public/scramjet/LICENSE.scramjet
+          # The pinned upstream source tree has no LICENSE file at its root.
           if [ -f /tmp/epoxy-package/package/LICENSE ]; then
             cp /tmp/epoxy-package/package/LICENSE public/scramjet/LICENSE.epoxy-transport
           fi
