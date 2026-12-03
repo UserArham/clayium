@@ -1,17 +1,19 @@
 /* Clayium Scramjet 3 service-worker entry point.
-   Relative paths preserve the GitHub Pages /clayium/ project scope. */
+   Keep this file classic: Scramjet's generated controller bundle is loaded
+   with importScripts and installs its own lifecycle handlers. */
 importScripts("./public/scramjet/controller.sw.js");
 
-self.addEventListener("install", (event) => {
-    event.waitUntil(self.skipWaiting());
-});
-
-self.addEventListener("activate", (event) => {
-    event.waitUntil(self.clients.claim());
-});
+const scramjetController = self.$scramjetController;
+if (
+    !scramjetController
+    || typeof scramjetController.shouldRoute !== "function"
+    || typeof scramjetController.route !== "function"
+) {
+    throw new Error("Scramjet 3 service-worker runtime failed to initialize.");
+}
 
 self.addEventListener("fetch", (event) => {
-    if (self.$scramjetController && self.$scramjetController.shouldRoute(event)) {
-        event.respondWith(self.$scramjetController.route(event));
+    if (scramjetController.shouldRoute(event)) {
+        event.respondWith(scramjetController.route(event));
     }
 });
