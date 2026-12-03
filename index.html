@@ -4691,10 +4691,31 @@ function getScramjetController() {
         );
         await navigator.serviceWorker.ready;
 
-        const serviceworker =
-            navigator.serviceWorker.controller || registration.active;
+        // Do not initialize against registration.active while this page is
+        // still uncontrolled. Wait until the newly activated worker claims it.
+        let serviceworker = navigator.serviceWorker.controller;
         if (!serviceworker) {
-            throw new Error("The Scramjet service worker did not activate.");
+            await withTimeout(new Promise((resolve) => {
+                const onControllerChange = () => {
+                    const activeController = navigator.serviceWorker.controller;
+                    if (activeController) resolve(activeController);
+                };
+                navigator.serviceWorker.addEventListener(
+                    "controllerchange",
+                    onControllerChange,
+                    {once: true}
+                );
+                // Close the race where control changes as the listener is added.
+                if (navigator.serviceWorker.controller) {
+                    resolve(navigator.serviceWorker.controller);
+                }
+            }), 15000, "service-worker-control-timeout");
+            serviceworker = navigator.serviceWorker.controller;
+        }
+        if (!serviceworker) {
+            throw new Error(
+                "Scramjet service worker activated but does not control this Clayium page. Reload Clayium and try again."
+            );
         }
 
         const transport = new window.EpoxyTransport.EpoxyClient({
@@ -5631,10 +5652,19 @@ async function loadThroughScramjet(tab, url) {
     } catch (error) {
         if (tab.loadId !== loadId) return;
         console.error("Scramjet failed to initialize or navigate:", error);
-        if (activeId === tab.id) {
-            setStatus("Scramjet unavailable; trying the legacy Wisp loader.");
-        }
-        await loadThroughWisp(tab, url);
+        const message = "Scramjet could not start: "
+            + String(error?.message || error)
+            + ". Check the service worker and runtime assets, then reload Clayium.";
+        if (activeId === tab.id) setStatus(message);
+        // Never silently downgrade to the HTML-only legacy loader. That hides
+        // Scramjet failures and makes a broken proxy look like a successful load.
+        tab.frame.removeAttribute("sandbox");
+        tab.frame.srcdoc = "<!doctype html><meta charset='utf-8'><title>Scramjet error</title>"
+            + "<style>body{font:14px system-ui;padding:24px;background:#f5f5f5;color:#222}"
+            + "pre{white-space:pre-wrap;background:#fff;padding:12px;border:1px solid #ccc}</style>"
+            + "<h2>Scramjet could not start</h2><pre>"
+            + String(error?.message || error).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))
+            + "</pre><p>Reload Clayium after the service worker has activated.</p>";
     }
 }
 
