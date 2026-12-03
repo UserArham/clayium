@@ -78,62 +78,59 @@ def fetch():
             timeout=TIMEOUT,
             trust_env=False
         ) as client:
-            response = None
-
             for redirect_count in range(MAX_REDIRECTS + 1):
                 # Validate every hop, not just the original URL.
                 url = validate_url(url)
-                response = client.get(url, headers=headers)
 
-                if response.status_code not in (301, 302, 303, 307, 308):
+                with client.stream("GET", url, headers=headers) as response:
+                    if response.status_code in (301, 302, 303, 307, 308):
+                        location = response.headers.get("location")
+                        if not location:
+                            return jsonify({"error": "Redirect response had no Location header."}), 502
+                        if redirect_count == MAX_REDIRECTS:
+                            return jsonify({"error": "Too many redirects."}), 502
+                        url = urljoin(url, location)
+                        continue
+
+                    protocol = response.http_version
+                    if protocol != "HTTP/2":
+                        return jsonify({
+                            "error": "The destination did not negotiate HTTP/2.",
+                            "negotiated_protocol": protocol
+                        }), 502
+
+                    response.raise_for_status()
+
+                    content_type = response.headers.get(
+                        "content-type", ""
+                    ).split(";")[0].strip().lower()
+
+                    allowed = {
+                        "text/html", "text/plain", "application/json",
+                        "application/xml", "text/xml"
+                    }
+                    if content_type not in allowed:
+                        return jsonify({
+                            "error": "Unsupported content type.",
+                            "content_type": content_type
+                        }), 415
+
+                    chunks = []
+                    total = 0
+                    for chunk in response.iter_bytes():
+                        if not chunk:
+                            continue
+                        total += len(chunk)
+                        if total > MAX_BYTES:
+                            return jsonify({"error": "Response too large."}), 413
+                        chunks.append(chunk)
+
+                    encoding = response.encoding or "utf-8"
+                    status_code = response.status_code
+                    final_url = str(response.url)
                     break
-
-                location = response.headers.get("location")
-                response.close()
-
-                if not location:
-                    return jsonify({"error": "Redirect response had no Location header."}), 502
-                if redirect_count == MAX_REDIRECTS:
-                    return jsonify({"error": "Too many redirects."}), 502
-
-                url = urljoin(url, location)
             else:
                 return jsonify({"error": "Too many redirects."}), 502
-
-            if response.http_version != "HTTP/2":
-                response.close()
-                return jsonify({
-                    "error": "The destination did not negotiate HTTP/2.",
-                    "negotiated_protocol": response.http_version
-                }), 502
-
-            response.raise_for_status()
-
-            content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
-            allowed = {
-                "text/html", "text/plain", "application/json",
-                "application/xml", "text/xml"
-            }
-            if content_type not in allowed:
-                response.close()
-                return jsonify({"error": "Unsupported content type.", "content_type": content_type}), 415
-
-            chunks = []
-            total = 0
-            for chunk in response.iter_bytes():
-                if not chunk:
-                    continue
-                total += len(chunk)
-                if total > MAX_BYTES:
-                    response.close()
-                    return jsonify({"error": "Response too large."}), 413
-                chunks.append(chunk)
-
-            encoding = response.encoding or "utf-8"
-            status_code = response.status_code
-            final_url = str(response.url)
-            protocol = response.http_version
-            response.close()
 
         body = b"".join(chunks).decode(encoding, errors="replace")
         return jsonify({
