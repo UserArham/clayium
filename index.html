@@ -1401,14 +1401,15 @@ const FLAGS = [
     },
     {
         id: "clayium-wisp-user-agent",
-        name: "Identify as Chrome 109 on Windows 7 through Wisp",
+        name: "Use the legacy Chrome 109 user agent through Wisp",
         description:
-            "Send Clayium's own user agent string to websites loaded " +
-            "through the Wisp server. Disable this to send the user " +
-            "agent of the browser running Clayium.",
+            "Send an outdated Chrome 109 on Windows 7 user agent to " +
+            "websites loaded through Wisp. This can cause modern sites " +
+            "such as Google Search to reject or limit requests. Leave " +
+            "this disabled to use the current browser's user agent.",
         platforms: "Any web browser",
         supported: true,
-        enabled: true
+        enabled: false
     },
     {
         id: "clayium-session-restore",
