@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 125.14.3007.1149</title>
+<title>Clayium 125.14.1422.9974</title>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -947,7 +947,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 125.14.3007.1149
+            Clayium 125.14.1422.9974
         </div>
 
         <div class="title-bar-controls">
@@ -1198,7 +1198,7 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 125.14.3007.1149</p>
+        <p class="status-bar-field">Clayium 125.14.1422.9974</p>
     </div>
 
 </div>
@@ -1212,7 +1212,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 125.14.3007.1149
+                Clayium 125.14.1422.9974
             </div>
         </div>
 
@@ -1234,11 +1234,10 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "125.14.3007.1149";
+const BROWSER_VERSION = "125.14.1422.9974";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
-/* Google is the home page and search engine; Google blocks searches
-   that come from a Wisp server, so it is only one of the choices. */
+/* Google is the default home page and search engine. */
 
 const DEFAULT_HOMEPAGE = "https://www.google.com/";
 
@@ -1249,8 +1248,9 @@ const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
 const ENGINES = {
-    Google: "https://www.google.com/search?q="
+    Bing: "https://www.bing.com/search?q=",
     DuckDuckGo: "https://duckduckgo.com/?q=",
+    Google: "https://www.google.com/search?q="
 };
 
 const DEFAULT_SITES = [
@@ -1317,27 +1317,25 @@ let settings = {
     ...load("clayium_settings", {})
 };
 
-/* Settings saved while Google was still the default move to Google,
-   unless the home page was changed, in which case Google stays the
-   search engine as it may have been chosen on purpose. */
+/* Upgrade older saved defaults to Google while preserving custom choices. */
 
-if (isGoogleHome(settings.homepage)) {
-    settings.homepage = DEFAULT_HOMEPAGE;
-
-    if (settings.engine === "Google") settings.engine = "Google";
-}
-
-function isGoogleHome(url) {
+function isBingHome(url) {
     try {
         const target = new URL(url);
-
         return (
-            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.hostname === "bing.com" || target.hostname === "www.bing.com") &&
             (target.pathname === "/" || target.pathname === "")
         );
     } catch {
         return false;
     }
+}
+
+if (isBingHome(settings.homepage)) {
+    settings.homepage = DEFAULT_HOMEPAGE;
+}
+if (settings.engine === "Bing") {
+    settings.engine = "Google";
 }
 
 const iconCache = new Map();
@@ -3093,8 +3091,8 @@ function showSettings() {
 
             <select id="engine">
                 <option>Google</option>
+                <option>Bing</option>
                 <option>DuckDuckGo</option>
-                <option>Google</option>
             </select>
 
             <label for="homepage-setting">Homepage URL</label>
@@ -3482,7 +3480,7 @@ function showMainMenu() {
 
                 <p>An Chromium-like interface built using HTML.</p>
                 <p>Includes Incognito tab mode for secure browsing.</p>
-                <p>Colorful web. On your way. Powered by Anura.</p>
+                <p>Colorful web. On your way.</p>
                 <p>Copyright © 2024-2026 Clayium</p>
                 <p>
                     <small>
