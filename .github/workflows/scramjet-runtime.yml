@@ -28,18 +28,18 @@ jobs:
           path: .scramjet-src
           submodules: recursive
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.17.0
+          run_install: false
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
           cache-dependency-path: .scramjet-src/pnpm-lock.yaml
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.17.0
-          run_install: false
 
       - name: Set up Rust nightly and WebAssembly target
         uses: dtolnay/rust-toolchain@nightly
