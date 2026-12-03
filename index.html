@@ -1285,10 +1285,6 @@ const DEFAULT_WISP_URL = "wss://anura.pro";
 
 const WISP_TIMEOUT = 25000;
 
-const WISP_USER_AGENT =
-"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-"(KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36";
-
 /* epoxy-tls ships with Clayium so no CDN is needed; the copies on
    npm's CDNs are only used when the page is opened from disk, where
    modules cannot be loaded from the file system. */
@@ -1395,17 +1391,6 @@ const FLAGS = [
             "If the Wisp server cannot load a website, show the " +
             "website as it would appear without Wisp instead of an " +
             "error page.",
-        platforms: "Any web browser",
-        supported: true,
-        enabled: true
-    },
-    {
-        id: "clayium-wisp-user-agent",
-        name: "Use Chrome 156 on Windows 11 user agent through Wisp",
-        description:
-            "Send a Chrome 156 user agent with the standard Windows NT 10.0 " +
-            "platform token through Wisp. Windows 11 shares this token with " +
-            "Windows 10 in classic user-agent strings.",
         platforms: "Any web browser",
         supported: true,
         enabled: true
@@ -4767,9 +4752,7 @@ async function getWispClient() {
 
     const options = new module.EpoxyClientOptions();
 
-    options.user_agent = flagEnabled("clayium-wisp-user-agent")
-        ? WISP_USER_AGENT
-        : navigator.userAgent;
+    options.user_agent = navigator.userAgent;
 
     wispClient = new module.EpoxyClient(url, options);
     wispClientURL = url;
