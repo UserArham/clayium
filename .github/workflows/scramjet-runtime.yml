@@ -1,0 +1,91 @@
+name: Build Scramjet 3 alpha runtime
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - ".github/workflows/scramjet-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-runtime:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Clayium
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Scramjet source
+        uses: actions/checkout@v4
+        with:
+          repository: MercuryWorkshop/scramjet
+          ref: 591048737d2ea5f368de11d7acb886e1c61ac4af
+          path: .scramjet-src
+          submodules: recursive
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.17.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: .scramjet-src/pnpm-lock.yaml
+
+      - name: Set up Rust nightly and WebAssembly target
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: wasm32-unknown-unknown
+          components: rust-src
+
+      - name: Install Scramjet workspace dependencies
+        working-directory: .scramjet-src
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Scramjet core and controller
+        working-directory: .scramjet-src
+        env:
+          CV_YES: "1"
+        run: pnpm cv build scramjet --yes
+
+      - name: Fetch the matching Epoxy transport 3.0.2 browser bundle
+        run: |
+          mkdir -p /tmp/epoxy-package
+          PACKAGE_TARBALL="$(npm pack @mercuryworkshop/epoxy-transport@3.0.2 --pack-destination /tmp/epoxy-package)"
+          tar -xzf "/tmp/epoxy-package/$PACKAGE_TARBALL" -C /tmp/epoxy-package
+
+      - name: Assemble static runtime assets for GitHub Pages
+        run: |
+          mkdir -p public/scramjet
+          cp .scramjet-src/packages/core/dist/scramjet.js public/scramjet/
+          cp .scramjet-src/packages/core/dist/scramjet.wasm public/scramjet/
+          cp .scramjet-src/packages/controller/dist/controller.api.js public/scramjet/
+          cp .scramjet-src/packages/controller/dist/controller.inject.js public/scramjet/
+          cp .scramjet-src/packages/controller/dist/controller.sw.js public/scramjet/
+          cp /tmp/epoxy-package/package/dist/index.js public/scramjet/epoxy-transport.js
+          # The pinned upstream source tree has no LICENSE file at its root.
+          if [ -f /tmp/epoxy-package/package/LICENSE ]; then
+            cp /tmp/epoxy-package/package/LICENSE public/scramjet/LICENSE.epoxy-transport
+          fi
+          printf '%s\n' 'Scramjet 3.0.0-alpha.1' 'Controller 0.2.0-alpha.1' 'Epoxy transport 3.0.2' 'Upstream commit: 591048737d2ea5f368de11d7acb886e1c61ac4af' > public/scramjet/VERSIONS.txt
+
+      - name: Commit generated runtime assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/scramjet
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add Scramjet 3 alpha runtime" -m "Co-authored-by: the-creative-master <342099683+the-creative-master@users.noreply.github.com>"
+            git push
+          else
+            echo "Scramjet runtime assets are already current."
+          fi

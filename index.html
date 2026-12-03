@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 109.0.5427.136</title>
+<title>Clayium 125.14.1423.1022</title>
+
+<script src="public/scramjet/scramjet.js"></script>
+<script src="public/scramjet/controller.api.js"></script>
+<script src="public/scramjet/epoxy-transport.js"></script>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -753,6 +757,18 @@ body {
     min-height: 30px;
 }
 
+.settings-section input[type="text"][spellcheck="false"] {
+    font-family: Consolas, "Segoe UI", monospace;
+    font-size: 12px;
+}
+
+.settings-help {
+    margin: 6px 0 0;
+    color: #647c91;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 /* USER-AGENT CHECK WINDOW CONTENT */
 
 .ua-check {
@@ -868,6 +884,519 @@ body {
     display: none;
 }
 
+/* The hidden attribute always hides, even where display is set. */
+
+[hidden] {
+    display: none !important;
+}
+
+/* COMPACT TABS (clayium://flags) */
+
+.compact-tabs #tab-menu {
+    min-height: 32px;
+    padding: 3px 6px 0;
+    gap: 2px;
+}
+
+.compact-tabs #tab-menu button[role="tab"] {
+    min-width: 90px;
+    max-width: 150px;
+    gap: 5px;
+    padding: 3px 6px;
+}
+
+.compact-tabs .tab-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.compact-tabs .tab-x {
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
+}
+
+.compact-tabs .tab-private-badge {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+}
+
+/* WINDOWS 7 DESKTOP, shown when Clayium is minimized or closed with the
+   desktop experiment on. Drawn with gradients only; no images. */
+
+#win7-desktop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    color: #fff;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    user-select: none;
+}
+
+#win7-desktop[data-wall="bliss"] {
+    background:
+        radial-gradient(ellipse 120% 44% at 50% 104%, #3f8a1f 0%, #5da32c 20%, #86c65a 34%, rgba(134, 198, 90, 0) 58%),
+        linear-gradient(180deg, #1b5fb8 0%, #3f8ee0 34%, #8cc3f2 64%, #d3e9fa 100%);
+}
+
+#win7-desktop[data-wall="aurora"] {
+    background:
+        radial-gradient(ellipse 70% 45% at 25% 85%, rgba(40, 220, 170, 0.55), rgba(40, 220, 170, 0) 60%),
+        radial-gradient(ellipse 60% 40% at 78% 30%, rgba(120, 110, 255, 0.45), rgba(120, 110, 255, 0) 60%),
+        linear-gradient(180deg, #060a22 0%, #0d1a46 55%, #1b2f6b 100%);
+}
+
+#win7-desktop[data-wall="harmony"] {
+    background:
+        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(255, 170, 60, 0.35), rgba(255, 170, 60, 0) 60%),
+        linear-gradient(180deg, #2a3f6b 0%, #5a7bb0 50%, #e8b27a 100%);
+}
+
+/* Desktop icons */
+
+.win7-icons {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    height: calc(100% - 40px);
+    padding: 10px;
+}
+
+.desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 84px;
+    padding: 6px 4px 4px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.9);
+    cursor: default;
+}
+
+.desktop-icon:hover {
+    border-color: rgba(160, 200, 255, 0.45);
+    background: rgba(120, 170, 255, 0.18);
+}
+
+.desktop-icon.clayium {
+    cursor: pointer;
+}
+
+.di-icon {
+    position: relative;
+    display: block;
+    width: 34px;
+    height: 34px;
+}
+
+.di-icon.clayium img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.di-icon.computer::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 32px;
+    height: 22px;
+    border: 2px solid #e3ebf3;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #1d4f91, #6fb3f0);
+    box-shadow: 0 0 0 1px #6c7a86;
+}
+
+.di-icon.computer::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 26px;
+    width: 14px;
+    height: 4px;
+    border-radius: 1px;
+    background: #d5dee6;
+    box-shadow: 0 0 0 1px #6c7a86;
+}
+
+.di-icon.recycle::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    width: 20px;
+    height: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 0 0 5px 5px;
+    background: linear-gradient(90deg, rgba(220, 235, 245, 0.8), rgba(255, 255, 255, 0.35) 45%, rgba(200, 220, 235, 0.75));
+}
+
+.di-icon.recycle::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 3px;
+    width: 24px;
+    height: 4px;
+    border: 1px solid #fff;
+    border-radius: 2px;
+    background: rgba(230, 240, 250, 0.9);
+}
+
+/* 7.css styles every button as an Aero button; the desktop draws its own. */
+
+#win7-desktop button {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #fff;
+    font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#win7-desktop button:hover,
+#win7-desktop button:active {
+    background: none;
+    box-shadow: none;
+}
+
+/* Taskbar */
+
+.win7-taskbar {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 40px;
+    padding-left: 2px;
+    border-top: 1px solid rgba(0, 0, 0, 0.6);
+    background: linear-gradient(180deg, rgba(70, 100, 140, 0.55), rgba(20, 35, 60, 0.74));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+#win7-desktop .start-orb {
+    position: relative;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #4d7fd6 0%, #1c3e8c 45%, #07153a 100%);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.5),
+        0 0 6px rgba(120, 170, 255, 0.6);
+    cursor: pointer;
+}
+
+#win7-desktop .start-orb::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 11px;
+    width: 18px;
+    height: 16px;
+    background:
+        linear-gradient(#f35325, #f35325) 0 0 / 8px 7px no-repeat,
+        linear-gradient(#81bc06, #81bc06) 100% 0 / 8px 7px no-repeat,
+        linear-gradient(#05a6f0, #05a6f0) 0 100% / 8px 7px no-repeat,
+        linear-gradient(#ffba08, #ffba08) 100% 100% / 8px 7px no-repeat;
+    transform: perspective(40px) rotateY(-14deg);
+}
+
+#win7-desktop .start-orb:hover,
+#win7-desktop .start-orb.open {
+    background: radial-gradient(circle at 50% 30%, #6b9be6 0%, #2458b8 45%, #0b1f52 100%);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+        inset 0 -6px 12px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(150, 190, 255, 0.9);
+}
+
+#win7-desktop .start-orb:active {
+    background: radial-gradient(circle at 50% 30%, #3f6fc6 0%, #163a8c 45%, #06143a 100%);
+}
+
+.win7-tasks {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+    height: 100%;
+    padding-left: 4px;
+}
+
+#win7-desktop .task-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 180px;
+    height: 30px;
+    margin: 0 2px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 3px;
+    background: rgba(170, 200, 240, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(190, 215, 250, 0.4);
+    color: #fff;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+
+#win7-desktop .task-button:hover {
+    background: rgba(190, 215, 250, 0.32);
+}
+
+#win7-desktop .task-button:active {
+    background: rgba(190, 215, 250, 0.45);
+}
+
+#win7-desktop .task-button img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+#win7-desktop .task-button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Closing Clayium leaves no button in the taskbar: it is closed. */
+
+#win7-desktop[data-mode="closed"] #task-clayium {
+    display: none;
+}
+
+.win7-tray {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 0 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow: inset 1px 0 rgba(0, 0, 0, 0.3);
+    font-size: 12px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+}
+
+.tray-show-desktop {
+    width: 8px;
+    height: 100%;
+    margin: 0 -10px 0 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Start menu */
+
+.win7-start {
+    position: fixed;
+    left: 0;
+    bottom: 40px;
+    display: flex;
+    width: min(410px, 100%);
+    height: min(470px, calc(100% - 60px));
+    border: 1px solid rgba(0, 0, 0, 0.65);
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+    background: linear-gradient(180deg, rgba(60, 85, 120, 0.74), rgba(16, 28, 50, 0.86));
+    box-shadow:
+        inset 0 1px rgba(255, 255, 255, 0.35),
+        0 6px 20px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 12px;
+}
+
+.start-left {
+    display: flex;
+    flex: 0 0 55%;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 6px 8px;
+}
+
+.programs {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.programs .empty {
+    margin: 10px 6px;
+    color: rgba(255, 255, 255, 0.75);
+    font-style: italic;
+}
+
+#win7-desktop .start-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: #fff;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    text-align: left;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+}
+
+#win7-desktop .start-item:hover {
+    background: rgba(190, 215, 250, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
+}
+
+#win7-desktop .start-item:active {
+    background: rgba(190, 215, 250, 0.4);
+    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
+}
+
+#win7-desktop .start-item img {
+    width: 24px;
+    height: 24px;
+    margin: 0 6px;
+    object-fit: contain;
+}
+
+#win7-desktop .start-item.all-programs {
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#win7-desktop .start-item.all-programs .arrow::after {
+    content: "\25b8";
+}
+
+#win7-desktop .start-item.all-programs.back .arrow::after {
+    content: "\25c2";
+}
+
+.start-right {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 74px 0 44px;
+    border-left: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(150, 180, 215, 0.22);
+    list-style: none;
+    overflow: hidden;
+}
+
+.start-right li {
+    padding: 5px 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
+
+.start-right li:hover {
+    background: rgba(190, 215, 250, 0.28);
+}
+
+.start-right li.sep {
+    height: 1px;
+    margin: 4px 10px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.user-tile {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-picture {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 4px;
+    background:
+        radial-gradient(circle at 50% 38%, #f4d5b8 0 8px, rgba(244, 213, 184, 0) 9px),
+        radial-gradient(ellipse 60% 40% at 50% 102%, #f4d5b8 0 60%, rgba(244, 213, 184, 0) 61%),
+        linear-gradient(#9fc5f0, #3c79c4);
+}
+
+.user-name {
+    font-size: 13px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.start-footer {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 4px;
+}
+
+#win7-desktop .start-footer button {
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.5);
+    border-radius: 3px;
+    background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.12));
+    color: #fff;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#win7-desktop .start-footer button:hover {
+    background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
+    box-shadow: none;
+}
+
+#win7-desktop .start-footer button:active {
+    background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.35));
+    box-shadow: none;
+}
+
 @media(max-width:760px) {
     #toolbar {
         gap: 2px;
@@ -935,7 +1464,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 109.0.5427.136
+            Clayium 125.14.1423.1022
         </div>
 
         <div class="title-bar-controls">
@@ -1186,7 +1715,7 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 109.0.5427.136</p>
+        <p class="status-bar-field">Clayium 125.14.1423.1022</p>
     </div>
 
 </div>
@@ -1200,7 +1729,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 109.0.5427.136
+                Clayium 125.14.1423.1022
             </div>
         </div>
 
@@ -1209,6 +1738,106 @@ body {
             <button class="default" id="reopen-browser">Reopen Clayium</button>
         </div>
     </div>
+</div>
+
+<datalist id="address-suggestions"></datalist>
+
+<!-- WINDOWS 7 DESKTOP: shown when Clayium is minimized or closed, with
+     the desktop-joke experiment on. Nothing is installed here. -->
+
+<div id="win7-desktop" hidden data-wall="bliss" data-mode="minimized">
+
+    <div class="win7-icons">
+
+        <div class="desktop-icon clayium" id="desktop-clayium" title="Clayium">
+            <span class="di-icon clayium">
+                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
+            </span>
+            <span class="di-label">Clayium</span>
+        </div>
+
+        <div class="desktop-icon">
+            <span class="di-icon computer"></span>
+            <span class="di-label">Computer</span>
+        </div>
+
+        <div class="desktop-icon">
+            <span class="di-icon recycle"></span>
+            <span class="di-label">Recycle Bin</span>
+        </div>
+
+    </div>
+
+    <div class="win7-start" id="start-menu" hidden>
+
+        <div class="start-left">
+
+            <div class="programs" id="pinned-programs">
+                <button type="button" class="start-item" data-restore>
+                    <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
+                    Clayium
+                </button>
+            </div>
+
+            <div class="programs" id="programs-list" hidden>
+                <p class="empty">This folder is empty.</p>
+            </div>
+
+            <button type="button" class="start-item all-programs" id="all-programs">
+                <span id="all-programs-label">All Programs</span>
+                <span class="arrow" aria-hidden="true"></span>
+            </button>
+
+        </div>
+
+        <div class="start-right">
+
+            <div class="user-tile">
+                <span class="user-picture" aria-hidden="true"></span>
+                <span class="user-name">Clayium user</span>
+            </div>
+
+            <ul>
+                <li>Documents</li>
+                <li>Pictures</li>
+                <li>Music</li>
+                <li>Games</li>
+                <li class="sep"></li>
+                <li>Computer</li>
+                <li>Control Panel</li>
+                <li>Devices and Printers</li>
+                <li>Default Programs</li>
+                <li class="sep"></li>
+                <li>Help and Support</li>
+            </ul>
+
+            <div class="start-footer">
+                <button type="button" id="log-off">Log off</button>
+                <button type="button" id="shut-down">Shut down</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="win7-taskbar">
+
+        <button type="button" class="start-orb" id="start-orb" aria-label="Start"></button>
+
+        <div class="win7-tasks">
+            <button type="button" class="task-button" id="task-clayium" data-restore title="Clayium">
+                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
+                <span>Clayium</span>
+            </button>
+        </div>
+
+        <div class="win7-tray">
+            <span id="tray-clock"></span>
+            <span class="tray-show-desktop" aria-hidden="true"></span>
+        </div>
+
+    </div>
+
 </div>
 
 <input type="file" id="bookmark-file"
@@ -1222,10 +1851,12 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "109.0.5427.136";
+const BROWSER_VERSION = "125.14.1423.1022";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
-const GOOGLE_HOME = "https://www.google.com/?igu=1";
+/* Google is the default home page and search engine. */
+
+const DEFAULT_HOMEPAGE = "https://www.google.com/";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1234,13 +1865,13 @@ const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
 const ENGINES = {
-    Google: "https://www.google.com/search?q=",
     Bing: "https://www.bing.com/search?q=",
-    DuckDuckGo: "https://duckduckgo.com/?q="
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Google: "https://www.google.com/search?q="
 };
 
 const DEFAULT_SITES = [
-    ["Google", GOOGLE_HOME],
+    ["Google", DEFAULT_HOMEPAGE],
     ["YouTube", "https://www.youtube.com"],
     ["GitHub", "https://github.com"],
     ["Wikipedia", "https://www.wikipedia.org"],
@@ -1252,6 +1883,42 @@ const GLOBE =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#7199bb"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" stroke="white" fill="none"/></svg>'
 );
 
+const CLAYIUM_ICON = "https://i.postimg.cc/CRgv1Nmd/image.png";
+
+const CLAYIUM_REPOSITORY = "https://github.com/the-creative-master/clayium";
+
+/* Pages drawn by Clayium (experiments, error pages) quote this token in
+   their messages, so webpages shown in a frame cannot trigger Clayium
+   actions such as relaunching or changing experiments. */
+
+const PAGE_TOKEN = Math.random().toString(36).slice(2)
+    + Math.random().toString(36).slice(2);
+
+/* Wisp: websites are fetched through a Wisp server and drawn inside
+   Clayium, so websites that refuse to be embedded still work. TLS is
+   provided by epoxy-tls, loaded on demand. */
+
+const DEFAULT_WISP_URL = "wss://anura.pro";
+
+const WISP_TIMEOUT = 25000;
+
+/* epoxy-tls ships with Clayium so no CDN is needed; the copies on
+   npm's CDNs are only used when the page is opened from disk, where
+   modules cannot be loaded from the file system. */
+
+const WISP_MODULES = [
+    "wisp/epoxy-bundled.js",
+    "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js",
+    "https://unpkg.com/@mercuryworkshop/epoxy-tls@2.1.20-1/minimal/epoxy-bundled.js"
+];
+
+const WISP_TEST_URL = "https://example.com/";
+
+/* Scramjet runtime paths follow Clayium’s GitHub Pages project root. */
+const CLAYIUM_BASE_PATH = new URL(".", location.href).pathname;
+const SCRAMJET_ASSET_PATH = CLAYIUM_BASE_PATH + "public/scramjet/";
+let scramjetControllerPromise = null;
+
 let tabs = [];
 let activeId = null;
 let nextId = 1;
@@ -1262,10 +1929,32 @@ let downloads = load("clayium_downloads", []);
 
 let settings = {
     engine: "Google",
-    homepage: GOOGLE_HOME,
+    homepage: DEFAULT_HOMEPAGE,
+    wispURL: DEFAULT_WISP_URL,
     autoVPN: false,
     ...load("clayium_settings", {})
 };
+
+/* Upgrade older saved defaults to Google while preserving custom choices. */
+
+function isBingHome(url) {
+    try {
+        const target = new URL(url);
+        return (
+            (target.hostname === "bing.com" || target.hostname === "www.bing.com") &&
+            (target.pathname === "/" || target.pathname === "")
+        );
+    } catch {
+        return false;
+    }
+}
+
+if (isBingHome(settings.homepage)) {
+    settings.homepage = DEFAULT_HOMEPAGE;
+}
+if (settings.engine === "Bing") {
+    settings.engine = "Google";
+}
 
 const iconCache = new Map();
 
@@ -1283,11 +1972,266 @@ function load(key, fallback) {
 function save(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
+
+        if (key === "clayium_history") updateAddressSuggestions();
+
         return true;
     } catch {
         setStatus("Storage unavailable or full.");
         return false;
     }
+}
+
+/* EXPERIMENTAL FLAGS (clayium://flags) */
+
+const FLAG_CATEGORIES = [
+    ["startup", "Startup"],
+    ["tabs", "Tabs"],
+    ["privacy", "Privacy"],
+    ["appearance", "Appearance"],
+    ["desktop", "Desktop"]
+];
+
+/* Every experiment below works in this build. Each one is wired to a
+   real behaviour somewhere in this script; nothing here is a
+   placeholder. */
+
+const FLAGS = [
+    {
+        id: "clayium-session-restore",
+        category: "startup",
+        name: "Restore tabs after relaunch",
+        description:
+            "Reopen the tabs that were open when Clayium was " +
+            "relaunched, for example after changing experiments.",
+        enabled: true
+    },
+    {
+        id: "clayium-persistent-session",
+        category: "startup",
+        name: "Reopen the tabs from last time",
+        description:
+            "Save the open tabs whenever the page is reloaded or left, " +
+            "and reopen them the next time Clayium starts in the same " +
+            "browser tab, not only after a relaunch from the " +
+            "experiments page.",
+        enabled: false
+    },
+    {
+        id: "clayium-blank-new-tab",
+        category: "startup",
+        name: "Open a blank New Tab page",
+        description:
+            "New tabs show a New Tab page with a search box and the " +
+            "site shortcuts instead of loading the homepage.",
+        enabled: false
+    },
+    {
+        id: "clayium-compact-tabs",
+        category: "tabs",
+        name: "Compact tabs",
+        description:
+            "Make tabs narrower so that more of them fit in the tab bar.",
+        enabled: false
+    },
+    {
+        id: "clayium-mru-tabs",
+        category: "tabs",
+        name: "Ctrl+Tab returns to the previous tab",
+        description:
+            "Ctrl+Tab goes back to the tab shown before this one, as " +
+            "in other browsers, instead of the tab to the right. " +
+            "Ctrl+Shift+Tab goes to the tab used longest ago.",
+        enabled: false
+    },
+    {
+        id: "clayium-middle-click-close",
+        category: "tabs",
+        name: "Close tabs with a middle-click",
+        description:
+            "Click a tab with the middle mouse button to close it.",
+        enabled: true
+    },
+    {
+        id: "clayium-incognito-tabs",
+        category: "tabs",
+        name: "Open new tabs in Incognito",
+        description:
+            "Every new tab is an Incognito tab, so its visits are not " +
+            "saved to the browsing history.",
+        enabled: false
+    },
+    {
+        id: "clayium-no-history",
+        category: "privacy",
+        name: "Do not save browsing history",
+        description:
+            "Clayium keeps no local browsing history in normal tabs " +
+            "either; the History panel stays empty.",
+        enabled: false
+    },
+    {
+        id: "clayium-keep-incognito",
+        category: "privacy",
+        name: "Keep Incognito tabs when Clayium is closed",
+        description:
+            "Incognito tabs stay open when the window is closed and " +
+            "are still there when Clayium is reopened.",
+        enabled: false
+    },
+    {
+        id: "clayium-private-search",
+        category: "privacy",
+        name: "Search with DuckDuckGo in Incognito tabs",
+        description:
+            "Text typed in the address bar of an Incognito tab is " +
+            "searched with DuckDuckGo instead of the default search " +
+            "engine.",
+        enabled: false
+    },
+    {
+        id: "clayium-https-only",
+        category: "privacy",
+        name: "Always use HTTPS",
+        description:
+            "Addresses typed with http:// are loaded over https:// " +
+            "instead. Addresses for this computer are left alone.",
+        enabled: false
+    },
+    {
+        id: "clayium-no-favicon-service",
+        category: "privacy",
+        name: "Do not use Google's favicon service",
+        description:
+            "Site icons are requested from the website itself only; " +
+            "Clayium never asks Google's favicon service for them.",
+        enabled: false
+    },
+    {
+        id: "clayium-address-suggestions",
+        category: "privacy",
+        name: "Show suggestions in the address bar",
+        description:
+            "Typing in the address bar suggests addresses and titles " +
+            "from the browsing history.",
+        enabled: false
+    },
+    {
+        id: "clayium-hide-bookmarks-bar",
+        category: "appearance",
+        name: "Hide the bookmarks bar",
+        description:
+            "Remove the bar of site shortcuts under the toolbar to " +
+            "give webpages more room.",
+        enabled: false
+    },
+    {
+        id: "clayium-hide-incognito-notice",
+        category: "appearance",
+        name: "Hide the Incognito notice",
+        description:
+            "Do not show the dark banner above the webpage in " +
+            "Incognito tabs.",
+        enabled: false
+    },
+    {
+        id: "clayium-win7-desktop",
+        category: "desktop",
+        name: "Show a Windows 7 desktop when minimized or closed",
+        description:
+            "Minimizing or closing Clayium shows a Windows 7 desktop " +
+            "with an empty Start menu, as a joke. Clayium opens again " +
+            "from the taskbar, the Start menu or its desktop icon.",
+        enabled: true
+    }
+];
+
+let flagOverrides = load("clayium_flags", {});
+
+if (!flagOverrides || typeof flagOverrides !== "object") {
+    flagOverrides = {};
+}
+
+/* Flags take effect on the next relaunch, so the browser keeps the
+   state it started with until then. */
+
+const activeFlags = new Set(
+    FLAGS.filter(flag => {
+        const override = flagOverrides[flag.id];
+
+        return override === "enabled"
+            ? true
+            : override === "disabled" ? false : flag.enabled;
+    }).map(flag => flag.id)
+);
+
+function flagEnabled(id) {
+    return activeFlags.has(id);
+}
+
+function setFlagOverride(id, value) {
+    const flag = FLAGS.find(item => item.id === id);
+
+    if (!flag) return;
+
+    if (value === "enabled" || value === "disabled") {
+        flagOverrides[id] = value;
+    } else {
+        delete flagOverrides[id];
+    }
+
+    save("clayium_flags", flagOverrides);
+}
+
+function resetFlagOverrides() {
+    flagOverrides = {};
+    save("clayium_flags", flagOverrides);
+}
+
+/* Experiments that change the interface itself are applied here; the
+   others are read at the place where they take effect. */
+
+function applyFlagUI() {
+    document.documentElement.classList.toggle(
+        "compact-tabs",
+        flagEnabled("clayium-compact-tabs")
+    );
+
+    if (flagEnabled("clayium-address-suggestions")) {
+        $("address").setAttribute("list", "address-suggestions");
+    } else {
+        $("address").removeAttribute("list");
+    }
+
+    updateAddressSuggestions();
+}
+
+/* Suggestions come from the browsing history only. Incognito visits
+   are never recorded, so they never appear here. */
+
+function updateAddressSuggestions() {
+    const list = $("address-suggestions");
+
+    if (!list) return;
+
+    list.textContent = "";
+
+    const seen = new Set();
+
+    historyData.slice(0, 200).forEach(item => {
+        if (!item || typeof item.url !== "string" || seen.has(item.url)) {
+            return;
+        }
+
+        seen.add(item.url);
+
+        const option = document.createElement("option");
+
+        option.value = item.url;
+        option.textContent = item.title || item.url;
+
+        list.appendChild(option);
+    });
 }
 
 function esc(value) {
@@ -1321,6 +2265,40 @@ function validWebURL(value) {
     } catch {
         return null;
     }
+}
+
+function validWispURL(value) {
+    const text = String(value || "").trim();
+
+    if (!/^wss?:\/\/\S+$/i.test(text)) return null;
+
+    try {
+        const url = new URL(text);
+
+        return ["ws:", "wss:"].includes(url.protocol) && url.hostname
+            ? text : null;
+    } catch {
+        return null;
+    }
+}
+
+/* CLAYIUM INTERNAL PAGES */
+
+function internalURL(value) {
+    const match = /^(?:clayium|about):(?:\/\/)?([a-z0-9._-]*)\/?$/i
+        .exec(String(value || "").trim());
+
+    if (!match || !match[1]) return null;
+
+    return "clayium://" + match[1].toLowerCase();
+}
+
+function isInternalURL(url) {
+    return String(url || "").startsWith("clayium://");
+}
+
+function internalPageName(url) {
+    return String(url || "").replace(/^clayium:\/\//i, "");
 }
 
 /* BOOKMARK DEDUPLICATION */
@@ -1410,7 +2388,13 @@ function iconForURL(url) {
         const origin = new URL(url).origin;
         const cached = iconCache.get(origin);
 
-        return cached?.url || fallbackFavicon(url);
+        if (cached) return cached.url || GLOBE;
+
+        /* Without the favicon service, ask the website itself. */
+
+        return flagEnabled("clayium-no-favicon-service")
+            ? origin + "/favicon.ico"
+            : fallbackFavicon(url);
     } catch {
         return GLOBE;
     }
@@ -1516,6 +2500,14 @@ async function detectSiteIcon(tab, url) {
             url: found,
             status: "Site icon detected"
         });
+    } else if (flagEnabled("clayium-no-favicon-service")) {
+        tab.favicon = GLOBE;
+        tab.iconStatus = "No site icon found";
+
+        iconCache.set(origin, {
+            url: null,
+            status: "No site icon found"
+        });
     } else {
         const service = await probeImage(fallbackFavicon(url));
 
@@ -1547,7 +2539,8 @@ function updateIncognitoUI() {
     const tab = activeTab();
     const privateMode = isIncognitoTab(tab);
 
-    $("incognito-indicator").hidden = !privateMode;
+    $("incognito-indicator").hidden = !privateMode
+        || flagEnabled("clayium-hide-incognito-notice");
 
     $("incognito-button").classList.toggle(
         "active",
@@ -1565,10 +2558,7 @@ function updateIncognitoUI() {
 function createIncognitoTab() {
     closePanel();
 
-    createTab(
-        settings.homepage || GOOGLE_HOME,
-        {incognito: true}
-    );
+    createTab(newTabStart(), {incognito: true});
 
     updateIncognitoUI();
 
@@ -1645,6 +2635,11 @@ function toggleBookmark() {
         return;
     }
 
+    if (isInternalURL(tab.url)) {
+        setStatus("Clayium pages cannot be bookmarked.");
+        return;
+    }
+
     const key = bookmarkKey(tab.url);
 
     const existing = bookmarks.findIndex(
@@ -1681,10 +2676,24 @@ $("bookmark-list-button").onclick = showBookmarksPanel;
 
 /* URL RESOLUTION */
 
-function resolveURL(input) {
-    const value = input.trim();
+function resolveURL(input, tab = activeTab()) {
+    let value = input.trim();
 
     if (!value) return null;
+
+    const internal = internalURL(value);
+
+    if (internal) return internal;
+
+    /* HTTPS-Only: plain http:// addresses are upgraded, except for
+       addresses on this computer, which rarely have a certificate. */
+
+    if (
+        flagEnabled("clayium-https-only")
+        && /^http:\/\/(?!localhost|127\.)([\w.-]+)(?::\d+)?(?:[/?#]|$)/i.test(value)
+    ) {
+        value = "https://" + value.slice(7);
+    }
 
     if (/^https?:\/\//i.test(value)) {
         return validWebURL(value);
@@ -1697,13 +2706,64 @@ function resolveURL(input) {
         return "https://" + value;
     }
 
-    return (ENGINES[settings.engine] || ENGINES.Google)
-        + encodeURIComponent(value);
+    /* Incognito tabs may use their own search engine. */
+
+    const engine = tab && tab.isIncognito
+        && flagEnabled("clayium-private-search")
+        ? ENGINES.DuckDuckGo
+        : (ENGINES[settings.engine] || ENGINES.Google);
+
+    return engine + encodeURIComponent(value);
+}
+
+/* Google only shows its homepage and search results inside another
+   page when the address carries igu=1. That matters for a frame that
+   loads Google directly; a page drawn from Wisp is not framed, and
+   Google's igu=1 pages misbehave there, so the address is left alone
+   on the Wisp path. */
+
+function isGoogleSearchURL(url) {
+    try {
+        const target = new URL(url);
+
+        return (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            target.pathname === "/search"
+        );
+    } catch {
+        return false;
+    }
+}
+
+function googleFrameURL(url) {
+    try {
+        const target = new URL(url);
+
+        if (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.pathname === "/" || target.pathname === "" || target.pathname === "/search") &&
+            !target.searchParams.has("igu")
+        ) {
+            target.searchParams.set("igu", "1");
+
+            return target.href;
+        }
+    } catch {
+        // Not a web address.
+    }
+
+    return url;
 }
 
 /* PAGE TITLE */
 
 function fallbackTitle(url) {
+    if (isInternalURL(url)) {
+        const names = {flags: "Experiments", wisp: "Wisp"};
+
+        return names[internalPageName(url)] || "Clayium";
+    }
+
     try {
         const host = new URL(url).hostname.toLowerCase();
 
@@ -1734,7 +2794,11 @@ function updatePageTitle(tab) {
         // Cross-origin iframe security prevents reading the full title.
     }
 
-    tab.title = title || fallbackTitle(tab.url);
+    /* Pages drawn from srcdoc report their own title; the frame's
+       document is not readable from here. */
+
+    tab.title = title || (tab.usesSrcdoc
+        ? tab.title : fallbackTitle(tab.url));
 
     renderTabs();
 
@@ -1785,20 +2849,41 @@ function createFrame(tab) {
 
 /* TAB MANAGEMENT */
 
+/* The address a new tab starts at: the homepage, or the New Tab page
+   when that experiment is on. */
+
+function newTabStart() {
+    return flagEnabled("clayium-blank-new-tab")
+        ? "clayium://newtab"
+        : (settings.homepage || DEFAULT_HOMEPAGE);
+}
+
 function createTab(
-    url = settings.homepage || GOOGLE_HOME,
+    url = newTabStart(),
     options = {}
 ) {
+    /* A caller that says nothing about privacy gets an Incognito tab
+       when that experiment is on; a caller that asks for a normal tab
+       or an Incognito tab always gets what it asked for. */
+
+    const incognito = options.incognito === undefined
+        ? flagEnabled("clayium-incognito-tabs")
+        : options.incognito === true;
+
     const tab = {
         id: nextId++,
         url: "",
-        title: options.incognito ? "New Incognito Tab" : "New Tab",
-        isIncognito: options.incognito === true,
+        title: incognito ? "New Incognito Tab" : "New Tab",
+        isIncognito: incognito,
+        lastActivated: 0,
         navigation: [],
         index: -1,
         favicon: GLOBE,
         iconStatus: "No site loaded",
         iconToken: 0,
+        loadId: 0,
+        usesSrcdoc: false,
+        scramjetFrame: null,
         frame: null,
         article: null
     };
@@ -1881,6 +2966,23 @@ function renderTabs() {
             activateTab();
         };
 
+        /* A middle-click closes the tab, as in other browsers; the
+           mousedown handler keeps the click from starting a scroll. */
+
+        button.addEventListener("mousedown", event => {
+            if (event.button === 1) event.preventDefault();
+        });
+
+        button.addEventListener("auxclick", event => {
+            if (event.button !== 1) return;
+
+            event.preventDefault();
+
+            if (flagEnabled("clayium-middle-click-close")) {
+                closeTab(tab.id);
+            }
+        });
+
         menu.appendChild(button);
     });
 
@@ -1899,6 +3001,10 @@ function activateTab() {
     const tab = activeTab();
 
     if (!tab) return;
+
+    /* Remembered for the most-recently-used tab order. */
+
+    tab.lastActivated = Date.now();
 
     tabs.forEach(item => {
         item.article.hidden = item.id !== activeId;
@@ -1931,7 +3037,7 @@ function closeTab(id) {
 
     if (!tabs.length) {
         activeId = null;
-        createTab(settings.homepage || GOOGLE_HOME);
+        createTab();
         return;
     }
 
@@ -1954,7 +3060,7 @@ function navigate(input, replace = false, selectedTab = null) {
 
     if (!tab) return;
 
-    const url = resolveURL(input);
+    const url = resolveURL(input, tab);
 
     if (!url) {
         setStatus("Invalid URL or search.");
@@ -1974,10 +3080,36 @@ function navigate(input, replace = false, selectedTab = null) {
 
     tab.url = url;
     tab.title = fallbackTitle(url);
+    tab.loadId++;
+
+    if (isInternalURL(url)) {
+        openInternalPage(tab, url);
+
+        renderTabs();
+
+        if (activeId === tab.id) {
+            $("address").value = url;
+            updateAddressIcon(tab);
+            refreshBookmarkStar();
+            updateIncognitoUI();
+
+            setStatus("Loaded: " + tab.title);
+        }
+
+        return;
+    }
+
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    tab.frame.src = url;
+    /*
+       Every external website must use Scramjet. Do not gate this on an
+       experiment flag or bypass Google Search: either branch would
+       load the site directly in an iframe, which only displays the
+       top-level HTML and cannot proxy the site's scripts, APIs, workers,
+       stylesheets, or other subresources.
+    */
+    loadThroughScramjet(tab, url);
 
     if (activeId === tab.id) {
         $("address").value = url;
@@ -1995,7 +3127,12 @@ function navigate(input, replace = false, selectedTab = null) {
 
     detectSiteIcon(tab, url);
 
-    if (!replace && !tab.isIncognito) {
+    /* Incognito tabs are never recorded; with the experiment on,
+       normal tabs are not recorded either. */
+
+    const recording = !tab.isIncognito && !flagEnabled("clayium-no-history");
+
+    if (!replace && recording) {
         historyData.unshift({
             title: tab.title,
             url,
@@ -2006,6 +3143,20 @@ function navigate(input, replace = false, selectedTab = null) {
 
         save("clayium_history", historyData);
     }
+}
+
+function loadDirect(tab, url) {
+    tab.usesSrcdoc = false;
+
+    tab.frame.setAttribute(
+        "sandbox",
+        "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+    );
+    tab.frame.removeAttribute("srcdoc");
+
+    /* Google asks for igu=1 when it is loaded straight into a frame. */
+
+    tab.frame.src = googleFrameURL(url);
 }
 
 function moveHistory(direction) {
@@ -2023,7 +3174,7 @@ function moveHistory(direction) {
 }
 
 function goHome() {
-    navigate(settings.homepage || GOOGLE_HOME);
+    navigate(settings.homepage || DEFAULT_HOMEPAGE);
 }
 
 function reloadPage() {
@@ -2031,12 +3182,12 @@ function reloadPage() {
 
     if (!tab) return;
 
-    tab.frame.src = tab.url;
-
     setStatus(
         (tab.isIncognito ? "Incognito reloading: " : "Reloading: ")
         + tab.title
     );
+
+    navigate(tab.url, true, tab);
 }
 
 /* TOOLBAR */
@@ -2057,6 +3208,8 @@ $("address-form").addEventListener("submit", event => {
 
 function renderBookmarks() {
     const bar = $("bookmark-bar");
+
+    bar.hidden = flagEnabled("clayium-hide-bookmarks-bar");
 
     bar.innerHTML = "";
 
@@ -2793,6 +3946,43 @@ function showSettings() {
          </section>
 
          <section class="settings-section">
+            <h4>Network</h4>
+
+            <label for="wisp-url-setting">Wisp server URL</label>
+
+            <input type="text"
+                   id="wisp-url-setting"
+                   value="${esc(settings.wispURL)}"
+                   placeholder="wss://anura.pro"
+                   spellcheck="false">
+
+            <p class="settings-help">
+                Websites are loaded through this Wisp server, which
+                Scramjet uses for its connection. Default: wss://anura.pro
+            </p>
+
+            <div class="panel-actions">
+                <button id="wisp-test">Test Wisp server</button>
+                <button id="wisp-details">Details</button>
+            </div>
+
+            <p class="settings-help" id="wisp-test-result" hidden></p>
+         </section>
+
+         <section class="settings-section">
+            <h4>Experiments</h4>
+
+            <p class="settings-help">
+                Experimental features can be turned on by typing
+                clayium://flags in the address bar.
+            </p>
+
+            <div class="panel-actions">
+                <button id="settings-flags">Open clayium://flags</button>
+            </div>
+         </section>
+
+         <section class="settings-section">
             <h4>Appearance</h4>
             <p>Windows 7 Aero</p>
             <p>Framework: 7.css</p>
@@ -2830,6 +4020,51 @@ function showSettings() {
     $("settings-export-history").onclick =
         () => exportJSON("clayium-history.json", historyData);
 
+    $("settings-flags").onclick = () => {
+        closePanel();
+
+        navigate("clayium://flags");
+    };
+
+    $("wisp-details").onclick = () => {
+        closePanel();
+
+        navigate("clayium://wisp");
+    };
+
+    $("wisp-test").onclick = async () => {
+        const button = $("wisp-test");
+        const result = $("wisp-test-result");
+
+        const wispURL = validWispURL($("wisp-url-setting").value);
+
+        if (!wispURL) {
+            setStatus("Enter a valid ws:// or wss:// Wisp server URL.");
+            return;
+        }
+
+        /* The server entered in the panel is the one that gets tested. */
+
+        settings.wispURL = wispURL;
+
+        save("clayium_settings", settings);
+
+        button.disabled = true;
+        result.hidden = false;
+        result.textContent = "Testing " + wispURL + "...";
+
+        const report = await wispSelfTest();
+
+        result.textContent = report.ok
+            ? "Wisp server " + wispURL + " is working. Websites load through it."
+            : "Not working (" + report.code + "): " + report.message
+              + " Open clayium://wisp for details.";
+
+        button.disabled = false;
+
+        setStatus(report.ok ? "Wisp server is working." : "Wisp test failed (" + report.code + ").");
+    };
+
     $("save-settings").onclick = () => {
         const homepage = validWebURL(
             $("homepage-setting").value.trim()
@@ -2840,8 +4075,16 @@ function showSettings() {
             return;
         }
 
+        const wispURL = validWispURL($("wisp-url-setting").value);
+
+        if (!wispURL) {
+            setStatus("Enter a valid ws:// or wss:// Wisp server URL.");
+            return;
+        }
+
         settings.engine = $("engine").value;
         settings.homepage = homepage;
+        settings.wispURL = wispURL;
 
         save("clayium_settings", settings);
 
@@ -2852,7 +4095,8 @@ function showSettings() {
 
     $("reset-settings").onclick = () => {
         settings.engine = "Google";
-        settings.homepage = GOOGLE_HOME;
+        settings.homepage = DEFAULT_HOMEPAGE;
+        settings.wispURL = DEFAULT_WISP_URL;
 
         save("clayium_settings", settings);
 
@@ -3076,7 +4320,7 @@ function showMainMenu() {
                 <p>An Chromium-like interface built using HTML.</p>
                 <p>Includes Incognito tab mode for secure browsing.</p>
                 <p>Colorful web. On your way.</p>
-                <p>Copyright © 2023-2026 Clayium</p>
+                <p>Copyright © 2024-2026 Clayium</p>
                 <p>
                     <small>
                         This is running on your web browser. 
@@ -3191,7 +4435,13 @@ $("modal-overlay").onclick = event => {
 
 $("minimize").onclick = () => {
     $("browser").hidden = true;
-    $("minimized").hidden = false;
+
+    /* With the experiment on, the Windows 7 desktop shows below the
+       window; otherwise the small restore button does. */
+
+    if (!showWin7Desktop("minimized")) {
+        $("minimized").hidden = false;
+    }
 };
 
 $("minimized").onclick = () => {
@@ -3212,23 +4462,158 @@ $("maximize").onclick = async () => {
 };
 
 $("close-app").onclick = () => {
-    clearIncognitoTabs();
+    /* Incognito tabs are discarded unless the experiment keeps them. */
+
+    if (!flagEnabled("clayium-keep-incognito")) clearIncognitoTabs();
 
     $("browser").hidden = true;
     $("minimized").hidden = true;
-    $("closed-screen").hidden = false;
+
+    if (!showWin7Desktop("closed")) {
+        $("closed-screen").hidden = false;
+    }
 };
 
 $("reopen-browser").onclick = () => {
     $("closed-screen").hidden = true;
     $("browser").hidden = false;
 
-    if (!tabs.length) {
-        createTab(settings.homepage || GOOGLE_HOME);
+    if (!tabs.length) createTab();
+};
+
+/* WINDOWS 7 DESKTOP, the joke shown when Clayium is minimized or
+   closed: a bare desktop whose Start menu has no programs in it.
+   Clayium itself is the only way back. */
+
+const WIN7_WALLPAPERS = ["bliss", "aurora", "harmony"];
+
+let trayClockTimer = null;
+
+function updateTrayClock() {
+    $("tray-clock").textContent = new Date().toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+function openStartMenu() {
+    $("start-menu").hidden = false;
+    $("start-orb").classList.add("open");
+}
+
+function closeStartMenu() {
+    $("start-menu").hidden = true;
+    $("start-orb").classList.remove("open");
+    $("programs-list").hidden = true;
+    $("pinned-programs").hidden = false;
+    $("all-programs-label").textContent = "All Programs";
+    $("all-programs").classList.remove("back");
+}
+
+function showWin7Desktop(mode) {
+    if (!flagEnabled("clayium-win7-desktop")) return false;
+
+    const desktop = $("win7-desktop");
+
+    /* A different wallpaper each time, so it does not look the same
+       twice in a row. */
+
+    desktop.dataset.wall = WIN7_WALLPAPERS[
+        Math.floor(Math.random() * WIN7_WALLPAPERS.length)
+    ];
+    desktop.dataset.mode = mode;
+
+    closeStartMenu();
+    updateTrayClock();
+
+    if (trayClockTimer === null) {
+        trayClockTimer = setInterval(updateTrayClock, 30000);
+    }
+
+    desktop.hidden = false;
+
+    return true;
+}
+
+function restoreFromDesktop() {
+    closeStartMenu();
+
+    $("win7-desktop").hidden = true;
+    $("closed-screen").hidden = true;
+    $("minimized").hidden = true;
+    $("browser").hidden = false;
+
+    if (!tabs.length) createTab();
+}
+
+$("start-orb").onclick = event => {
+    event.stopPropagation();
+
+    if ($("start-menu").hidden) {
+        openStartMenu();
+    } else {
+        closeStartMenu();
     }
 };
 
+/* All Programs opens on an empty list: there is nothing else here. */
+
+$("all-programs").onclick = () => {
+    const list = $("programs-list");
+    const showing = list.hidden;
+
+    list.hidden = !showing;
+    $("pinned-programs").hidden = showing;
+    $("all-programs-label").textContent = showing ? "Back" : "All Programs";
+    $("all-programs").classList.toggle("back", showing);
+};
+
+$("log-off").onclick = closeStartMenu;
+$("shut-down").onclick = closeStartMenu;
+
+/* A click anywhere else on the desktop puts the Start menu away. */
+
+$("win7-desktop").addEventListener("click", event => {
+    if (event.target.closest("#start-menu, #start-orb")) return;
+
+    closeStartMenu();
+});
+
+/* The taskbar button and the Start menu entry open Clayium on a
+   click; its desktop icon, as on a real desktop, on a double-click. */
+
+document.querySelectorAll(
+    "#win7-desktop .task-button[data-restore], #win7-desktop .start-item[data-restore]"
+).forEach(element => {
+    element.onclick = event => {
+        event.stopPropagation();
+        restoreFromDesktop();
+    };
+});
+
+$("desktop-clayium").ondblclick = restoreFromDesktop;
+
 /* KEYBOARD SHORTCUTS */
+
+/* The tab Ctrl+Tab moves to: left to right (or right to left with
+   Shift) by default, or the most recently used tab when that
+   experiment is on. */
+
+function nextTabId(direction) {
+    if (tabs.length < 2 || activeId === null) return activeId;
+
+    if (flagEnabled("clayium-mru-tabs")) {
+        const others = tabs
+            .filter(tab => tab.id !== activeId)
+            .sort((a, b) => (b.lastActivated || 0) - (a.lastActivated || 0));
+
+        return (direction > 0 ? others[0] : others[others.length - 1]).id;
+    }
+
+    const index = tabs.findIndex(tab => tab.id === activeId);
+
+    return tabs[(index + direction + tabs.length) % tabs.length].id;
+}
 
 document.addEventListener("keydown", event => {
     if (event.ctrlKey && event.key.toLowerCase() === "t") {
@@ -3276,9 +4661,10 @@ document.addEventListener("keydown", event => {
     if (event.ctrlKey && event.key === "Tab") {
         event.preventDefault();
 
-        if (tabs.length > 1) {
-            const index = tabs.findIndex(tab => tab.id === activeId);
-            activeId = tabs[(index + 1) % tabs.length].id;
+        const next = nextTabId(event.shiftKey ? -1 : 1);
+
+        if (next !== null) {
+            activeId = next;
 
             renderTabs();
             activateTab();
@@ -3288,13 +4674,2794 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         closePanel();
         closeModal();
+
+        if (!$("win7-desktop").hidden) closeStartMenu();
     }
 });
 
+/* INTERNAL PAGES (clayium://) */
+
+function renderDocument(tab, html) {
+    tab.usesSrcdoc = true;
+
+    tab.frame.setAttribute(
+        "sandbox",
+        "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+    );
+
+    /* Keep exactly one of src or srcdoc on the frame so the browser
+       never navigates twice when switching between the two. */
+
+    tab.frame.removeAttribute("src");
+    tab.frame.srcdoc = html;
+}
+
+function openInternalPage(tab, url) {
+    const page = internalPageName(url);
+
+    tab.favicon = CLAYIUM_ICON;
+    tab.iconStatus = "Clayium";
+
+    if (page === "flags") {
+        tab.title = "Experiments";
+
+        renderDocument(tab, flagsPageHTML());
+    } else if (page === "newtab") {
+        tab.title = "New Tab";
+
+        renderDocument(tab, newTabPageHTML(tab));
+    } else if (page === "wisp") {
+        tab.title = "Wisp";
+
+        renderDocument(tab, wispTestPageHTML());
+    } else {
+        tab.title = page;
+
+        renderDocument(tab, errorPageHTML({
+            title: page,
+            message: "The webpage at <strong>" + esc(url) + "</strong> " +
+                     "might be temporarily down or it may have moved " +
+                     "permanently to a new web address.",
+            code: "ERR_INVALID_URL"
+        }));
+    }
+
+    updateAddressIcon(tab);
+    updateTabIcon(tab);
+
+    renderTabs();
+}
+
+/* NEW TAB PAGE (clayium://newtab) */
+
+const NEW_TAB_PAGE_CSS = `
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 24px 16px;
+    background: radial-gradient(ellipse at 50% 0%, #eaf4fd 0%, #ffffff 62%);
+    color: #294a66;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+body.private {
+    background: radial-gradient(ellipse at 50% 0%, #3b465c 0%, #1f2736 62%);
+    color: #e8edf5;
+}
+
+main {
+    width: 560px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+h1 {
+    margin: 0 0 22px;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+}
+
+form {
+    display: flex;
+    gap: 8px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #a7bed1;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #294a66;
+    font: 15px "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+input:focus {
+    outline: none;
+    border-color: #387fb9;
+    box-shadow: 0 0 0 2px rgba(56, 127, 185, 0.25);
+}
+
+.go {
+    height: 36px;
+    padding: 0 18px;
+    border: 1px solid #387fb9;
+    border-radius: 4px;
+    background: linear-gradient(#5aa3dc, #387fb9);
+    color: #ffffff;
+    font: 15px "Segoe UI", Tahoma, Arial, sans-serif;
+    cursor: pointer;
+}
+
+.go:hover { background: linear-gradient(#6db1e6, #4389c2); }
+
+.sites {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.sites button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 92px;
+    padding: 12px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    cursor: pointer;
+}
+
+.sites button:hover {
+    border-color: #c7dcee;
+    background: #eaf3fb;
+}
+
+body.private .sites button:hover {
+    border-color: #56637d;
+    background: #2b3547;
+}
+
+.sites img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.hint {
+    margin: 26px 0 0;
+    font-size: 12px;
+    opacity: 0.75;
+}
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const NEW_TAB_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    document.getElementById("search").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        var value = document.getElementById("q").value;
+
+        if (value.trim()) send({type: "navigate", url: value});
+    });
+
+    document.querySelectorAll(".sites img").forEach(function (img) {
+        img.addEventListener("error", function () {
+            if (img.src !== GLOBE) img.src = GLOBE;
+        });
+    });
+
+    document.querySelectorAll("[data-url]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            send({type: "navigate", url: button.getAttribute("data-url")});
+        });
+    });
+
+    send({type: "title", title: "New Tab"});
+})();
+`;
+
+function newTabPageHTML(tab) {
+    const sites = DEFAULT_SITES.map(([title, url]) => `
+            <button type="button" data-url="${esc(url)}" title="${esc(url)}">
+                <img src="${esc(iconForURL(url))}" alt="">
+                <span>${esc(title)}</span>
+            </button>`).join("");
+
+    const privateMode = Boolean(tab && tab.isIncognito);
+
+    const hint = privateMode
+        ? "Incognito: Clayium does not save visits from this tab to its browsing history."
+        : "Search with " + (ENGINES[settings.engine] ? settings.engine : "Google")
+            + ", or type an address. Ctrl+T opens another tab.";
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab</title>
+<style>
+${NEW_TAB_PAGE_CSS}
+</style>
+</head>
+<body${privateMode ? ' class="private"' : ""}>
+
+<main>
+    <img class="logo" src="${CLAYIUM_ICON}" alt="Clayium">
+    <h1>Clayium</h1>
+
+    <form id="search">
+        <input id="q" type="text" placeholder="Search or enter address" autocomplete="off" autofocus>
+        <button type="submit" class="go">Go</button>
+    </form>
+
+    <div class="sites">${sites}
+    </div>
+
+    <p class="hint">${esc(hint)}</p>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+const GLOBE = ${JSON.stringify(GLOBE)};
+${NEW_TAB_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+const FLAGS_PAGE_CSS = `
+/* Windows XP "Luna" look, drawn by hand: Bliss-blue desktop, a window
+   with the blue title bar, the beveled gray body, a menu bar, an
+   Explorer toolbar, the blue task pane of the Control Panel, Luna
+   tabs, sunken fields and 3D buttons. */
+
+html, body { margin: 0; padding: 0; }
+
+body {
+    min-height: 100%;
+    padding: 28px 16px 76px;
+    box-sizing: border-box;
+    background:
+        radial-gradient(ellipse 150% 48% at 50% 108%, #3f8a1f 0%, #5da32c 18%, #86c65a 32%, rgba(134, 198, 90, 0) 56%),
+        linear-gradient(180deg, #1c62c4 0%, #2f7fdc 22%, #6eb2f0 52%, #a8d4f8 74%, #d9ecfb 100%);
+    background-attachment: fixed;
+    color: #000;
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+[hidden] { display: none !important; }
+
+a { color: #0000cc; }
+
+/* WINDOW */
+
+.window {
+    width: 900px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 3px;
+    border-radius: 8px 8px 0 0;
+    background: #ece9d8;
+    box-shadow:
+        inset -1px -1px #0a0a0a,
+        inset 1px 1px #dfdfdf,
+        inset -2px -2px #808080,
+        inset 2px 2px #ffffff,
+        0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 0 3px 0 6px;
+    border: 1px solid #0831d9;
+    border-top-color: #3a8cff;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+    color: #fff;
+    font-family: "Trebuchet MS", Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    text-shadow: 1px 1px #0f1089;
+}
+
+.title-bar-text {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.title-bar-text img {
+    width: 16px;
+    height: 16px;
+}
+
+.title-bar-controls {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.title-bar-controls button {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #ffffff;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
+    box-shadow: inset 0 0 0 1px #0b2f86;
+}
+
+.title-bar-controls button::before {
+    content: "";
+    position: absolute;
+}
+
+.title-bar-controls .min::before {
+    left: 4px;
+    right: 4px;
+    bottom: 3px;
+    height: 0;
+    border-bottom: 2px solid #ffffff;
+}
+
+.title-bar-controls .max::before {
+    left: 5px;
+    top: 4px;
+    width: 9px;
+    height: 7px;
+    border: 1px solid #ffffff;
+    border-top-width: 3px;
+}
+
+.title-bar-controls .close {
+    border-color: #ffffff;
+    background: linear-gradient(180deg, #e9a49d 0%, #d6695f 45%, #c0392f 100%);
+    box-shadow: inset 0 0 0 1px #8b1d13;
+}
+
+.title-bar-controls .close::before,
+.title-bar-controls .close::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 2px;
+    width: 2px;
+    height: 13px;
+    background: #ffffff;
+}
+
+.title-bar-controls .close::before { transform: rotate(45deg); }
+.title-bar-controls .close::after { transform: rotate(-45deg); }
+
+/* MENU BAR AND TOOLBAR */
+
+.menu-bar {
+    display: flex;
+    padding: 1px 2px;
+    border-bottom: 1px solid #aca899;
+    background: #ece9d8;
+}
+
+.menu-bar span {
+    padding: 3px 7px;
+}
+
+.menu-bar span:hover {
+    padding: 2px 6px;
+    border: 1px solid #316ac5;
+    background: #316ac5;
+    color: #fff;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-bottom: 1px solid #aca899;
+    background: #ece9d8;
+}
+
+.toolbar label {
+    color: #000;
+}
+
+.toolbar .sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 2px;
+    background: #aca899;
+    box-shadow: 1px 0 #fff;
+}
+
+.toolbar .field {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.toolbar .field img {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+input[type="text"] {
+    height: 21px;
+    padding: 1px 3px;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+input[type="text"]:focus {
+    outline: none;
+}
+
+.toolbar .field input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Buttons, in the XP way: a gray body with a raised double border
+   that turns light blue when the pointer is over it. */
+
+button {
+    min-width: 75px;
+    min-height: 23px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 3px;
+    background: #ece9d8;
+    color: #000;
+    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    box-shadow:
+        inset -1px -1px #0a0a0a,
+        inset 1px 1px #ffffff,
+        inset -2px -2px #808080,
+        inset 2px 2px #dfdfdf;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e3eef8;
+    box-shadow:
+        inset -1px -1px #3b7cc4,
+        inset 1px 1px #ffffff,
+        inset -2px -2px #a8c9e8,
+        inset 2px 2px #e3eef8;
+}
+
+button:active {
+    background: #e3eef8;
+    box-shadow:
+        inset -1px -1px #ffffff,
+        inset 1px 1px #0a0a0a,
+        inset 2px 2px #808080,
+        inset -2px -2px #dfdfdf;
+}
+
+button.default {
+    outline: 1px solid #3b7cc4;
+    outline-offset: 0;
+}
+
+button.go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    height: 23px;
+    padding: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a6e8a0 0%, #2db32d 55%, #0f7a0f 100%);
+    box-shadow: inset 0 0 0 1px #0a5c0a;
+}
+
+button.go::before {
+    content: "";
+    width: 0;
+    height: 0;
+    margin-left: 3px;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 7px solid #ffffff;
+}
+
+button.go:hover {
+    background: radial-gradient(circle at 35% 30%, #c2f5bd 0%, #39c439 55%, #0f7a0f 100%);
+    box-shadow: inset 0 0 0 1px #0a5c0a;
+}
+
+button.go:active {
+    background: radial-gradient(circle at 35% 30%, #8fd48a 0%, #229a22 55%, #0b630b 100%);
+    box-shadow: inset 0 0 0 1px #0a5c0a;
+}
+
+/* CONTROL PANEL LAYOUT: blue task pane on the left, list on the right */
+
+.content {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid #ffffff;
+    min-height: 460px;
+}
+
+.task-pane {
+    flex: 0 0 210px;
+    width: 210px;
+    padding: 14px 10px 16px;
+    border-right: 1px solid #aca899;
+    background: linear-gradient(180deg, #7ba3e8 0%, #6c8fe2 40%, #7ba3e8 100%);
+    color: #fff;
+}
+
+.task-pane h2 {
+    margin: 0 0 12px;
+    padding: 0 2px;
+    font-family: "Trebuchet MS", Tahoma, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 1px 1px #2b4fa8;
+}
+
+.pane-box {
+    margin: 0 0 14px;
+    padding: 8px 8px 8px 28px;
+    border: 1px solid #ffffff;
+    border-radius: 3px;
+    background: #d6dff7;
+    color: #000;
+    position: relative;
+}
+
+.pane-box strong { display: block; margin-bottom: 2px; }
+
+.pane-box.warning::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    width: 0;
+    height: 0;
+    padding-right: 2px;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 16px solid #ffd23c;
+}
+
+.pane-box.warning::after {
+    content: "!";
+    position: absolute;
+    left: 13px;
+    top: 13px;
+    color: #000;
+    font-family: "Trebuchet MS", Tahoma, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.pane-group {
+    margin: 0 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid #a9bfee;
+}
+
+.pane-group:first-of-type {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.pane-title {
+    padding: 2px 4px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+    font-weight: bold;
+    text-shadow: 1px 1px #2b4fa8;
+}
+
+.task-pane a,
+.task-pane button.link {
+    display: block;
+    width: 100%;
+    padding: 3px 4px 3px 22px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #ffffff;
+    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    text-align: left;
+    text-decoration: none;
+    text-shadow: 1px 1px #2b4fa8;
+    box-shadow: none;
+    cursor: pointer;
+    position: relative;
+}
+
+.task-pane a::before,
+.task-pane button.link::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid #ffffff;
+    background: #9fc3ff;
+}
+
+.task-pane a:hover,
+.task-pane button.link:hover {
+    color: #ffff99;
+    text-decoration: underline;
+    background: transparent;
+    box-shadow: none;
+}
+
+.task-pane button.link:active {
+    background: transparent;
+    box-shadow: none;
+}
+
+.flags-area {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px 10px;
+    background: #ffffff;
+}
+
+/* LUNA TABS: the chosen tab is white with the orange strip on top and
+   merges with the panel below it. */
+
+.tabs {
+    display: flex;
+    padding-left: 8px;
+    margin-top: 4px;
+}
+
+.tab {
+    position: relative;
+    padding: 4px 12px 3px;
+    margin: 0 2px -1px 0;
+    border: 1px solid #a9a99a;
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    background: #f3f2ea;
+    color: #000;
+    cursor: pointer;
+    user-select: none;
+}
+
+.tab:hover { background: #faf9f4; }
+
+.tab.active {
+    padding-bottom: 4px;
+    border-color: #a9a99a;
+    background: #ffffff;
+    z-index: 1;
+}
+
+.tab.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(90deg, #e0771a 0%, #ffb24a 50%, #e0771a 100%);
+}
+
+.panels {
+    position: relative;
+    border: 1px solid #a9a99a;
+    background: #ffffff;
+}
+
+.flags { padding: 4px 0; }
+
+.flag {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 7px 10px;
+    border-bottom: 1px solid #ece9d8;
+}
+
+.flag:last-child { border-bottom: 0; }
+
+.flag .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.flag .name {
+    font-weight: bold;
+}
+
+.flag .description { margin-top: 1px; }
+
+.flag .id {
+    margin-top: 1px;
+    color: #555555;
+    font-size: 10px;
+}
+
+.select { position: relative; flex-shrink: 0; }
+
+.select select {
+    display: block;
+    width: 104px;
+    height: 21px;
+    margin: 0;
+    padding: 0 2px;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    background: #ffffff;
+    color: #000;
+    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+}
+
+.select select:focus {
+    outline: none;
+    border-color: #0831d9;
+}
+
+/* A changed experiment shows the XP selection blue. */
+
+.select.changed select {
+    background: #316ac5;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+#no-results {
+    margin: 14px 10px;
+    color: #555555;
+}
+
+/* STATUS BAR */
+
+.status-bar {
+    display: flex;
+    gap: 2px;
+    padding-top: 2px;
+}
+
+.status-bar-field {
+    flex: 1;
+    margin: 0;
+    padding: 2px 5px;
+    box-shadow: inset 1px 1px #a0a090, inset -1px -1px #ffffff;
+    color: #000;
+}
+
+.status-bar-field.fixed { flex: 0 0 auto; }
+
+/* RELAUNCH BAR, docked like the button row of a dialog */
+
+.restart-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 16px;
+    border-top: 1px solid #aca899;
+    background: #ece9d8;
+    box-shadow: inset 0 1px #ffffff, 0 -4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.restart-bar .message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.restart-bar .message::before {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0 28%, #3c8df5 30% 100%);
+    box-shadow: 0 0 0 1px #1c55c8;
+}
+
+#relaunch { min-width: 90px; }
+
+@media (max-width: 720px) {
+    body { padding: 10px 6px 76px; }
+
+    .content { flex-direction: column; }
+
+    .task-pane {
+        width: auto;
+        flex-basis: auto;
+        border-right: 0;
+        border-bottom: 1px solid #aca899;
+    }
+
+    .flag {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .toolbar { flex-wrap: wrap; }
+
+    .toolbar .field { flex-basis: 100%; order: -1; }
+}
+
+.title-bar-controls button:hover,
+.title-bar-controls button:active {
+    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
+    box-shadow: inset 0 0 0 1px #0b2f86, 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.title-bar-controls .close:hover,
+.title-bar-controls .close:active {
+    background: linear-gradient(180deg, #f2b3ac 0%, #e0756b 45%, #c9433a 100%);
+    box-shadow: inset 0 0 0 1px #8b1d13, 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const FLAGS_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var search = document.getElementById("search-input");
+    var restart = document.getElementById("restart");
+    var noResults = document.getElementById("no-results");
+    var count = document.getElementById("count");
+    var activeName = document.querySelector(".tab.active")
+        .getAttribute("data-tab");
+    var changed = false;
+
+    function updateSelect(wrap) {
+        var select = wrap.querySelector("select");
+
+        wrap.classList.toggle("changed", select.value !== "default");
+    }
+
+    function markChanged() {
+        if (changed) return;
+
+        changed = true;
+
+        restart.hidden = false;
+        document.body.classList.add("has-restart");
+    }
+
+    function renderFlag(flag) {
+        var row = document.createElement("div");
+
+        row.className = "flag";
+
+        row.setAttribute("data-search", (
+            flag.name + " " + flag.description + " " + flag.idText
+        ).toLowerCase());
+
+        var text = document.createElement("div");
+
+        text.className = "text";
+
+        var name = document.createElement("div");
+
+        name.className = "name";
+        name.textContent = flag.name;
+
+        var description = document.createElement("div");
+
+        description.className = "description";
+        description.textContent = flag.description;
+
+        var id = document.createElement("div");
+
+        id.className = "id";
+        id.textContent = flag.idText;
+
+        text.append(name, description, id);
+
+        row.appendChild(text);
+
+        var wrap = document.createElement("div");
+
+        wrap.className = "select";
+
+        var select = document.createElement("select");
+
+        select.setAttribute("aria-label", flag.name);
+
+        ["default", "enabled", "disabled"].forEach(function (value) {
+            var option = document.createElement("option");
+
+            option.value = value;
+            option.textContent =
+                value.charAt(0).toUpperCase() + value.slice(1);
+
+            select.appendChild(option);
+        });
+
+        select.value = flag.value;
+
+        wrap.appendChild(select);
+
+        updateSelect(wrap);
+
+        select.addEventListener("change", function () {
+            updateSelect(wrap);
+
+            markChanged();
+
+            send({type: "flag", id: flag.id, value: select.value});
+        });
+
+        row.appendChild(wrap);
+
+        return row;
+    }
+
+    FLAGS.forEach(function (flag) {
+        var panel = document.getElementById("panel-" + flag.category);
+
+        if (panel) panel.appendChild(renderFlag(flag));
+    });
+
+    function showPanel(name) {
+        document.querySelectorAll(".tab").forEach(function (tab) {
+            tab.classList.toggle("active", tab.getAttribute("data-tab") === name);
+        });
+
+        document.querySelectorAll(".flags").forEach(function (panel) {
+            panel.hidden = panel.id !== "panel-" + name;
+        });
+    }
+
+    /* With nothing typed, the chosen tab shows. While typing, every
+       experiment that matches shows, whichever tab it is on. */
+
+    function filter() {
+        var query = search.value.trim().toLowerCase();
+
+        var visible = 0;
+
+        document.querySelectorAll(".flag").forEach(function (row) {
+            var show = !query
+                || row.getAttribute("data-search").indexOf(query) !== -1;
+
+            row.hidden = !show;
+
+            if (show) visible++;
+        });
+
+        if (query) {
+            document.querySelectorAll(".tab").forEach(function (tab) {
+                tab.classList.remove("active");
+            });
+
+            document.querySelectorAll(".flags").forEach(function (panel) {
+                panel.hidden = !panel.querySelector(".flag:not([hidden])");
+            });
+        } else {
+            showPanel(activeName);
+        }
+
+        noResults.hidden = visible !== 0;
+
+        count.textContent = visible
+            + (visible === 1 ? " experiment" : " experiments")
+            + (query ? " found" : "");
+    }
+
+    search.addEventListener("input", filter);
+
+    document.getElementById("search-button").addEventListener("click", filter);
+
+    document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            activeName = tab.getAttribute("data-tab");
+
+            showPanel(activeName);
+
+            filter();
+        });
+    });
+
+    function resetAll() {
+        document.querySelectorAll(".select").forEach(function (wrap) {
+            var select = wrap.querySelector("select");
+
+            select.value = "default";
+
+            updateSelect(wrap);
+        });
+
+        send({type: "flags-reset"});
+    }
+
+    function relaunch() {
+        send({type: "relaunch"});
+    }
+
+    document.getElementById("reset").addEventListener("click", resetAll);
+    document.getElementById("pane-reset").addEventListener("click", resetAll);
+
+    document.getElementById("relaunch").addEventListener("click", relaunch);
+    document.getElementById("pane-relaunch").addEventListener("click", relaunch);
+
+    document.addEventListener("click", function (event) {
+        var target = event.target;
+
+        var link = target && target.closest
+            ? target.closest("a[data-clayium]") : null;
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        send({
+            type: "navigate",
+            url: link.getAttribute("href"),
+            newTab: true
+        });
+    });
+
+    if (FLAGS.some(function (flag) { return flag.value !== "default"; })) {
+        markChanged();
+    }
+
+    filter();
+
+    send({type: "title", title: document.title});
+})();
+`;
+
+function flagsPageHTML() {
+    const list = FLAGS.map(flag => ({
+        id: flag.id,
+        category: flag.category,
+        name: flag.name,
+        description: flag.description,
+        idText: "#" + flag.id,
+        value: flagOverrides[flag.id] || "default"
+    }));
+
+    const data = JSON.stringify(list).replace(/</g, "\\u003c");
+
+    const tabs = FLAG_CATEGORIES.map(([key, label], index) => (
+        `<div class="tab${index === 0 ? " active" : ""}" role="tab" data-tab="${key}">${label}</div>`
+    )).join("\n                ");
+
+    const panels = FLAG_CATEGORIES.map(([key, label], index) => (
+        `<section id="panel-${key}" class="flags" role="tabpanel" aria-label="${label}"${index === 0 ? "" : " hidden"}></section>`
+    )).join("\n                ");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Experiments</title>
+<style>
+${FLAGS_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<div class="window">
+
+    <div class="title-bar">
+        <div class="title-bar-text">
+            <img src="${CLAYIUM_ICON}" alt="">
+            Clayium Experiments
+        </div>
+
+        <div class="title-bar-controls">
+            <button type="button" class="min" tabindex="-1" aria-label="Minimize"></button>
+            <button type="button" class="max" tabindex="-1" aria-label="Maximize"></button>
+            <button type="button" class="close" tabindex="-1" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div class="menu-bar">
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Favorites</span>
+        <span>Tools</span>
+        <span>Help</span>
+    </div>
+
+    <div class="toolbar">
+        <label for="search-input">Search</label>
+
+        <div class="field">
+            <input id="search-input"
+                   type="text"
+                   placeholder="Type a word to find an experiment"
+                   autocomplete="off"
+                   spellcheck="false">
+        </div>
+
+        <button type="button" class="go" id="search-button"
+                title="Search" aria-label="Search"></button>
+
+        <span class="sep"></span>
+
+        <button type="button" id="reset">Reset all</button>
+    </div>
+
+    <div class="content">
+
+        <aside class="task-pane">
+            <h2>Clayium Experiments</h2>
+
+            <div class="pane-box warning">
+                <strong>Warning: Experimental features ahead!</strong>
+                Turning these on could change how Clayium behaves.
+                Each experiment takes effect the next time Clayium
+                is relaunched.
+            </div>
+
+            <div class="pane-group">
+                <div class="pane-title">Tasks</div>
+                <button type="button" class="link" id="pane-reset">Reset all experiments</button>
+                <button type="button" class="link" id="pane-relaunch">Relaunch Clayium</button>
+            </div>
+
+            <div class="pane-group">
+                <div class="pane-title">See also</div>
+                <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>
+            </div>
+        </aside>
+
+        <div class="flags-area">
+            <div class="tabs" role="tablist">
+                ${tabs}
+            </div>
+
+            <div class="panels">
+                ${panels}
+            </div>
+
+            <p id="no-results" hidden>No search results found.</p>
+        </div>
+
+    </div>
+
+    <div class="status-bar">
+        <p class="status-bar-field" id="count"></p>
+        <p class="status-bar-field fixed">Clayium ${BROWSER_VERSION}</p>
+    </div>
+
+</div>
+
+<div class="restart-bar" id="restart" hidden>
+    <span class="message">
+        Your changes will take effect the next time you relaunch
+        Clayium.
+    </span>
+
+    <button type="button" id="relaunch" class="default">Relaunch</button>
+</div>
+
+<script>
+const FLAGS = ${data};
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${FLAGS_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* ERROR PAGES */
+
+const ERROR_PAGE_CSS = `
+html, body { margin: 0; }
+
+body {
+    background: #fff;
+    color: #646464;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+}
+
+.interstitial-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 100px 24px 0;
+    box-sizing: border-box;
+}
+
+.icon {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0 0 12px;
+    color: #333;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+p { margin: 0 0 16px; line-height: 20px; }
+
+strong { color: #333; font-weight: 500; }
+
+ul { margin: 0 0 16px; padding: 0; }
+
+li { margin: 0; }
+
+.error-code { margin: 12px 0 0; color: #808080; font-size: 12px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
+button {
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 4px;
+    font: 500 14px Roboto, "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+}
+
+.primary { background: #1a73e8; color: #fff; }
+
+.primary:hover { background: #1967d2; }
+
+#direct { background: #f1f3f4; color: #202124; }
+
+#direct:hover { background: #e8eaed; }
+`;
+
+function errorPageHTML(options) {
+    const title = esc(options.title || options.url || "Clayium");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${title}</title>
+<style>
+${ERROR_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<div class="interstitial-wrapper">
+    <svg class="icon" viewBox="0 0 72 72" aria-hidden="true">
+        <path d="M16 6h26l14 14v46H16z" fill="#fff" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M42 6v14h14" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="29" cy="37" r="3" fill="#5f6368"/>
+        <circle cx="43" cy="37" r="3" fill="#5f6368"/>
+        <path d="M27 53q9-8 18 0" fill="none" stroke="#5f6368" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <h1>This site can't be reached</h1>
+
+    <p>${options.message}</p>
+
+    <p>Try:</p>
+
+    <ul>
+        <li>Checking the connection</li>
+        <li>Checking the proxy and the firewall</li>
+        <li>Running Windows Network Diagnostics</li>
+    </ul>
+
+    <p class="error-code">${esc(options.code || "ERR_FAILED")}</p>
+
+    <div class="actions">
+        <button type="button" class="primary" id="reload">Reload</button>
+        ${options.showDirect
+            ? '<button type="button" id="direct">Load directly</button>'
+            : ""}
+    </div>
+</div>
+
+<script>
+(function () {
+    function send(message) {
+        message.clayium = true;
+        message.token = ${JSON.stringify(PAGE_TOKEN)};
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    document.getElementById("reload").onclick = function () {
+        send({type: "reload"});
+    };
+
+    var direct = document.getElementById("direct");
+
+    if (direct) {
+        direct.onclick = function () {
+            send({type: "load-direct"});
+        };
+    }
+
+    send({type: "title", title: document.title});
+})();
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* WISP TEST PAGE (clayium://wisp) */
+
+const WISP_TEST_PAGE_CSS = `
+html, body { margin: 0; padding: 0; }
+
+body {
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.container { max-width: 656px; margin: 0 auto; padding: 0 24px; }
+
+h1 { margin: 24px 0 0; font-size: 22px; font-weight: 400; color: #202124; }
+
+.muted { margin: 4px 0 0; color: #5f6368; font-size: 12px; }
+
+.summary {
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+}
+
+.summary.ok { border-color: #188038; }
+.summary.fail { border-color: #d93025; }
+
+.summary h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; color: #202124; }
+.summary.ok h2 { color: #188038; }
+.summary.fail h2 { color: #d93025; }
+
+.summary p { margin: 0; color: #5f6368; }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+
+td { padding: 11px 0; border-bottom: 1px solid #e8eaed; vertical-align: top; }
+
+td.name { width: 190px; padding-right: 16px; font-weight: 500; white-space: nowrap; }
+td.detail { color: #5f6368; word-break: break-word; }
+
+td.state { width: 64px; padding-left: 16px; text-align: right; font-weight: 500; white-space: nowrap; }
+td.state.ok { color: #188038; }
+td.state.fail { color: #d93025; }
+
+button { font: inherit; height: 36px; padding: 0 16px; border-radius: 4px; font-weight: 500; cursor: pointer; }
+
+#again { border: 1px solid #1a73e8; background: #1a73e8; color: #fff; }
+#again:hover { background: #1967d2; border-color: #1967d2; }
+#again:disabled { opacity: 0.6; cursor: default; }
+
+#settings { margin-left: 8px; border: 1px solid #dadce0; background: #fff; color: #1a73e8; }
+#settings:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+.actions { margin-top: 24px; }
+`;
+
+/* Written without template literals so it can live inside one. */
+
+const WISP_TEST_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var rows = document.getElementById("steps");
+    var summary = document.getElementById("summary");
+    var again = document.getElementById("again");
+
+    function render(report) {
+        rows.textContent = "";
+
+        report.steps.forEach(function (step) {
+            var row = document.createElement("tr");
+
+            var name = document.createElement("td");
+            name.className = "name";
+            name.textContent = step.name;
+
+            var detail = document.createElement("td");
+            detail.className = "detail";
+            detail.textContent = step.detail + " \\u2014 " + step.ms + " ms";
+
+            var state = document.createElement("td");
+            state.className = "state " + (step.ok ? "ok" : "fail");
+            state.textContent = step.ok ? "OK" : "Failed";
+
+            row.appendChild(name);
+            row.appendChild(detail);
+            row.appendChild(state);
+            rows.appendChild(row);
+        });
+
+        summary.className = "summary " + (report.ok ? "ok" : "fail");
+
+        summary.querySelector("h2").textContent = report.ok
+            ? "Wisp is working"
+            : "Wisp is not working";
+
+        summary.querySelector("p").textContent = report.ok
+            ? "Websites are loaded through " + report.server + "."
+            : (report.message || "The test stopped at the first step that failed.");
+
+        again.disabled = false;
+    }
+
+    window.addEventListener("message", function (event) {
+        var data = event.data;
+
+        if (!data || data.clayium !== true || data.type !== "wisp-report") return;
+
+        var report = data.report;
+
+        if (report.running) {
+            summary.className = "summary";
+            summary.querySelector("h2").textContent = "Testing\\u2026";
+            summary.querySelector("p").textContent = "Checking " + report.server;
+            again.disabled = true;
+
+            return;
+        }
+
+        render(report);
+    });
+
+    again.onclick = function () {
+        send({type: "wisp-test"});
+    };
+
+    document.getElementById("settings").onclick = function () {
+        send({type: "settings"});
+    };
+
+    send({type: "wisp-test"});
+})();
+`;
+
+function wispTestPageHTML() {
+    const server = wispServerURL();
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wisp</title>
+<style>
+${WISP_TEST_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<main class="container">
+    <h1>Wisp</h1>
+
+    <p class="muted">Clayium ${BROWSER_VERSION} &middot; ${esc(server)}</p>
+
+    <div class="summary" id="summary">
+        <h2>Testing&hellip;</h2>
+        <p>Checking ${esc(server)}</p>
+    </div>
+
+    <table>
+        <tbody id="steps"></tbody>
+    </table>
+
+    <div class="actions">
+        <button type="button" id="again" disabled>Run again</button>
+        <button type="button" id="settings">Wisp server settings</button>
+    </div>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${WISP_TEST_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+/* WISP */
+
+let wispModulePromise = null;
+let wispClientPromise = null;
+let wispClient = null;
+let wispClientURL = null;
+
+function withTimeout(promise, ms, code = "timeout") {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(Object.assign(new Error(code), {code}));
+        }, ms);
+
+        promise.then(
+            value => {
+                clearTimeout(timer);
+                resolve(value);
+            },
+            error => {
+                clearTimeout(timer);
+                reject(error);
+            }
+        );
+    });
+}
+
+function wispServerURL() {
+    return validWispURL(settings.wispURL) || DEFAULT_WISP_URL;
+}
+
+/* Start Scramjet's service-worker proxy once and share it between tabs. */
+function getScramjetController() {
+    if (scramjetControllerPromise) return scramjetControllerPromise;
+
+    const promise = (async () => {
+        if (!("serviceWorker" in navigator)) {
+            throw new Error("This browser does not support service workers.");
+        }
+        if (!window.$scramjet || !window.$scramjetController?.Controller) {
+            throw new Error("Scramjet runtime files have not been built or loaded.");
+        }
+        // Epoxy transport 3.0.2's UMD bundle exposes its ProxyTransport
+        // constructor as the module's default export, not as EpoxyClient.
+        const EpoxyTransportClass = window.EpoxyTransport?.default;
+        if (typeof EpoxyTransportClass !== "function") {
+            throw new Error(
+                "Epoxy transport 3.0.2 did not expose its default EpoxyTransport constructor."
+            );
+        }
+
+        const registration = await navigator.serviceWorker.register(
+            CLAYIUM_BASE_PATH + "sw.js",
+            {scope: CLAYIUM_BASE_PATH, updateViaCache: "none"}
+        );
+        await navigator.serviceWorker.ready;
+
+        // Do not initialize against registration.active while this page is
+        // still uncontrolled. Wait until the newly activated worker claims it.
+        let serviceworker = navigator.serviceWorker.controller;
+        if (!serviceworker) {
+            await withTimeout(new Promise((resolve) => {
+                const onControllerChange = () => {
+                    const activeController = navigator.serviceWorker.controller;
+                    if (activeController) resolve(activeController);
+                };
+                navigator.serviceWorker.addEventListener(
+                    "controllerchange",
+                    onControllerChange,
+                    {once: true}
+                );
+                // Close the race where control changes as the listener is added.
+                if (navigator.serviceWorker.controller) {
+                    resolve(navigator.serviceWorker.controller);
+                }
+            }), 15000, "service-worker-control-timeout");
+            serviceworker = navigator.serviceWorker.controller;
+        }
+        if (!serviceworker) {
+            throw new Error(
+                "Scramjet service worker activated but does not control this Clayium page. Reload Clayium and try again."
+            );
+        }
+
+        const transport = new EpoxyTransportClass({
+            wisp: wispServerURL()
+        });
+        const controller = new window.$scramjetController.Controller({
+            serviceworker,
+            transport,
+            config: {
+                prefix: CLAYIUM_BASE_PATH + "~/sj/",
+                scramjetPath: SCRAMJET_ASSET_PATH + "scramjet.js",
+                injectPath: SCRAMJET_ASSET_PATH + "controller.inject.js",
+                wasmPath: SCRAMJET_ASSET_PATH + "scramjet.wasm"
+            }
+        });
+
+        await controller.wait();
+        return controller;
+    })();
+
+    scramjetControllerPromise = promise;
+    promise.catch(() => {
+        if (scramjetControllerPromise === promise) {
+            scramjetControllerPromise = null;
+        }
+    });
+    return promise;
+}
+
+function loadWispModule() {
+    if (wispModulePromise) return wispModulePromise;
+
+    wispModulePromise = (async () => {
+        let lastError = null;
+
+        for (const url of WISP_MODULES) {
+            try {
+                const module = await withTimeout(import(url), 30000);
+
+                if (typeof module.default === "function") {
+                    await withTimeout(module.default(), 30000);
+                }
+
+                if (
+                    typeof module.EpoxyClient !== "function" ||
+                    typeof module.EpoxyClientOptions !== "function"
+                ) {
+                    throw new Error("Invalid Wisp module");
+                }
+
+                return module;
+            } catch (error) {
+                lastError = error;
+            }
+        }
+
+        wispModulePromise = null;
+
+        throw new Error(
+            "Wisp module could not be loaded: "
+            + String(lastError?.message || lastError || "unknown error")
+        );
+    })();
+
+    return wispModulePromise;
+}
+
+/* The networking module only opens the connection to the Wisp server
+   when a page is asked for, which would leave a blank frame for the
+   whole timeout if the server cannot be reached. A quick handshake
+   tells us up front; it is done once per server. */
+
+let wispProbe = null;
+
+function probeWispServer(url) {
+    if (wispProbe && wispProbe.url === url) return wispProbe.promise;
+
+    const promise = new Promise((resolve, reject) => {
+        let socket;
+        let timer = null;
+        let settled = false;
+
+        const finish = error => {
+            if (settled) return;
+
+            settled = true;
+
+            if (timer !== null) clearTimeout(timer);
+
+            if (socket) {
+                socket.onopen = null;
+                socket.onerror = null;
+                socket.onclose = null;
+            }
+
+            if (error) {
+                try {
+                    socket?.close();
+                } catch {
+                    /* The connection may already be closing. */
+                }
+
+                reject(error);
+            } else {
+                resolve();
+            }
+        };
+
+        try {
+            socket = new WebSocket(url);
+        } catch {
+            finish(new Error("Wisp server address is not a valid WebSocket URL"));
+
+            return;
+        }
+
+        timer = setTimeout(() => {
+            finish(new Error("Wisp server did not answer in time"));
+        }, 6000);
+
+        socket.onopen = () => finish();
+
+        socket.onerror = () => {
+            finish(new Error("WebSocket to the Wisp server failed to open"));
+        };
+
+        socket.onclose = () => {
+            finish(new Error("WebSocket to the Wisp server was closed before opening"));
+        };
+    });
+
+    wispProbe = {url, promise};
+
+    /* Try again next time if the server could not be reached. */
+
+    promise.catch(() => {
+        if (wispProbe && wispProbe.promise === promise) wispProbe = null;
+    });
+
+    return promise;
+}
+
+async function getWispClient() {
+    const url = wispServerURL();
+
+    if (wispClient && wispClientURL === url) return wispClient;
+
+    /* Several tabs can start navigating at once. Share one handshake and
+       one Epoxy client initialization for the same Wisp endpoint. */
+    if (wispClientPromise && wispClientPromise.url === url) {
+        return wispClientPromise.promise;
+    }
+
+    const promise = (async () => {
+        await probeWispServer(url);
+
+        const module = await loadWispModule();
+
+        const options = new module.EpoxyClientOptions();
+
+        options.user_agent = navigator.userAgent;
+
+        const client = new module.EpoxyClient(url, options);
+
+        /* Do not overwrite a newer endpoint if Settings changed while the
+           previous endpoint was still connecting. */
+        if (wispServerURL() === url) {
+            wispClient = client;
+            wispClientURL = url;
+        }
+
+        return client;
+    })();
+
+    wispClientPromise = {url, promise};
+
+    try {
+        return await promise;
+    } finally {
+        if (wispClientPromise && wispClientPromise.promise === promise) {
+            wispClientPromise = null;
+        }
+    }
+}
+
+/* The page itself is asked for as a top-level navigation, so servers
+   that serve a lesser page to frames hand out the full one. */
+
+async function wispFetch(client, url) {
+    let activeClient = client;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            return await withTimeout(
+                activeClient.fetch(url, {
+                    method: "GET",
+                    redirect: "follow",
+                    headers: navigationHeaders("document", "none", true)
+                }),
+                WISP_TIMEOUT,
+                "timeout"
+            );
+        } catch (error) {
+            const message = String(error?.message || error || "");
+            const retryable = /protocol_error|http.?2|stream.?id|goaway|connection reset|reset\(/i.test(message);
+
+            if (!retryable || attempt === 1) throw error;
+
+            // A stale Wisp/TLS session can leave HTTP/2 streams unusable.
+            // Drop the cached client and reconnect once before reporting failure.
+            if (wispClient === activeClient) {
+                wispClient = null;
+                wispClientURL = null;
+            }
+            wispProbe = null;
+            activeClient = await getWispClient();
+        }
+    }
+
+    throw new Error("HTTP/2 request failed after reconnecting");
+}
+
+function wispErrorCode(error) {
+    const message = String(error?.message || error || "");
+    const code = error?.code;
+
+    if (code === "timeout" || /timeout|timed out/i.test(message)) {
+        return "ERR_CONNECTION_TIMED_OUT";
+    }
+
+    /* The Wisp server itself could not be reached. */
+
+    if (/websocket|wisp|transport|proxy/i.test(message)) {
+        return "ERR_PROXY_CONNECTION_FAILED";
+    }
+
+    if (/certificate|unknownca|cert\b/i.test(message)) {
+        return "ERR_CERT_AUTHORITY_INVALID";
+    }
+
+    if (/tls|handshake|alert/i.test(message)) return "ERR_SSL_PROTOCOL_ERROR";
+
+    if (/dns|resolve|lookup|no address/i.test(message)) {
+        return "ERR_NAME_NOT_RESOLVED";
+    }
+
+    if (/refused/i.test(message)) return "ERR_CONNECTION_REFUSED";
+
+    if (/protocol_error|http.?2|stream.?id|goaway/i.test(message)) {
+        return "ERR_HTTP2_PROTOCOL_ERROR";
+    }
+
+    if (/reset/i.test(message)) return "ERR_CONNECTION_RESET";
+
+    if (/unreachable/i.test(message)) return "ERR_ADDRESS_UNREACHABLE";
+
+    if (/blocked|denied|forbidden/i.test(message)) return "ERR_ACCESS_DENIED";
+
+    if (/scheme|invalid url|invalidurl/i.test(message)) {
+        return "ERR_INVALID_URL";
+    }
+
+    /* The stream was closed before a response arrived; the Wisp
+       close reason is not reported by the networking module. */
+
+    return "ERR_EMPTY_RESPONSE";
+}
+
+function hostnameOf(url) {
+    try {
+        return new URL(url).hostname || url;
+    } catch {
+        return url;
+    }
+}
+
+/* What the error pages and the Wisp test say for each error code. */
+
+function wispErrorMessage(code, host, server) {
+    switch (code) {
+        case "ERR_CONNECTION_TIMED_OUT":
+            return host + " took too long to respond.";
+        case "ERR_PROXY_CONNECTION_FAILED":
+            return "Clayium could not connect to the Wisp server at "
+                + server + ". Check the Wisp server URL in Settings.";
+        case "ERR_NAME_NOT_RESOLVED":
+            return host + "'s server IP address could not be found.";
+        case "ERR_CONNECTION_REFUSED":
+            return host + " refused to connect.";
+        case "ERR_CONNECTION_RESET":
+            return "The connection was reset.";
+        case "ERR_HTTP2_PROTOCOL_ERROR":
+            return "The Wisp server reset or rejected an HTTP/2 stream. Clayium reconnected once; try again or use another Wisp server.";
+        case "ERR_ADDRESS_UNREACHABLE":
+            return host + " is unreachable.";
+        case "ERR_CERT_AUTHORITY_INVALID":
+            return "Clayium could not verify the security certificate of "
+                + host + ".";
+        case "ERR_SSL_PROTOCOL_ERROR":
+            return "Clayium could not establish a secure connection to "
+                + host + ".";
+        case "ERR_ACCESS_DENIED":
+            return "The Wisp server refused to load " + host + ".";
+        case "ERR_INVALID_URL":
+            return "The URL is invalid.";
+        default:
+            return host + " didn't send any data.";
+    }
+}
+
+/* Runs the Wisp path step by step and reports where it stops, for
+   Settings > Network and clayium://wisp. */
+
+async function wispSelfTest() {
+    const server = wispServerURL();
+
+    const report = {
+        ok: false,
+        server,
+        origin: location.origin,
+        userAgent: navigator.userAgent,
+        steps: []
+    };
+
+    let failure = null;
+
+    const step = async (name, run) => {
+        const started = performance.now();
+
+        try {
+            const detail = await run();
+
+            report.steps.push({
+                name,
+                ok: true,
+                ms: Math.round(performance.now() - started),
+                detail: String(detail ?? "")
+            });
+        } catch (error) {
+            failure = error;
+
+            report.steps.push({
+                name,
+                ok: false,
+                ms: Math.round(performance.now() - started),
+                detail: String(error?.message || error)
+            });
+
+            throw error;
+        }
+    };
+
+    const request = async url => {
+        const response = await wispFetch(await getWispClient(), url);
+
+        const bytes = (await response.arrayBuffer()).byteLength;
+
+        return url + " answered " + response.status + " (" + bytes + " bytes)";
+    };
+
+    try {
+        await step("WebSocket", async () => {
+            if (typeof WebSocket !== "function") {
+                throw new Error("This browser cannot open WebSocket connections");
+            }
+
+            return "Supported";
+        });
+
+        await step("WebAssembly", async () => {
+            if (
+                typeof WebAssembly !== "object" ||
+                typeof WebAssembly.instantiate !== "function"
+            ) {
+                throw new Error("This browser cannot run WebAssembly");
+            }
+
+            return "Supported";
+        });
+
+        await step("Wisp server connection", async () => {
+            wispProbe = null;
+
+            await probeWispServer(server);
+
+            return "Connected to " + server;
+        });
+
+        await step("Networking module", async () => {
+            const module = await loadWispModule();
+
+            return "epoxy-tls " + (module.info?.version || "");
+        });
+
+        await step("HTTP request", async () => {
+            wispClient = null;
+            wispClientURL = null;
+
+            return request("http://example.com/");
+        });
+
+        await step("HTTPS request", async () => request(WISP_TEST_URL));
+
+        report.ok = true;
+    } catch (error) {
+        report.code = wispErrorCode(failure);
+        report.message = wispErrorMessage(report.code, hostnameOf(WISP_TEST_URL), server);
+    }
+
+    return report;
+}
+
+/* Runs the test for a page and hands it the report. */
+
+async function runWispTest(tab) {
+    const server = wispServerURL();
+
+    const post = report => {
+        if (!tab.frame || !tab.usesSrcdoc) return;
+
+        tab.frame.contentWindow.postMessage({
+            clayium: true,
+            type: "wisp-report",
+            report
+        }, "*");
+    };
+
+    post({running: true, server});
+
+    if (activeId === tab.id) setStatus("Testing Wisp server " + server + "...");
+
+    const report = await wispSelfTest();
+
+    post(report);
+
+    if (activeId === tab.id) {
+        setStatus(report.ok
+            ? "Wisp server " + server + " is working."
+            : "Wisp test failed (" + report.code + ").");
+    }
+
+    return report;
+}
+
+function adoptFinalURL(tab, originalURL, finalURL) {
+    if (finalURL === originalURL) return;
+
+    tab.url = finalURL;
+    tab.title = fallbackTitle(finalURL);
+
+    if (tab.index >= 0 && tab.navigation[tab.index] === originalURL) {
+        tab.navigation[tab.index] = finalURL;
+    }
+
+    if (!tab.isIncognito && historyData[0]?.url === originalURL) {
+        historyData[0].url = finalURL;
+        historyData[0].title = tab.title;
+
+        save("clayium_history", historyData);
+    }
+
+    if (activeId === tab.id) $("address").value = finalURL;
+
+    renderTabs();
+}
+
+function looksLikeHTML(bytes) {
+    const head = new TextDecoder("windows-1252")
+        .decode(bytes.subarray(0, 2048))
+        .replace(/^\s+/, "")
+        .toLowerCase();
+
+    return /^<(?:!doctype|html|head|body|title|script|meta|link|div|p|br|h[1-6]|span|table|form|img|center|font)\b/.test(head);
+}
+
+function decodeText(bytes, contentType) {
+    let charset = /charset\s*=\s*"?([\w:-]+)"?/i.exec(contentType)?.[1];
+
+    if (!charset) {
+        const head = new TextDecoder("windows-1252")
+            .decode(bytes.subarray(0, 4096));
+
+        charset = /<meta[^>]+charset=["']?([\w:-]+)/i.exec(head)?.[1];
+    }
+
+    try {
+        return new TextDecoder(charset || "utf-8").decode(bytes);
+    } catch {
+        return new TextDecoder("utf-8").decode(bytes);
+    }
+}
+
+/* Runs inside Wisp pages: links, GET forms and popups are handed back
+   to Clayium so they load through the Wisp server as well. */
+
+const WISP_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    function absolute(value) {
+        try {
+            return new URL(value, document.baseURI).href;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function webURL(value) {
+        var url = absolute(value);
+
+        return url && /^https?:/i.test(url) ? url : null;
+    }
+
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0) return;
+
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        var target = event.target;
+
+        var anchor = target && target.closest ? target.closest("a[href]") : null;
+
+        if (!anchor) return;
+
+        var href = anchor.getAttribute("href");
+
+        if (!href || /^(javascript:|mailto:|tel:|sms:|data:|blob:|#)/i.test(href)) {
+            return;
+        }
+
+        var url = webURL(href);
+
+        if (!url) return;
+
+        event.preventDefault();
+
+        send({type: "navigate", url: url, newTab: anchor.target === "_blank"});
+    }, true);
+
+    function formURL(form) {
+        if (!form || !form.getAttribute) return null;
+
+        if ((form.getAttribute("method") || "get").toLowerCase() !== "get") {
+            return null;
+        }
+
+        var url = webURL(form.getAttribute("action") || document.baseURI);
+
+        if (!url) return null;
+
+        var query = new URLSearchParams(new FormData(form)).toString();
+
+        if (query) url += (url.indexOf("?") === -1 ? "?" : "&") + query;
+
+        return url;
+    }
+
+    document.addEventListener("submit", function (event) {
+        var url = formURL(event.target);
+
+        if (!url) return;
+
+        event.preventDefault();
+
+        send({type: "navigate", url: url});
+    }, true);
+
+    /* A form submitted by a script raises no submit event (search
+       boxes that call form.submit() themselves, for example). */
+
+    var nativeSubmit = HTMLFormElement.prototype.submit;
+
+    HTMLFormElement.prototype.submit = function () {
+        var url = formURL(this);
+
+        if (url) {
+            send({type: "navigate", url: url});
+
+            return;
+        }
+
+        return nativeSubmit.apply(this, arguments);
+    };
+
+    window.open = function (value) {
+        var url = value ? webURL(String(value)) : null;
+
+        if (url) send({type: "navigate", url: url, newTab: true});
+
+        return null;
+    };
+
+    /* Pages whose scripts move the page themselves (a search box that
+       sets location, for example) are caught here, where the browser
+       lets a page listen for its own navigations. */
+
+    var navigation = window.navigation;
+
+    if (navigation && typeof navigation.addEventListener === "function") {
+        navigation.addEventListener("navigate", function (event) {
+            if (!event.cancelable || event.hashChange) return;
+
+            var url = webURL(event.destination.url);
+
+            if (!url) return;
+
+            event.preventDefault();
+
+            send({type: "navigate", url: url});
+        });
+    }
+
+    var lastTitle = null;
+
+    function report() {
+        var title = document.title || "";
+
+        if (title === lastTitle) return;
+
+        lastTitle = title;
+
+        send({type: "title", title: title});
+    }
+
+    report();
+
+    if (document.head && typeof MutationObserver === "function") {
+        new MutationObserver(report).observe(document.head, {
+            subtree: true,
+            childList: true,
+            characterData: true
+        });
+    }
+})();
+`;
+
+/* Pages drawn from Wisp have no origin of their own, so the browser
+   denies them storage; many pages expect it to exist regardless. */
+
+const WISP_STORAGE_SCRIPT = `<script>
+(function () {
+    try {
+        void window.localStorage;
+        void window.sessionStorage;
+        void document.cookie;
+        return;
+    } catch (error) {}
+
+    function memory() {
+        var data = Object.create(null);
+
+        return {
+            get length() { return Object.keys(data).length; },
+            key: function (index) {
+                var keys = Object.keys(data);
+
+                return index in keys ? keys[index] : null;
+            },
+            getItem: function (key) {
+                key = String(key);
+
+                return key in data ? data[key] : null;
+            },
+            setItem: function (key, value) { data[String(key)] = String(value); },
+            removeItem: function (key) { delete data[String(key)]; },
+            clear: function () { data = Object.create(null); }
+        };
+    }
+
+    try {
+        Object.defineProperty(window, "localStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(window, "sessionStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(document, "cookie", {
+            get: function () { return ""; },
+            set: function () {},
+            configurable: true
+        });
+    } catch (error) {}
+})();
+<\/script>`;
+
+function prepareWispDocument(html, baseURL) {
+    const base = '<base href="' + esc(baseURL) + '">';
+
+    /* The storage shim must run before any of the page's scripts. */
+
+    const head = base + WISP_STORAGE_SCRIPT;
+
+    let document = html;
+
+    if (/<head[^>]*>/i.test(document)) {
+        document = document.replace(/<head[^>]*>/i, match => match + head);
+    } else if (/<html[^>]*>/i.test(document)) {
+        document = document.replace(
+            /<html[^>]*>/i,
+            match => match + "<head>" + head + "</head>"
+        );
+    } else {
+        document = head + document;
+    }
+
+    const script = "<script>" + WISP_PAGE_SCRIPT + "<\/script>";
+
+    if (/<\/body>/i.test(document)) {
+        document = document.replace(/<\/body>/i, match => script + match);
+    } else {
+        document += script;
+    }
+
+    return document;
+}
+
+function renderWispPage(tab, html, baseURL) {
+    renderDocument(tab, prepareWispDocument(html, baseURL));
+
+    renderTabs();
+
+    if (activeId === tab.id) {
+        setStatus(
+            (tab.isIncognito ? "Incognito loaded through Wisp: " : "Loaded through Wisp: ")
+            + tab.title
+        );
+    }
+}
+
+function renderImagePage(tab, url) {
+    const name = decodeURIComponent(
+        url.split("/").pop().split("?")[0] || url
+    );
+
+    renderDocument(tab, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(name)}</title>
+<style>
+html, body { height: 100%; margin: 0; background: #2e2e2e; }
+img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; }
+</style>
+</head>
+<body>
+<img src="${esc(url)}" alt="${esc(url)}">
+<script>
+(function () {
+    var image = document.querySelector("img");
+
+    function send(message) {
+        message.clayium = true;
+
+        try { window.parent.postMessage(message, "*"); } catch (error) {}
+    }
+
+    image.onload = function () {
+        document.title = ${JSON.stringify(name)}
+            + " (" + image.naturalWidth + " \u00d7 " + image.naturalHeight + ")";
+
+        send({type: "title", title: document.title});
+    };
+})();
+<\/script>
+</body>
+</html>`);
+}
+
+function renderTextPage(tab, url, text) {
+    renderDocument(tab, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(hostnameOf(url))}</title>
+<style>
+html, body { margin: 0; }
+pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 monospace; }
+</style>
+</head>
+<body>
+<pre>${esc(text)}</pre>
+</body>
+</html>`);
+}
+
+/* A website can be embedded unless X-Frame-Options or a CSP
+   frame-ancestors directive says otherwise. The headers are read
+   through the Wisp server, since the browser hides them from us. */
+
+function frameAllowedBy(headers) {
+    const options = (headers.get("x-frame-options") || "")
+        .toLowerCase()
+        .split(",")
+        .map(value => value.trim());
+
+    if (options.some(value => value === "deny" || value === "sameorigin")) {
+        return false;
+    }
+
+    const origin = location.origin;
+
+    for (const policy of (headers.get("content-security-policy") || "")
+        .split(",")) {
+        for (const directive of policy.split(";")) {
+            const [name, ...sources] = directive.trim().split(/\s+/);
+
+            if (!name || name.toLowerCase() !== "frame-ancestors") continue;
+
+            const allowed = sources.some(source => {
+                if (source === "*") return true;
+
+                if (source.endsWith(":")) return source === location.protocol;
+
+                try {
+                    return new URL(source).origin === origin;
+                } catch {
+                    return false;
+                }
+            });
+
+            if (!allowed) return false;
+        }
+    }
+
+    return true;
+}
+
+/* The headers Chrome sends for a navigation, so that servers answer
+   the way they would answer the frame itself. */
+
+function navigationHeaders(dest, site, userInitiated = false) {
+    const headers = {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": (navigator.language || "en-US") + ",en;q=0.9",
+        "Sec-Fetch-Dest": dest,
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": site,
+        "Upgrade-Insecure-Requests": "1"
+    };
+
+    if (userInitiated) headers["Sec-Fetch-User"] = "?1";
+
+    return headers;
+}
+
+async function isEmbedBlocked(client, url) {
+    const response = await withTimeout(
+        client.fetch(url, {
+            method: "HEAD",
+            redirect: "follow",
+            headers: navigationHeaders("iframe", "cross-site")
+        }),
+        WISP_TIMEOUT,
+        "timeout"
+    );
+
+    /* Servers that reject HEAD requests tell us nothing. */
+
+    if (response.status === 405 || response.status === 501) return false;
+
+    return !frameAllowedBy(response.headers);
+}
+
+async function loadThroughScramjet(tab, url) {
+    const loadId = tab.loadId;
+
+    try {
+        const controller = await getScramjetController();
+        if (tab.loadId !== loadId) return;
+
+        /* Scramjet must own the iframe to intercept its full request lifecycle. */
+        tab.frame.removeAttribute("sandbox");
+        tab.frame.removeAttribute("srcdoc");
+        tab.usesSrcdoc = false;
+
+        if (!tab.scramjetFrame) {
+            tab.scramjetFrame = controller.createFrame(tab.frame);
+        }
+        tab.scramjetFrame.go(url);
+
+        if (activeId === tab.id) {
+            setStatus(
+                (tab.isIncognito ? "Incognito loading through Scramjet: " : "Loading through Scramjet: ")
+                + tab.title
+            );
+        }
+    } catch (error) {
+        if (tab.loadId !== loadId) return;
+        console.error("Scramjet failed to initialize or navigate:", error);
+        const message = "Scramjet could not start: "
+            + String(error?.message || error)
+            + ". Check the service worker and runtime assets, then reload Clayium.";
+        if (activeId === tab.id) setStatus(message);
+        // Never silently downgrade to the HTML-only legacy loader. That hides
+        // Scramjet failures and makes a broken proxy look like a successful load.
+        tab.frame.removeAttribute("sandbox");
+        tab.frame.srcdoc = "<!doctype html><meta charset='utf-8'><title>Scramjet error</title>"
+            + "<style>body{font:14px system-ui;padding:24px;background:#f5f5f5;color:#222}"
+            + "pre{white-space:pre-wrap;background:#fff;padding:12px;border:1px solid #ccc}</style>"
+            + "<h2>Scramjet could not start</h2><pre>"
+            + String(error?.message || error).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))
+            + "</pre><p>Reload Clayium after the service worker has activated.</p>";
+    }
+}
+
+/* MESSAGES FROM EMBEDDED PAGES */
+
+/* Webpages may ask Clayium to open a link; everything else needs the
+   token that only pages drawn by Clayium themselves carry. */
+
+window.addEventListener("message", event => {
+    const data = event.data;
+
+    if (!data || data.clayium !== true || typeof data.type !== "string") {
+        return;
+    }
+
+    const tab = tabs.find(item => item.frame && item.frame.contentWindow === event.source);
+
+    if (!tab) return;
+
+    const trusted = data.token === PAGE_TOKEN;
+
+    switch (data.type) {
+        case "title":
+            if (typeof data.title === "string" && tab.usesSrcdoc) {
+                tab.title = data.title.trim() || fallbackTitle(tab.url);
+
+                renderTabs();
+
+                if (activeId === tab.id) {
+                    setStatus(
+                        (tab.isIncognito ? "Incognito: " : "Loaded: ") + tab.title
+                    );
+                }
+            }
+            break;
+
+        case "navigate": {
+            const target = resolveURL(String(data.url || ""), tab);
+
+            if (!target) return;
+
+            /* Like a popup blocker: a webpage may open at most one
+               tab per second. */
+
+            if (data.newTab === true) {
+                if (!trusted && Date.now() - (tab.popupAt || 0) <= 1000) {
+                    return;
+                }
+
+                tab.popupAt = Date.now();
+
+                createTab(target);
+            } else {
+                navigate(target, false, tab);
+            }
+            break;
+        }
+
+        case "flag":
+            if (!trusted) return;
+
+            setFlagOverride(String(data.id || ""), data.value);
+
+            setStatus("Experiment saved. Relaunch Clayium to apply it.");
+            break;
+
+        case "flags-reset":
+            if (!trusted) return;
+
+            resetFlagOverrides();
+
+            setStatus("Experiments reset to defaults.");
+            break;
+
+        case "relaunch":
+            if (trusted) relaunchBrowser();
+            break;
+
+        case "reload":
+            if (!trusted) return;
+
+            if (activeId === tab.id) {
+                reloadPage();
+            } else {
+                navigate(tab.url, true, tab);
+            }
+            break;
+
+        case "load-direct":
+            if (!trusted) return;
+
+            loadDirect(tab, tab.url);
+
+            if (activeId === tab.id) setStatus("Loading directly: " + tab.title);
+            break;
+
+        case "wisp-test":
+            if (trusted) runWispTest(tab);
+            break;
+
+        case "settings":
+            if (trusted) showSettings();
+            break;
+    }
+});
+
+/* RELAUNCH */
+
+const SESSION_KEY = "clayium_session";
+
+/* The open tabs, kept for reopening them later. Incognito tabs are
+   left out unless the keep-incognito experiment is on. */
+
+function saveSession() {
+    try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+            active: activeId,
+            tabs: tabs
+                .filter(tab => !tab.isIncognito
+                    || flagEnabled("clayium-keep-incognito"))
+                .map(tab => ({
+                    id: tab.id,
+                    url: tab.url,
+                    incognito: tab.isIncognito
+                }))
+        }));
+    } catch {
+        // Session storage is optional.
+    }
+}
+
+function relaunchBrowser() {
+    setStatus("Relaunching Clayium...");
+
+    if (flagEnabled("clayium-session-restore")) saveSession();
+
+    location.reload();
+}
+
+function takeSession() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+
+        if (!raw) return null;
+
+        sessionStorage.removeItem(SESSION_KEY);
+
+        const data = JSON.parse(raw);
+
+        return data && Array.isArray(data.tabs) ? data : null;
+    } catch {
+        return null;
+    }
+}
+
+function openInitialTabs() {
+    const session = flagEnabled("clayium-session-restore")
+        || flagEnabled("clayium-persistent-session")
+        ? takeSession()
+        : null;
+
+    if (!session || !session.tabs.length) {
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        return;
+    }
+
+    let focus = null;
+
+    session.tabs.forEach(item => {
+        if (!item || typeof item.url !== "string") return;
+
+        const tab = createTab(item.url, {incognito: item.incognito === true});
+
+        if (item.id === session.active) focus = tab;
+    });
+
+    if (!tabs.length) {
+        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        return;
+    }
+
+    activeId = (focus || tabs[tabs.length - 1]).id;
+
+    renderTabs();
+    activateTab();
+}
+
 /* INITIALIZE */
 
+applyFlagUI();
 renderBookmarks();
-createTab(settings.homepage || GOOGLE_HOME);
+openInitialTabs();
+
+/* With the persistent-session experiment on, the open tabs are kept
+   when the page goes away, so they can be reopened next time. */
+
+window.addEventListener("pagehide", () => {
+    if (flagEnabled("clayium-persistent-session")) saveSession();
+});
 
 </script>
 </body>
