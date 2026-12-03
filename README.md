@@ -26,7 +26,8 @@ Clayium inspires multiple products, including:
 - **Windows Aero** - Uses Windows Aero using the 7.css framework
 - **Tabbed browsing** - Includes tabs for tabbed browsing
 - **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
-- **Clayium flags** - Type `clayium://flags` in the address bar to turn experimental features on or off, then relaunch Clayium to apply them
+- **Clayium flags** - Type `clayium://flags` in the address bar to turn experiments on or off on a Windows XP-style page: startup, tabs, privacy, appearance and the desktop joke (16 experiments, each one wired to real behaviour), then relaunch Clayium to apply them
+- **Windows 7 desktop joke** - Minimizing or closing Clayium shows a Windows 7 desktop whose Start menu has no programs in it; Clayium opens again from the taskbar, the Start menu or its desktop icon. Can be turned off in `clayium://flags`
 
 And so much more!
 
@@ -38,7 +39,7 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 125.14.1422.9974
+Version: 125.14.1423.1022
 
 
 ## HTTP/2 proxy backend
