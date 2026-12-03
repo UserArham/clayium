@@ -4762,16 +4762,38 @@ async function getWispClient() {
 /* The page itself is asked for as a top-level navigation, so servers
    that serve a lesser page to frames hand out the full one. */
 
-function wispFetch(client, url) {
-    return withTimeout(
-        client.fetch(url, {
-            method: "GET",
-            redirect: "follow",
-            headers: navigationHeaders("document", "none", true)
-        }),
-        WISP_TIMEOUT,
-        "timeout"
-    );
+async function wispFetch(client, url) {
+    let activeClient = client;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            return await withTimeout(
+                activeClient.fetch(url, {
+                    method: "GET",
+                    redirect: "follow",
+                    headers: navigationHeaders("document", "none", true)
+                }),
+                WISP_TIMEOUT,
+                "timeout"
+            );
+        } catch (error) {
+            const message = String(error?.message || error || "");
+            const retryable = /protocol_error|http.?2|stream.?id|goaway|connection reset|reset\(/i.test(message);
+
+            if (!retryable || attempt === 1) throw error;
+
+            // A stale Wisp/TLS session can leave HTTP/2 streams unusable.
+            // Drop the cached client and reconnect once before reporting failure.
+            if (wispClient === activeClient) {
+                wispClient = null;
+                wispClientURL = null;
+            }
+            wispProbe = null;
+            activeClient = await getWispClient();
+        }
+    }
+
+    throw new Error("HTTP/2 request failed after reconnecting");
 }
 
 function wispErrorCode(error) {
@@ -4799,6 +4821,10 @@ function wispErrorCode(error) {
     }
 
     if (/refused/i.test(message)) return "ERR_CONNECTION_REFUSED";
+
+    if (/protocol_error|http.?2|stream.?id|goaway/i.test(message)) {
+        return "ERR_HTTP2_PROTOCOL_ERROR";
+    }
 
     if (/reset/i.test(message)) return "ERR_CONNECTION_RESET";
 
@@ -4839,6 +4865,8 @@ function wispErrorMessage(code, host, server) {
             return host + " refused to connect.";
         case "ERR_CONNECTION_RESET":
             return "The connection was reset.";
+        case "ERR_HTTP2_PROTOCOL_ERROR":
+            return "The Wisp server reset or rejected an HTTP/2 stream. Clayium reconnected once; try again or use another Wisp server.";
         case "ERR_ADDRESS_UNREACHABLE":
             return host + " is unreachable.";
         case "ERR_CERT_AUTHORITY_INVALID":
