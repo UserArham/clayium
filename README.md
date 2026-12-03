@@ -1,6 +1,6 @@
 # Clayium - An web browser running in a web browser
 
-<img width="1364" height="767" alt="image" src="https://github.com/user-attachments/assets/fbf45e1a-ee21-4ff6-89a9-bb3fbccfc3b4" />
+<img width="1364" height="767" alt="image" src="https://github.com/user-attachments/assets/82395e62-2aa0-4be7-909b-73207f472027" />
 
 
 ---
