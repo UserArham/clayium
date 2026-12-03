@@ -32,10 +32,36 @@ And so much more!
 
 ## Credits
 
-Credits © 2023-2026 Chromium.
+Credits © 2024-2026 Clayium. Chromium and epoxy-tls retain their respective upstream copyrights.
 
 Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Encrypted connections through the Wisp server are made with [epoxy-tls](https://github.com/MercuryWorkshop/epoxy-tls) 2.1.20-1 (AGPL-3.0, see `wisp/LICENSE.epoxy-tls`), which ships in the `wisp/` folder.
 
 ## Version
 
-Version: 112.7.3320.0003
+Version: 125.14.1422.9974
+
+
+## HTTP/2 proxy backend
+
+The separate `proxy/` app is a server-side HTTPS fetcher. Its Python backend uses
+`httpx[http2]` with HTTP/2 enabled and **requires the destination to negotiate
+HTTP/2**; destinations that only support HTTP/1.1 are rejected instead of silently
+downgrading. Redirect targets are revalidated, response bodies are size-limited,
+and only public HTTPS destinations on port 443 are accepted.
+
+Install dependencies from `proxy/backend/requirements.txt` and run the backend
+with a WSGI server such as:
+
+```sh
+gunicorn --chdir proxy/backend --bind 0.0.0.0:8080 proxy:app
+```
+
+The frontend can use a separately hosted backend by opening it with
+`?api=https://your-backend.example`. Configure HTTPS and CORS at the deployment
+edge. HTTP/2 for inbound browser-to-backend traffic must be enabled by the
+TLS-terminating reverse proxy; the Python app enforces HTTP/2 on outbound
+backend-to-destination requests.
+
+The browser's Wisp transport is separate from this fetcher. Clayium uses the
+bundled `wisp/epoxy-bundled.js` client for Wisp/TLS requests and retries one
+transient HTTP/2 stream/protocol failure with a fresh Wisp connection.
