@@ -4624,6 +4624,7 @@ ${WISP_TEST_PAGE_SCRIPT}
 /* WISP */
 
 let wispModulePromise = null;
+let wispClientPromise = null;
 let wispClient = null;
 let wispClientURL = null;
 
@@ -4746,18 +4747,42 @@ async function getWispClient() {
 
     if (wispClient && wispClientURL === url) return wispClient;
 
-    await probeWispServer(url);
+    /* Several tabs can start navigating at once. Share one handshake and
+       one Epoxy client initialization for the same Wisp endpoint. */
+    if (wispClientPromise && wispClientPromise.url === url) {
+        return wispClientPromise.promise;
+    }
 
-    const module = await loadWispModule();
+    const promise = (async () => {
+        await probeWispServer(url);
 
-    const options = new module.EpoxyClientOptions();
+        const module = await loadWispModule();
 
-    options.user_agent = navigator.userAgent;
+        const options = new module.EpoxyClientOptions();
 
-    wispClient = new module.EpoxyClient(url, options);
-    wispClientURL = url;
+        options.user_agent = navigator.userAgent;
 
-    return wispClient;
+        const client = new module.EpoxyClient(url, options);
+
+        /* Do not overwrite a newer endpoint if Settings changed while the
+           previous endpoint was still connecting. */
+        if (wispServerURL() === url) {
+            wispClient = client;
+            wispClientURL = url;
+        }
+
+        return client;
+    })();
+
+    wispClientPromise = {url, promise};
+
+    try {
+        return await promise;
+    } finally {
+        if (wispClientPromise && wispClientPromise.promise === promise) {
+            wispClientPromise = null;
+        }
+    }
 }
 
 /* The page itself is asked for as a top-level navigation, so servers
