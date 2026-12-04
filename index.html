@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 142.9.1134.9937</title>
+<title>Clayium 143.072.1204.0001</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png"
       href="public/64x64.png">
 
-<link rel="stylesheet" href="https://unpkg.com/7.css@0.21.1/dist/7.css">
+<link id="theme-base" rel="stylesheet">
 
 <style>
 :root {
@@ -454,10 +454,16 @@ body {
     position: absolute !important;
     inset: 0 !important;
     display: block !important;
+
     width: 100% !important;
     height: 100% !important;
     min-width: 100% !important;
     min-height: 100% !important;
+
+    /* Zoom: the page inside the frame is drawn at --zoom times its
+       size (the status bar and Ctrl+/Ctrl- change it). */
+
+    zoom: var(--zoom, 1);
     max-width: none !important;
     max-height: none !important;
     padding: 0 !important;
@@ -603,7 +609,6 @@ body {
     min-height: 40px;
     padding: 7px 11px !important;
     text-align: left;
-    font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px;
     border: 1px solid #c3d5e5 !important;
     border-radius: 4px !important;
@@ -1453,6 +1458,42 @@ body {
     }
 }
 </style>
+
+<link rel="stylesheet" href="public/themes/clayium-themes.css">
+
+<script>
+/* The look of the window is chosen before anything is drawn, so it
+   never flashes in the wrong version of Windows. Keep this list in
+   step with THEMES in the main script. */
+
+(function () {
+    var bases = {
+        "95": "public/themes/98.css",
+        "98": "public/themes/98.css",
+        "xp": "public/themes/xp.css",
+        "vista": "public/themes/7.css",
+        "7": "public/themes/7.css",
+        "8": "public/themes/modern.css",
+        "10": "public/themes/modern.css",
+        "11": "public/themes/modern.css"
+    };
+
+    var theme = "7";
+
+    try {
+        theme = JSON.parse(localStorage.getItem("clayium_theme")) || "7";
+    } catch (error) {
+        // Storage may be unavailable.
+    }
+
+    if (!bases[theme]) theme = "7";
+
+    document.documentElement.setAttribute("data-theme", theme);
+
+    document.getElementById("theme-base").setAttribute("href", bases[theme]);
+})();
+</script>
+
 </head>
 
 <body>
@@ -1464,7 +1505,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 142.9.1134.9937
+            Clayium 143.072.1204.0001
         </div>
 
         <div class="title-bar-controls">
@@ -1715,12 +1756,23 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 142.9.1134.9937</p>
+
+        <div class="status-bar-field" id="status-zoom">
+            <button type="button" id="zoom-out" title="Zoom out (Ctrl+-)" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-level" title="Reset zoom (Ctrl+0)" aria-label="Reset zoom">100%</button>
+            <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
+        </div>
+
+        <p class="status-bar-field">Clayium 143.072.1204.0001</p>
     </div>
 
 </div>
 
 <button id="minimized" hidden>◈ Restore Clayium</button>
+
+<!-- TAB MENU (right-click a tab) -->
+
+<ul class="context-menu" id="context-menu" role="menu" hidden></ul>
 
 <div id="closed-screen" hidden>
     <div class="window glass active" style="width:min(400px,92%)">
@@ -1729,7 +1781,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 142.9.1134.9937
+                Clayium 143.072.1204.0001
             </div>
         </div>
 
@@ -1851,7 +1903,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "142.9.1134.9937";
+const BROWSER_VERSION = "143.072.1204.0001";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 /* Google is the default home page and search engine. */
@@ -1866,8 +1918,11 @@ const EXTENSION_ICON =
 
 const ENGINES = {
     Bing: "https://www.bing.com/search?q=",
+    Brave: "https://search.brave.com/search?q=",
     DuckDuckGo: "https://duckduckgo.com/?q=",
-    Google: "https://www.google.com/search?q="
+    Ecosia: "https://www.ecosia.org/search?q=",
+    Google: "https://www.google.com/search?q=",
+    Startpage: "https://www.startpage.com/do/search?q="
 };
 
 const DEFAULT_SITES = [
@@ -1957,6 +2012,142 @@ if (settings.engine === "Bing") {
 }
 
 const iconCache = new Map();
+
+/* THEMES: the version of Windows the window is drawn as. The chrome
+   itself comes from public/themes (98.css, xp.css, 7.css or Clayium's
+   modern.css for 8, 10 and 11); the list in <head> must stay in step
+   with this one so the right stylesheet is chosen before the first
+   paint. */
+
+const THEMES = [
+    {
+        id: "95",
+        name: "Windows 95",
+        base: "public/themes/98.css",
+        css: "98.css",
+        title: "#000080",
+        text: "#ffffff",
+        body: "#c0c0c0",
+        frame: "#808080",
+        radius: "0px"
+    },
+    {
+        id: "98",
+        name: "Windows 98",
+        base: "public/themes/98.css",
+        css: "98.css",
+        title: "linear-gradient(90deg, #000080, #1084d0)",
+        text: "#ffffff",
+        body: "#c0c0c0",
+        frame: "#808080",
+        radius: "0px"
+    },
+    {
+        id: "xp",
+        name: "Windows XP",
+        base: "public/themes/xp.css",
+        css: "xp.css",
+        title: "linear-gradient(180deg, #0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #003dd7)",
+        text: "#ffffff",
+        body: "#ece9d8",
+        frame: "#0831d9",
+        radius: "8px 8px 0 0"
+    },
+    {
+        id: "vista",
+        name: "Windows Vista",
+        base: "public/themes/7.css",
+        css: "7.css",
+        title: "linear-gradient(180deg, #8fb6e6cc, #3572c0cc)",
+        text: "#ffffff",
+        body: "#f0f0f0",
+        frame: "#2b5fa8",
+        radius: "6px 6px 0 0"
+    },
+    {
+        id: "7",
+        name: "Windows 7",
+        base: "public/themes/7.css",
+        css: "7.css",
+        title: "linear-gradient(180deg, #cfe0f3cc, #4580c4cc)",
+        text: "#ffffff",
+        body: "#f0f0f0",
+        frame: "#4a7fb5",
+        radius: "6px 6px 0 0"
+    },
+    {
+        id: "8",
+        name: "Windows 8",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#f4f4f4",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#2a6cb5",
+        radius: "0px"
+    },
+    {
+        id: "10",
+        name: "Windows 10",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#ffffff",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#0078d7",
+        radius: "0px"
+    },
+    {
+        id: "11",
+        name: "Windows 11",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#f3f3f3",
+        text: "#1a1a1a",
+        body: "#ffffff",
+        frame: "#e5e5e5",
+        radius: "8px"
+    }
+];
+
+const THEME_KEY = "clayium_theme";
+
+function themeById(id) {
+    return THEMES.find(theme => theme.id === id)
+        || THEMES.find(theme => theme.id === "7");
+}
+
+function currentTheme() {
+    return themeById(document.documentElement.getAttribute("data-theme"));
+}
+
+/* Switching the stylesheet is all it takes: everything is drawn by
+   CSS, so the look changes at once, without a relaunch. */
+
+function applyTheme(id) {
+    const theme = themeById(id);
+    const link = $("theme-base");
+
+    if (link.getAttribute("href") !== theme.base) {
+        link.setAttribute("href", theme.base);
+    }
+
+    document.documentElement.setAttribute("data-theme", theme.id);
+
+    save(THEME_KEY, theme.id);
+
+    tabs.forEach(tab => {
+        if (tab.url === "clayium://themes" && tab.frame) {
+            tab.frame.contentWindow.postMessage({
+                clayium: true,
+                type: "theme-changed",
+                theme: theme.id
+            }, "*");
+        }
+    });
+
+    return theme;
+}
 
 /* STORAGE */
 
@@ -2143,6 +2334,24 @@ const FLAGS = [
             "with an empty Start menu, as a joke. Clayium opens again " +
             "from the taskbar, the Start menu or its desktop icon.",
         enabled: true
+    },
+    {
+        id: "clayium-active-tab-close",
+        category: "appearance",
+        name: "Show the close button on the active tab only",
+        description:
+            "Tabs other than the one shown hide their close button, " +
+            "which leaves more room for their titles.",
+        enabled: false
+    },
+    {
+        id: "clayium-zoom-memory",
+        category: "tabs",
+        name: "Remember the zoom level of each website",
+        description:
+            "The zoom chosen for a website is kept and used again " +
+            "the next time a page of that website opens.",
+        enabled: false
     }
 ];
 
@@ -2195,6 +2404,11 @@ function applyFlagUI() {
     document.documentElement.classList.toggle(
         "compact-tabs",
         flagEnabled("clayium-compact-tabs")
+    );
+
+    document.documentElement.classList.toggle(
+        "show-close-on-active",
+        flagEnabled("clayium-active-tab-close")
     );
 
     if (flagEnabled("clayium-address-suggestions")) {
@@ -2876,6 +3090,8 @@ function createTab(
         title: incognito ? "New Incognito Tab" : "New Tab",
         isIncognito: incognito,
         lastActivated: 0,
+        pinned: false,
+        zoom: 1,
         navigation: [],
         index: -1,
         favicon: GLOBE,
@@ -2903,12 +3119,25 @@ function createTab(
     return tab;
 }
 
+/* Pinned tabs are shown first, as in other browsers. */
+
+function displayedTabs() {
+    return [
+        ...tabs.filter(tab => tab.pinned),
+        ...tabs.filter(tab => !tab.pinned)
+    ];
+}
+
 function renderTabs() {
     const menu = $("tab-menu");
 
+    /* Rebuilding the strip must not jump back to its first tab. */
+
+    const scrollLeft = menu.scrollLeft;
+
     menu.innerHTML = "";
 
-    tabs.forEach(tab => {
+    displayedTabs().forEach(tab => {
         const button = document.createElement("button");
 
         button.type = "button";
@@ -2923,6 +3152,10 @@ function renderTabs() {
 
         if (tab.id === activeId) button.classList.add("active");
         if (tab.isIncognito) button.classList.add("private-tab");
+        if (tab.pinned) {
+            button.classList.add("pinned");
+            button.title = tab.title;
+        }
 
         const icon = document.createElement("img");
 
@@ -2983,8 +3216,19 @@ function renderTabs() {
             }
         });
 
+        /* Right-click opens the tab menu. */
+
+        button.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            showTabMenu(tab, event.clientX, event.clientY);
+        });
+
         menu.appendChild(button);
     });
+
+    menu.scrollLeft = scrollLeft;
 
     const add = document.createElement("button");
 
@@ -3021,6 +3265,7 @@ function activateTab() {
     );
 
     updateTabCount();
+    updateZoomUI();
 }
 
 function closeTab(id) {
@@ -3028,12 +3273,15 @@ function closeTab(id) {
 
     if (index === -1) return;
 
+    const tab = tabs[index];
     const wasActive = activeId === id;
 
-    tabs[index].iconToken++;
-    tabs[index].article.remove();
+    tab.iconToken++;
+    tab.article.remove();
 
     tabs.splice(index, 1);
+
+    rememberClosedTab(tab, index);
 
     if (!tabs.length) {
         activeId = null;
@@ -3052,6 +3300,298 @@ function closeTab(id) {
     renderTabs();
     activateTab();
 }
+
+/* CLOSED TABS: the last few closed tabs can be reopened. */
+
+let closedTabs = [];
+
+function rememberClosedTab(tab, index) {
+    if (tab.url === "clayium://newtab") return;
+
+    closedTabs.push({
+        url: tab.url,
+        incognito: tab.isIncognito,
+        index
+    });
+
+    if (closedTabs.length > 25) closedTabs.shift();
+}
+
+function reopenClosedTab() {
+    const item = closedTabs.pop();
+
+    if (!item) {
+        setStatus("No closed tab to reopen.");
+        return;
+    }
+
+    const tab = createTab(item.url, {incognito: item.incognito});
+
+    moveTab(tab.id, Math.min(item.index, tabs.length - 1));
+
+    setStatus("Reopened: " + tab.title);
+}
+
+/* TAB ORDER AND PINS */
+
+function moveTab(id, toIndex) {
+    const from = tabs.findIndex(tab => tab.id === id);
+
+    if (from === -1) return;
+
+    const [tab] = tabs.splice(from, 1);
+
+    tabs.splice(Math.max(0, Math.min(toIndex, tabs.length)), 0, tab);
+
+    renderTabs();
+}
+
+function moveActiveTab(direction) {
+    const index = tabs.findIndex(tab => tab.id === activeId);
+
+    if (index === -1) return;
+
+    moveTab(activeId, index + direction);
+}
+
+function togglePin(id) {
+    const tab = tabs.find(item => item.id === id);
+
+    if (!tab) return;
+
+    tab.pinned = !tab.pinned;
+
+    renderTabs();
+
+    setStatus((tab.pinned ? "Pinned: " : "Unpinned: ") + tab.title);
+}
+
+function duplicateTab(id) {
+    const index = tabs.findIndex(tab => tab.id === id);
+    const tab = tabs[index];
+
+    if (!tab) return;
+
+    const copy = createTab(tab.url, {incognito: tab.isIncognito});
+
+    if (tab.zoom && tab.zoom !== 1) setZoom(copy, tab.zoom, false);
+
+    moveTab(copy.id, index + 1);
+}
+
+/* Pinned tabs are never closed by the two "close many" commands. */
+
+function closeTabsWhere(shouldClose) {
+    displayedTabs()
+        .filter(tab => !tab.pinned && shouldClose(tab))
+        .forEach(tab => closeTab(tab.id));
+}
+
+function closeOtherTabs(id) {
+    closeTabsWhere(tab => tab.id !== id);
+}
+
+function closeTabsToTheRight(id) {
+    const order = displayedTabs();
+
+    const index = order.findIndex(tab => tab.id === id);
+
+    const after = new Set(order.slice(index + 1).map(tab => tab.id));
+
+    closeTabsWhere(tab => after.has(tab.id));
+}
+
+/* TAB MENU: right-click a tab */
+
+function hideContextMenu() {
+    $("context-menu").hidden = true;
+}
+
+function showContextMenu(x, y, items) {
+    const menu = $("context-menu");
+
+    menu.innerHTML = "";
+
+    items.forEach(item => {
+        if (!item) return;
+
+        const li = document.createElement("li");
+
+        if (item.separator) {
+            li.className = "sep";
+            li.setAttribute("role", "separator");
+
+            menu.appendChild(li);
+
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.setAttribute("role", "menuitem");
+        button.disabled = item.disabled === true;
+
+        const label = document.createElement("span");
+
+        label.textContent = item.label;
+        button.appendChild(label);
+
+        if (item.key) {
+            const key = document.createElement("span");
+
+            key.className = "key";
+            key.textContent = item.key;
+            button.appendChild(key);
+        }
+
+        button.onclick = () => {
+            hideContextMenu();
+
+            item.action();
+        };
+
+        li.appendChild(button);
+
+        menu.appendChild(li);
+    });
+
+    menu.hidden = false;
+
+    /* Keep the menu inside the window. */
+
+    const rect = menu.getBoundingClientRect();
+
+    menu.style.left = Math.max(0, Math.min(x, window.innerWidth - rect.width - 4)) + "px";
+    menu.style.top = Math.max(0, Math.min(y, window.innerHeight - rect.height - 4)) + "px";
+}
+
+function showTabMenu(tab, x, y) {
+    const order = displayedTabs();
+
+    const index = order.findIndex(item => item.id === tab.id);
+
+    const others = order.filter(item => item.id !== tab.id && !item.pinned);
+
+    const right = order.slice(index + 1).filter(item => !item.pinned);
+
+    showContextMenu(x, y, [
+        {label: "New tab", key: "Ctrl+T", action: () => createTab()},
+        {
+            label: "Reload",
+            key: "Ctrl+R",
+            action: () => navigate(tab.url, true, tab)
+        },
+        {label: "Duplicate", action: () => duplicateTab(tab.id)},
+        {
+            label: tab.pinned ? "Unpin tab" : "Pin tab",
+            action: () => togglePin(tab.id)
+        },
+        {
+            label: "Reopen closed tab",
+            key: "Ctrl+Shift+T",
+            disabled: closedTabs.length === 0,
+            action: reopenClosedTab
+        },
+        {separator: true},
+        {label: "Close tab", key: "Ctrl+W", action: () => closeTab(tab.id)},
+        {
+            label: "Close other tabs",
+            disabled: others.length === 0,
+            action: () => closeOtherTabs(tab.id)
+        },
+        {
+            label: "Close tabs to the right",
+            disabled: right.length === 0,
+            action: () => closeTabsToTheRight(tab.id)
+        }
+    ]);
+}
+
+/* ZOOM: each tab has its own zoom level, applied by scaling the frame
+   (see .webpage in the styles). With the experiment on, the level is
+   remembered per website. */
+
+const ZOOM_LEVELS = [
+    0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1,
+    1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5
+];
+
+const ZOOM_KEY = "clayium_zoom";
+
+let zoomMemory = load(ZOOM_KEY, {});
+
+if (!zoomMemory || typeof zoomMemory !== "object") {
+    zoomMemory = {};
+}
+
+function applyZoom(tab) {
+    if (!tab || !tab.frame) return;
+
+    tab.frame.style.setProperty("--zoom", String(tab.zoom || 1));
+}
+
+function updateZoomUI() {
+    const tab = activeTab();
+
+    $("zoom-level").textContent = Math.round((tab ? tab.zoom || 1 : 1) * 100) + "%";
+}
+
+function setZoom(tab, zoom, remember = true) {
+    if (!tab) return;
+
+    tab.zoom = zoom;
+
+    applyZoom(tab);
+
+    if (activeId === tab.id) updateZoomUI();
+
+    if (remember && flagEnabled("clayium-zoom-memory") && validWebURL(tab.url)) {
+        try {
+            const origin = new URL(tab.url).origin;
+
+            if (zoom === 1) {
+                delete zoomMemory[origin];
+            } else {
+                zoomMemory[origin] = zoom;
+            }
+
+            save(ZOOM_KEY, zoomMemory);
+        } catch {
+            // Not a web address.
+        }
+    }
+}
+
+function zoomStep(tab, direction) {
+    if (!tab) return;
+
+    const current = tab.zoom || 1;
+
+    let index = ZOOM_LEVELS.indexOf(current);
+
+    if (index === -1) {
+        index = ZOOM_LEVELS.filter(level => level < current).length - 1;
+    }
+
+    const next = ZOOM_LEVELS[
+        Math.max(0, Math.min(ZOOM_LEVELS.length - 1, index + direction))
+    ];
+
+    if (next !== current) setZoom(tab, next);
+}
+
+function zoomActive(direction) {
+    zoomStep(activeTab(), direction);
+}
+
+function zoomReset() {
+    setZoom(activeTab(), 1);
+}
+
+$("zoom-in").onclick = () => zoomActive(1);
+$("zoom-out").onclick = () => zoomActive(-1);
+$("zoom-level").onclick = zoomReset;
 
 /* NAVIGATION */
 
@@ -3101,6 +3641,14 @@ function navigate(input, replace = false, selectedTab = null) {
 
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
+
+    /* A website's remembered zoom, when the experiment is on. */
+
+    tab.zoom = flagEnabled("clayium-zoom-memory")
+        ? zoomMemory[new URL(url).origin] || 1
+        : 1;
+
+    applyZoom(tab);
 
     /*
        Every external website must use Scramjet. Do not gate this on an
@@ -3248,6 +3796,20 @@ function renderBookmarks() {
         button.append(image, label);
         button.title = item.url;
         button.onclick = () => navigate(item.url);
+
+        /* A middle-click opens the site in a new tab. */
+
+        button.addEventListener("mousedown", event => {
+            if (event.button === 1) event.preventDefault();
+        });
+
+        button.addEventListener("auxclick", event => {
+            if (event.button !== 1) return;
+
+            event.preventDefault();
+
+            createTab(item.url);
+        });
 
         bar.appendChild(button);
     });
@@ -3933,9 +4495,7 @@ function showSettings() {
             <label for="engine">Default search engine</label>
 
             <select id="engine">
-                <option>Google</option>
-                <option>Bing</option>
-                <option>DuckDuckGo</option>
+                ${Object.keys(ENGINES).map(name => `<option>${name}</option>`).join("")}
             </select>
 
             <label for="homepage-setting">Homepage URL</label>
@@ -3984,8 +4544,22 @@ function showSettings() {
 
          <section class="settings-section">
             <h4>Appearance</h4>
-            <p>Windows 7 Aero</p>
-            <p>Framework: 7.css</p>
+
+            <label for="theme-setting">Look of the window</label>
+
+            <select id="theme-setting">
+                ${THEMES.map(theme => `<option value="${theme.id}">${theme.name}</option>`).join("")}
+            </select>
+
+            <p class="settings-help">
+                Applied at once and remembered. Right now the window is
+                drawn with ${currentTheme().css} as ${currentTheme().name}.
+            </p>
+
+            <div class="panel-actions">
+                <button id="settings-themes">Open clayium://themes</button>
+            </div>
+
             <p>Version: ${BROWSER_VERSION}</p>
          </section>
 
@@ -4007,6 +4581,19 @@ function showSettings() {
     );
 
     $("engine").value = settings.engine;
+
+    $("theme-setting").value = currentTheme().id;
+
+    $("theme-setting").onchange = event => {
+        const theme = applyTheme(event.target.value);
+
+        setStatus("Look: " + theme.name + ".");
+    };
+
+    $("settings-themes").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://themes");
+    };
 
     $("settings-import-bookmarks").onclick =
         () => $("bookmark-file").click();
@@ -4100,6 +4687,10 @@ function showSettings() {
 
         save("clayium_settings", settings);
 
+        applyTheme("7");
+
+        $("theme-setting").value = "7";
+
         showSettings();
 
         setStatus("Settings restored.");
@@ -4163,6 +4754,14 @@ const MENU_ICONS = {
             <path d="M9 3H5a2 2 0 0 0-2 2v4h3a2 2 0 1 1 0 4H3v4a2 2 0 0 0 2 2h4v-3a2 2 0 1 1 4 0v3h6a2 2 0 0 0 2-2v-6h-3a2 2 0 1 1 0-4h3V5a2 2 0 0 0-2-2h-6v3a2 2 0 1 1-4 0z"/>
         </svg>
     `,
+    themes: `
+        <svg viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0 0 21 9.7C21 6 17 3 12 3z"/>
+            <circle cx="7.5" cy="11.5" r="1.2"/>
+            <circle cx="10.5" cy="7.5" r="1.2"/>
+            <circle cx="15.5" cy="7.5" r="1.2"/>
+        </svg>
+    `,
     settings: `
         <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"/>
@@ -4222,6 +4821,7 @@ function showMainMenu() {
                 ${menuButton("menu-history", MENU_ICONS.history, "History")}
                 ${menuButton("menu-extensions", MENU_ICONS.extensions, "Extensions")}
                 ${menuButton("menu-settings", MENU_ICONS.settings, "Settings")}
+                ${menuButton("menu-themes", MENU_ICONS.themes, "Themes")}
                 ${menuButton("menu-downloads", MENU_ICONS.downloads, "Downloads")}
             </div>
         </section>
@@ -4285,6 +4885,11 @@ function showMainMenu() {
     $("menu-settings").onclick = () => {
         closePanel();
         showSettings();
+    };
+
+    $("menu-themes").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://themes");
     };
 
     $("menu-downloads").onclick = () => {
@@ -4616,49 +5221,132 @@ function nextTabId(direction) {
 }
 
 document.addEventListener("keydown", event => {
-    if (event.ctrlKey && event.key.toLowerCase() === "t") {
+    const key = event.key;
+    const lower = key.toLowerCase();
+
+    /* Shifted combinations come first, so the plain ones below do
+       not catch them. */
+
+    if (event.ctrlKey && event.shiftKey && lower === "t") {
         event.preventDefault();
-        createTab();
+        reopenClosedTab();
+        return;
     }
 
-    if (
-        event.ctrlKey &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "n"
-    ) {
+    if (event.ctrlKey && event.shiftKey && lower === "n") {
         event.preventDefault();
         createIncognitoTab();
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "w") {
+    if (event.ctrlKey && event.shiftKey && (key === "PageUp" || key === "PageDown")) {
+        event.preventDefault();
+        moveActiveTab(key === "PageUp" ? -1 : 1);
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && lower === "t") {
+        event.preventDefault();
+        createTab();
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && lower === "w") {
         event.preventDefault();
 
         const tab = activeTab();
+
         if (tab) closeTab(tab.id);
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "l") {
+    if (event.ctrlKey && lower === "l") {
         event.preventDefault();
         $("address").focus();
         $("address").select();
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "r") {
+    if ((event.ctrlKey && lower === "r") || key === "F5") {
         event.preventDefault();
         reloadPage();
+        return;
     }
 
-    if (event.altKey && event.key === "ArrowLeft") {
+    if (event.ctrlKey && lower === "d") {
+        event.preventDefault();
+        toggleBookmark();
+        return;
+    }
+
+    if (event.ctrlKey && lower === "h") {
+        event.preventDefault();
+        closePanel();
+        showHistoryPanel();
+        return;
+    }
+
+    if (event.ctrlKey && lower === "j") {
+        event.preventDefault();
+        closePanel();
+        $("downloads-button").click();
+        return;
+    }
+
+    /* Ctrl+1 to Ctrl+8 pick a tab, Ctrl+9 the last one. */
+
+    if (event.ctrlKey && !event.shiftKey && /^[1-9]$/.test(key)) {
+        event.preventDefault();
+
+        const index = key === "9" ? tabs.length - 1 : Number(key) - 1;
+
+        const tab = tabs[Math.min(index, tabs.length - 1)];
+
+        if (tab) {
+            activeId = tab.id;
+            renderTabs();
+            activateTab();
+        }
+        return;
+    }
+
+    if (event.ctrlKey && (key === "=" || key === "+" || key === "Add")) {
+        event.preventDefault();
+        zoomActive(1);
+        return;
+    }
+
+    if (event.ctrlKey && (key === "-" || key === "_" || key === "Subtract")) {
+        event.preventDefault();
+        zoomActive(-1);
+        return;
+    }
+
+    if (event.ctrlKey && key === "0") {
+        event.preventDefault();
+        zoomReset();
+        return;
+    }
+
+    if (event.altKey && key === "Home") {
+        event.preventDefault();
+        goHome();
+        return;
+    }
+
+    if (event.altKey && key === "ArrowLeft") {
         event.preventDefault();
         moveHistory(-1);
+        return;
     }
 
-    if (event.altKey && event.key === "ArrowRight") {
+    if (event.altKey && key === "ArrowRight") {
         event.preventDefault();
         moveHistory(1);
+        return;
     }
 
-    if (event.ctrlKey && event.key === "Tab") {
+    if (event.ctrlKey && key === "Tab") {
         event.preventDefault();
 
         const next = nextTabId(event.shiftKey ? -1 : 1);
@@ -4669,11 +5357,13 @@ document.addEventListener("keydown", event => {
             renderTabs();
             activateTab();
         }
+        return;
     }
 
-    if (event.key === "Escape") {
+    if (key === "Escape") {
         closePanel();
         closeModal();
+        hideContextMenu();
 
         if (!$("win7-desktop").hidden) closeStartMenu();
     }
@@ -4706,6 +5396,10 @@ function openInternalPage(tab, url) {
         tab.title = "Experiments";
 
         renderDocument(tab, flagsPageHTML());
+    } else if (page === "themes") {
+        tab.title = "Themes";
+
+        renderDocument(tab, themesPageHTML());
     } else if (page === "newtab") {
         tab.title = "New Tab";
 
@@ -5494,6 +6188,318 @@ ${FLAGS_PAGE_SCRIPT}
 </html>`;
 }
 
+
+/* THEMES PAGE (clayium://themes) */
+
+const THEMES_PAGE_CSS = `
+html, body { margin: 0; }
+
+body {
+    min-height: 100vh;
+    background: #f8f9fa;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+header {
+    background: #ffffff;
+    border-bottom: 1px solid #dadce0;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+}
+
+#version {
+    color: #5f6368;
+    font-size: 12px;
+}
+
+main {
+    padding: 28px 0 48px;
+}
+
+.intro {
+    margin: 0 0 24px;
+    color: #3c4043;
+    line-height: 1.6;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+}
+
+.card.active {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 1px #1a73e8;
+}
+
+.preview {
+    position: relative;
+    height: 150px;
+    padding: 18px 14px 0;
+    background: #e8eaed;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mini {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--p-body);
+    border: 1px solid var(--p-frame);
+    border-radius: var(--p-radius);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.mini-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--p-title);
+    color: var(--p-text);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.mini-title i {
+    width: 14px;
+    height: 12px;
+    background: currentColor;
+    opacity: 0.6;
+    border-radius: 2px;
+}
+
+.mini-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.mini-field {
+    display: block;
+    height: 16px;
+    background: #ffffff;
+    border: 1px solid #999999;
+}
+
+.mini-btn {
+    display: block;
+    width: 64px;
+    height: 18px;
+    background: #eeeeee;
+    border: 1px solid #777777;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.card p {
+    margin: 0;
+    color: #5f6368;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.card .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.use {
+    min-width: 96px;
+    padding: 8px 18px;
+    background: #1a73e8;
+    color: #ffffff;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.use:hover {
+    background: #1765cc;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.card.active .use {
+    background: #ffffff;
+    color: #1a73e8;
+}
+
+.state {
+    color: #188038;
+    font-size: 12px;
+}
+
+.state::before {
+    content: "\u2713  ";
+}
+`;
+
+const THEMES_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var cards = Array.prototype.slice.call(
+        document.querySelectorAll(".card[data-theme]")
+    );
+
+    function markActive(id) {
+        cards.forEach(function (card) {
+            var active = card.getAttribute("data-theme") === id;
+            var button = card.querySelector(".use");
+            var state = card.querySelector(".state");
+
+            card.classList.toggle("active", active);
+            button.textContent = active ? "In use" : "Use";
+
+            state.hidden = !active;
+        });
+    }
+
+    cards.forEach(function (card) {
+        card.querySelector(".use").onclick = function () {
+            var id = card.getAttribute("data-theme");
+
+            markActive(id);
+
+            send({type: "theme", theme: id});
+        };
+    });
+
+    /* The look may have been changed from Settings or the menu in
+       the meantime. */
+
+    window.addEventListener("message", function (event) {
+        var data = event.data;
+
+        if (!data || data.clayium !== true) return;
+
+        if (data.type === "theme-changed") markActive(String(data.theme));
+    });
+
+    send({type: "title", title: document.title});
+})();
+`;
+
+function themesPageHTML() {
+    const active = currentTheme().id;
+
+    const cards = THEMES.map(theme => `
+        <div class="card${theme.id === active ? " active" : ""}" data-theme="${theme.id}">
+            <div class="preview" style="--p-title:${theme.title};--p-text:${theme.text};--p-body:${theme.body};--p-frame:${theme.frame};--p-radius:${theme.radius}">
+                <div class="mini">
+                    <div class="mini-title"><span>${theme.name}</span><i></i></div>
+                    <div class="mini-body"><span class="mini-field"></span><span class="mini-btn"></span></div>
+                </div>
+            </div>
+
+            <h2>${theme.name}</h2>
+
+            <p>${
+                theme.css === "Clayium"
+                    ? "Drawn by Clayium itself."
+                    : "Drawn with " + theme.css + "."
+            }</p>
+
+            <div class="actions">
+                <button type="button" class="use">${theme.id === active ? "In use" : "Use"}</button>
+                <span class="state"${theme.id === active ? "" : " hidden"}>In use</span>
+            </div>
+        </div>`).join("");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Themes</title>
+<style>
+${THEMES_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Themes</h1>
+        <span id="version">${BROWSER_VERSION}</span>
+    </div>
+</header>
+
+<main class="container">
+    <p class="intro">
+        Choose the version of Windows Clayium is drawn as. The change is
+        made at once and remembered, so the next time Clayium opens it
+        looks the same. Settings and the Themes entry in the menu lead
+        here too.
+    </p>
+
+    <div class="grid">
+${cards}
+    </div>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${THEMES_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
 
 /* ERROR PAGES */
 
@@ -6904,6 +7910,14 @@ window.addEventListener("message", event => {
             setStatus("Experiments reset to defaults.");
             break;
 
+        case "theme":
+            if (trusted) {
+                const theme = applyTheme(String(data.theme || ""));
+
+                setStatus("Look: " + theme.name + ".");
+            }
+            break;
+
         case "relaunch":
             if (trusted) relaunchBrowser();
             break;
@@ -6953,7 +7967,8 @@ function saveSession() {
                 .map(tab => ({
                     id: tab.id,
                     url: tab.url,
-                    incognito: tab.isIncognito
+                    incognito: tab.isIncognito,
+                    pinned: tab.pinned === true
                 }))
         }));
     } catch {
@@ -7003,6 +8018,8 @@ function openInitialTabs() {
 
         const tab = createTab(item.url, {incognito: item.incognito === true});
 
+        if (item.pinned === true) tab.pinned = true;
+
         if (item.id === session.active) focus = tab;
     });
 
@@ -7017,11 +8034,69 @@ function openInitialTabs() {
     activateTab();
 }
 
+/* Clayium pages open in a tab of their own, but never twice. */
+
+function openClayiumPage(url) {
+    const existing = tabs.find(tab => tab.url === url);
+
+    if (existing) {
+        activeId = existing.id;
+        renderTabs();
+        activateTab();
+    } else {
+        createTab(url);
+    }
+}
+
 /* INITIALIZE */
 
 applyFlagUI();
 renderBookmarks();
 openInitialTabs();
+updateZoomUI();
+
+/* The tab strip scrolls with the wheel, and a double-click on its
+   empty part opens a tab, as in other browsers. */
+
+$("tab-menu").addEventListener("wheel", event => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    event.preventDefault();
+
+    $("tab-menu").scrollLeft += event.deltaY;
+}, {passive: false});
+
+$("tab-menu").addEventListener("dblclick", event => {
+    if (event.target !== $("tab-menu")) return;
+
+    createTab();
+});
+
+/* The tab menu goes away on the next click anywhere else, when the
+   window changes size or when the strip scrolls. */
+
+$("context-menu").addEventListener("contextmenu", event => event.preventDefault());
+
+function insideContextMenu(target) {
+    return target instanceof Element && target.closest("#context-menu") !== null;
+}
+
+document.addEventListener("click", event => {
+    if (insideContextMenu(event.target)) return;
+
+    hideContextMenu();
+});
+
+document.addEventListener("contextmenu", event => {
+    if (insideContextMenu(event.target)) return;
+
+    hideContextMenu();
+});
+
+$("tab-menu").addEventListener("scroll", hideContextMenu, {passive: true});
+
+window.addEventListener("resize", hideContextMenu);
+window.addEventListener("blur", hideContextMenu);
 
 /* With the persistent-session experiment on, the open tabs are kept
    when the page goes away, so they can be reopened next time. */

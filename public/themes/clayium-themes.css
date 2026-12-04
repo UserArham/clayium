@@ -1,0 +1,673 @@
+/* Clayium themes: what each version of Windows looks like around
+   the webpage.
+
+   The window itself comes from 98.css (Windows 95 and 98), xp.css
+   (Windows XP), 7.css (Windows Vista and 7) or modern.css (Windows 8,
+   10 and 11). This file adds what Clayium draws itself in the style
+   of each: the toolbar, the tab strip, the address box, the
+   bookmarks bar, the tab menu and the desktop behind the window, as
+   well as the small variants (Windows 95 on top of 98.css, Vista on
+   top of 7.css).
+
+   It is loaded after Clayium's own styles, so the same selectors
+   win here. The default values below are the Windows 7 Aero look,
+   which is also what Clayium's own styles draw. */
+
+:root {
+    --c-desktop:
+        radial-gradient(ellipse at 15% 0%, #e4f3ff, transparent 48%),
+        linear-gradient(135deg, #b3d5ed, #7298bd);
+
+    --c-fg: #294a66;
+    --c-icon: #222222;
+    --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: linear-gradient(#edf6fd, #dceaf7);
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #a7bed1;
+
+    --c-address-bg: linear-gradient(#ffffff, #f1f7fc);
+    --c-address-bd: 1px solid #9bb6ce;
+    --c-address-r: 5px;
+    --c-address-shadow: inset 0 1px 3px #00000012;
+    --c-address-focus-bd: 1px solid #4b9bd9;
+    --c-address-focus-shadow: 0 0 0 2px #65a9e34a;
+
+    --c-tabbar-bg: linear-gradient(#ecf5fc, #d7e7f5);
+
+    --c-tab-r: 0px;
+    --c-tab-bd: 1px solid #8e8f8f;
+    --c-tab-bd-active: 1px solid #8e8f8f;
+    --c-tab-h-bd: 1px solid #3c7fb1;
+    --c-tab-shadow: inset 0 0 0 1px #fffc;
+    --c-tab-pad: 3px 10px;
+
+    --c-x-hover-bg: #d52c3e;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #a91b2d;
+
+    --c-bookbar-bg: linear-gradient(#eaf3fb, #dce9f5);
+    --c-bookbar-bd: 1px solid #a9bdce;
+
+    --c-panel-bg: #f4f8fc;
+    --c-panel-bd: #c4d5e4;
+    --c-panel-r: 6px;
+    --c-panel-heading: #315573;
+
+    --c-menu-bg: #f0f0f0;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #979797;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 3px 3px 4px rgba(0, 0, 0, 0.35);
+    --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 26px;
+    --c-menu-gutter-bg: linear-gradient(90deg, #f6f9fc, #e9eef4);
+    --c-menu-gutter-bd: 1px solid #e0e0e0;
+    --c-menu-item-pad: 5px 24px 5px 34px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #dcebfc;
+    --c-menu-h-fg: #000000;
+    --c-menu-h-bd: 1px solid #aecff7;
+    --c-menu-sep: 1px solid #e2e3e3;
+    --c-menu-dim: #838383;
+}
+
+/* WINDOWS 95 AND 98: silver, bevels, navy selection */
+
+:root[data-theme="95"],
+:root[data-theme="98"] {
+    --c-desktop: #008080;
+
+    --c-fg: #000000;
+    --c-icon: #000000;
+    --c-font: "Pixelated MS Sans Serif", "MS Sans Serif", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #c0c0c0;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #808080;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #808080;
+    --c-address-r: 0px;
+    --c-address-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff;
+    --c-address-focus-bd: 1px solid #808080;
+    --c-address-focus-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff;
+
+    --c-tabbar-bg: #c0c0c0;
+
+    --c-tab-bd: 1px solid #000000;
+    --c-tab-bd-active: 1px solid #000000;
+    --c-tab-h-bd: 1px solid #000000;
+    --c-tab-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff;
+    --c-tab-pad: 3px 10px;
+
+    --c-x-hover-bg: #000080;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #000080;
+
+    --c-bookbar-bg: #c0c0c0;
+    --c-bookbar-bd: 1px solid #808080;
+
+    --c-panel-bg: #c0c0c0;
+    --c-panel-bd: #808080;
+    --c-panel-r: 0px;
+    --c-panel-heading: #000000;
+
+    --c-menu-bg: #c0c0c0;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #000000;
+    --c-menu-r: 0px;
+    --c-menu-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff;
+    --c-menu-font: 11px Tahoma, "MS Sans Serif", Arial, sans-serif;
+    --c-menu-gutter: 0px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 0 solid transparent;
+    --c-menu-item-pad: 4px 24px 4px 24px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #000080;
+    --c-menu-h-fg: #ffffff;
+    --c-menu-h-bd: 1px solid #000080;
+    --c-menu-sep: 1px solid #808080;
+    --c-menu-dim: #808080;
+}
+
+/* Windows 95 has the plain navy title bar; 98 draws it as a gradient. */
+
+:root[data-theme="95"] .title-bar {
+    background: #000080;
+}
+
+:root[data-theme="95"] .title-bar.inactive {
+    background: #808080;
+}
+
+/* WINDOWS XP: Luna blue, beige body, sunken white fields */
+
+:root[data-theme="xp"] {
+    --c-desktop:
+        radial-gradient(ellipse 150% 48% at 50% 108%, #3f8a1f 0%, #5da32c 20%, #86c65a 34%, rgba(134, 198, 90, 0) 58%),
+        linear-gradient(180deg, #1c62c4 0%, #2f7fdc 22%, #6eb2f0 52%, #a8d4f8 74%, #d9ecfb 100%);
+
+    --c-fg: #000000;
+    --c-icon: #000000;
+    --c-font: Tahoma, "Segoe UI", Arial, sans-serif;
+
+    --c-toolbar-bg: #ece9d8;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #aca899;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #7f9db9;
+    --c-address-r: 0px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 1px solid #316ac5;
+    --c-address-focus-shadow: none;
+
+    --c-tabbar-bg: #ece9d8;
+
+    --c-tab-bd: 1px solid #0a0a0a;
+    --c-tab-bd-active: 1px solid #0a0a0a;
+    --c-tab-h-bd: 1px solid #3b7cc4;
+    --c-tab-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    --c-tab-pad: 3px 10px;
+
+    --c-x-hover-bg: #316ac5;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #316ac5;
+
+    --c-bookbar-bg: #ece9d8;
+    --c-bookbar-bd: 1px solid #aca899;
+
+    --c-panel-bg: #f7f6ee;
+    --c-panel-bd: #aca899;
+    --c-panel-r: 0px;
+    --c-panel-heading: #1e3c7a;
+
+    --c-menu-bg: #ffffff;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #aca899;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4);
+    --c-menu-font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    --c-menu-gutter: 22px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 1px solid #aca899;
+    --c-menu-item-pad: 4px 24px 4px 32px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #316ac5;
+    --c-menu-h-fg: #ffffff;
+    --c-menu-h-bd: 1px solid #316ac5;
+    --c-menu-sep: 1px solid #aca899;
+    --c-menu-dim: #aca899;
+}
+
+/* WINDOWS VISTA: the same Aero as 7, with the deeper, more see-through
+   glass of 2006. */
+
+:root[data-theme="vista"] {
+    --w7-w-bg: #3572c0;
+}
+
+:root[data-theme="vista"] .window.glass:before {
+    opacity: 0.7;
+}
+
+:root[data-theme="vista"] .window.glass:after {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+/* WINDOWS 8: flat chrome in a muted blue, white content */
+
+:root[data-theme="8"] {
+    --c-desktop: linear-gradient(135deg, #1d4f8c 0%, #2a6cb5 55%, #3a86cf 100%);
+
+    --c-fg: #000000;
+    --c-icon: #1f1f1f;
+    --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #f4f4f4;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #d4d4d4;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #ababab;
+    --c-address-r: 0px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 2px solid #0078d7;
+    --c-address-focus-shadow: none;
+
+    --c-tabbar-bg: #f4f4f4;
+
+    --c-tab-r: 0px;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #ababab;
+    --c-tab-h-bd: 1px solid transparent;
+    --c-tab-shadow: none;
+    --c-tab-pad: 4px 12px;
+
+    --c-x-hover-bg: #e81123;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #e81123;
+
+    --c-bookbar-bg: #f4f4f4;
+    --c-bookbar-bd: 1px solid #d4d4d4;
+
+    --c-panel-bg: #ffffff;
+    --c-panel-bd: #e5e5e5;
+    --c-panel-r: 0px;
+    --c-panel-heading: #000000;
+
+    --c-menu-bg: #f2f2f2;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #9a9a9a;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 3px 3px 4px rgba(0, 0, 0, 0.25);
+    --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 2px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 0 solid transparent;
+    --c-menu-item-pad: 5px 24px 5px 28px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #dedede;
+    --c-menu-h-fg: #000000;
+    --c-menu-h-bd: 1px solid #dedede;
+    --c-menu-sep: 1px solid #d4d4d4;
+    --c-menu-dim: #9a9a9a;
+}
+
+/* WINDOWS 10: white title bar, thin borders, blue accents */
+
+:root[data-theme="10"] {
+    --c-desktop: linear-gradient(135deg, #0e2f55 0%, #154f86 55%, #1f6aa8 100%);
+
+    --c-fg: #000000;
+    --c-icon: #1f1f1f;
+    --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #f3f3f3;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #e5e5e5;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #ababab;
+    --c-address-r: 2px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 2px solid #0078d7;
+    --c-address-focus-shadow: none;
+
+    --c-tabbar-bg: #f3f3f3;
+
+    --c-tab-r: 8px 8px 0 0;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #e5e5e5;
+    --c-tab-h-bd: 1px solid transparent;
+    --c-tab-shadow: none;
+    --c-tab-pad: 4px 12px;
+
+    --c-x-hover-bg: #e81123;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #e81123;
+
+    --c-bookbar-bg: #f3f3f3;
+    --c-bookbar-bd: 1px solid #e5e5e5;
+
+    --c-panel-bg: #ffffff;
+    --c-panel-bd: #e5e5e5;
+    --c-panel-r: 0px;
+    --c-panel-heading: #000000;
+
+    --c-menu-bg: #f2f2f2;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #a0a0a0;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 3px 3px 4px rgba(0, 0, 0, 0.25);
+    --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 2px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 0 solid transparent;
+    --c-menu-item-pad: 5px 24px 5px 28px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #cfe5fc;
+    --c-menu-h-fg: #000000;
+    --c-menu-h-bd: 1px solid #68b2e8;
+    --c-menu-sep: 1px solid #d4d4d4;
+    --c-menu-dim: #9a9a9a;
+}
+
+/* WINDOWS 11: rounded corners, soft grays, rounded tabs */
+
+:root[data-theme="11"] {
+    --c-desktop: linear-gradient(135deg, #eef4fb 0%, #d6e5f6 55%, #c2d7f0 100%);
+
+    --c-fg: #1a1a1a;
+    --c-icon: #1f1f1f;
+    --c-font: "Segoe UI Variable Text", "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #f3f3f3;
+    --c-toolbar-border-top: transparent;
+    --c-toolbar-border-bottom: transparent;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #d1d1d1;
+    --c-address-r: 6px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 1px solid #005fb8;
+    --c-address-focus-shadow: inset 0 -2px 0 #005fb8;
+
+    --c-tabbar-bg: #f3f3f3;
+
+    --c-tab-r: 8px 8px 0 0;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #e1e1e1;
+    --c-tab-h-bd: 1px solid transparent;
+    --c-tab-shadow: none;
+    --c-tab-pad: 5px 12px;
+
+    --c-x-hover-bg: #c42b1c;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #c42b1c;
+
+    --c-bookbar-bg: #f3f3f3;
+    --c-bookbar-bd: 1px solid transparent;
+
+    --c-panel-bg: #fbfbfb;
+    --c-panel-bd: #e5e5e5;
+    --c-panel-r: 8px;
+    --c-panel-heading: #1a1a1a;
+
+    --c-menu-bg: #f9f9f9;
+    --c-menu-fg: #1a1a1a;
+    --c-menu-bd: 1px solid #e5e5e5;
+    --c-menu-r: 8px;
+    --c-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    --c-menu-font: 12px "Segoe UI Variable Text", "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 4px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 0 solid transparent;
+    --c-menu-item-pad: 6px 24px 6px 32px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #ededed;
+    --c-menu-h-fg: #1a1a1a;
+    --c-menu-h-bd: 1px solid transparent;
+    --c-menu-sep: 1px solid #e5e5e5;
+    --c-menu-dim: #9a9a9a;
+}
+
+:root[data-theme="11"] .context-menu li button {
+    margin: 0 4px;
+    width: calc(100% - 8px);
+    border-radius: 4px;
+}
+
+:root[data-theme="11"] .context-menu li.sep {
+    margin-left: 12px;
+    margin-right: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* CLAYIUM'S OWN BARS, IN THE COLOURS OF EACH VERSION                 */
+/* ------------------------------------------------------------------ */
+
+body {
+    background: var(--c-desktop);
+    font-family: var(--c-font);
+}
+
+#toolbar {
+    background: var(--c-toolbar-bg);
+    border-top: 1px solid var(--c-toolbar-border-top);
+    border-bottom: 1px solid var(--c-toolbar-border-bottom);
+}
+
+.icon-button {
+    color: var(--c-icon);
+}
+
+#address-form {
+    border: var(--c-address-bd);
+    border-radius: var(--c-address-r);
+    background: var(--c-address-bg);
+    box-shadow: var(--c-address-shadow);
+}
+
+#address-form:focus-within {
+    border: var(--c-address-focus-bd);
+    box-shadow: var(--c-address-focus-shadow);
+}
+
+#address {
+    color: var(--c-fg);
+}
+
+#tab-menu {
+    background: var(--c-tabbar-bg);
+}
+
+#bookmark-bar {
+    background: var(--c-bookbar-bg);
+    border-bottom: var(--c-bookbar-bd);
+}
+
+/* The boxes in the Settings panel. */
+
+.settings-section {
+    background: var(--c-panel-bg);
+    border: 1px solid var(--c-panel-bd);
+    border-radius: var(--c-panel-r);
+}
+
+.settings-section h4 {
+    color: var(--c-panel-heading);
+}
+
+/* With Aero (7.css), the tabs keep their Aero buttons. Everywhere
+   else they take the tab look of that version. */
+
+:root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"] {
+    padding: var(--c-tab-pad);
+    border: var(--c-tab-bd);
+    border-radius: var(--c-tab-r);
+    background: var(--c-tab-bg, transparent);
+    box-shadow: var(--c-tab-shadow);
+}
+
+:root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"]:hover {
+    border: var(--c-tab-h-bd);
+    background: var(--c-tab-h-bg, transparent);
+}
+
+:root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"].active {
+    border: var(--c-tab-bd-active);
+    background: var(--c-tab-bg-active);
+}
+
+:root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"].private-tab {
+    background: var(--c-tab-private-bg);
+}
+
+:root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"].pinned {
+    min-width: 40px;
+    max-width: 44px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* Tab colours per version (the Aero tabs are left alone above). */
+
+:root[data-theme="95"],
+:root[data-theme="98"] {
+    --c-tab-bg: #c0c0c0;
+    --c-tab-h-bg: #c0c0c0;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #b4b4b4;
+}
+
+:root[data-theme="xp"] {
+    --c-tab-bg: #ece9d8;
+    --c-tab-h-bg: #f3f2ea;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #e0ddd2;
+}
+
+:root[data-theme="8"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: #e9e9e9;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #e3e3e3;
+}
+
+:root[data-theme="10"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: #e9e9e9;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #e6e6e6;
+}
+
+:root[data-theme="11"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: rgba(0, 0, 0, 0.05);
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: rgba(0, 0, 0, 0.09);
+}
+
+/* The close button of a tab lights up in the selection colour of
+   that version (red in Aero and later). */
+
+.tab-x:hover {
+    color: var(--c-x-hover-fg);
+    background: var(--c-x-hover-bg);
+    border-color: var(--c-x-hover-bd);
+}
+
+/* Pinned tabs show the site icon only. */
+
+#tab-menu button[role="tab"].pinned .tab-title,
+#tab-menu button[role="tab"].pinned .tab-x,
+#tab-menu button[role="tab"].pinned .tab-private-badge {
+    display: none;
+}
+
+#tab-menu button[role="tab"].pinned {
+    min-width: 40px;
+    max-width: 44px;
+    justify-content: center;
+}
+
+/* With the experiment on, only the active tab shows its close button. */
+
+.show-close-on-active #tab-menu button[role="tab"]:not(.active) .tab-x {
+    visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* TAB MENU (right-click a tab)                                        */
+/* ------------------------------------------------------------------ */
+
+.context-menu {
+    position: fixed;
+    z-index: 400;
+    min-width: 200px;
+    margin: 0;
+    padding: 2px 0;
+    list-style: none;
+    background: var(--c-menu-bg);
+    color: var(--c-menu-fg);
+    border: var(--c-menu-bd);
+    border-radius: var(--c-menu-r);
+    box-shadow: var(--c-menu-shadow);
+    font: var(--c-menu-font);
+}
+
+.context-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--c-menu-gutter);
+    background: var(--c-menu-gutter-bg);
+    border-right: var(--c-menu-gutter-bd);
+    border-radius: var(--c-menu-r) 0 0 var(--c-menu-r);
+    pointer-events: none;
+}
+
+.context-menu li {
+    position: relative;
+}
+
+.context-menu li button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: var(--c-menu-item-pad);
+    border: var(--c-menu-item-bd);
+    border-radius: var(--c-menu-r);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: default;
+}
+
+.context-menu li button:hover,
+.context-menu li button:focus-visible,
+.context-menu li button:active {
+    background: var(--c-menu-h);
+    color: var(--c-menu-h-fg);
+    border: var(--c-menu-h-bd);
+    box-shadow: none;
+    outline: none;
+}
+
+.context-menu li button:disabled {
+    color: var(--c-menu-dim);
+}
+
+.context-menu li button:disabled:hover {
+    background: transparent;
+    border: var(--c-menu-item-bd);
+}
+
+.context-menu li .key {
+    margin-left: auto;
+    padding-left: 24px;
+    opacity: 0.65;
+}
+
+.context-menu li.sep {
+    height: 1px;
+    margin: 3px 2px 3px calc(var(--c-menu-gutter) + 2px);
+    padding: 0;
+    background: var(--c-menu-sep);
+}
+
+/* ------------------------------------------------------------------ */
+/* ZOOM IN THE STATUS BAR                                              */
+/* ------------------------------------------------------------------ */
+
+#status-zoom {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 2px;
+}
+
+#zoom-out,
+#zoom-in,
+#zoom-level {
+    min-width: 24px;
+    min-height: 20px;
+    padding: 0 6px;
+    font: inherit;
+}
+
+#zoom-level {
+    min-width: 48px;
+    text-align: center;
+}

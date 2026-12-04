@@ -23,10 +23,12 @@ Clayium inspires multiple products, including:
 ## Features
 
 - **Incognito Windows** - Includes Incognito mode for browsing privately
-- **Windows Aero** - Uses Windows Aero using the 7.css framework
-- **Tabbed browsing** - Includes tabs for tabbed browsing
+- **Eight Windows looks** - Settings → Appearance, the Themes entry in the menu or `clayium://themes` switch the whole window between Windows 95, 98, XP, Vista, 7, 8, 10 and 11. The choice is applied at once, without a relaunch, and remembered. 95/98 use [98.css](https://github.com/jdan/98.css), XP uses [XP.css](https://github.com/botoxparty/XP.css), Vista and 7 use [7.css](https://github.com/khang-nd/7.css), and 8/10/11 are drawn by Clayium's own `public/themes/modern.css`; all of them are shipped in `public/themes/`
+- **Tabbed browsing** - Includes tabs for tabbed browsing, pinned tabs, a right-click menu on tabs (New tab, Reload, Duplicate, Pin, Reopen closed tab, Close tab, Close other tabs, Close tabs to the right), Ctrl+Shift+T to reopen the last closed tab, Ctrl+1 to Ctrl+9 and Ctrl+Shift+PageUp/PageDown to pick and move tabs, a double-click on the tab strip for a new tab, and a middle-click on a bookmark to open it in a new tab
+- **Zoom** - The status bar has zoom out, the zoom level (click to reset) and zoom in; Ctrl and +/−/0 work too. Each tab has its own zoom, and an experiment can remember the zoom per website
+- **Search engines** - Bing, Brave, DuckDuckGo, Ecosia, Google and Startpage can be chosen under Settings → Search
 - **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
-- **Clayium flags** - Type `clayium://flags` in the address bar to turn experiments on or off on a Windows XP-style page: startup, tabs, privacy, appearance and the desktop joke (16 experiments, each one wired to real behaviour), then relaunch Clayium to apply them
+- **Clayium flags** - Type `clayium://flags` in the address bar to turn experiments on or off: startup, tabs, privacy, appearance and the desktop joke (18 experiments, each one wired to real behaviour), then relaunch Clayium to apply them
 - **Windows 7 desktop joke** - Minimizing or closing Clayium shows a Windows 7 desktop whose Start menu has no programs in it; Clayium opens again from the taskbar, the Start menu or its desktop icon. Can be turned off in `clayium://flags`
 
 And so much more!
@@ -35,11 +37,13 @@ And so much more!
 
 Credits © 2024-2026 Clayium. Chromium and epoxy-tls retain their respective upstream copyrights.
 
+98.css is by Jordan Scales, XP.css by Adam Hammad and Jordan Scales, and 7.css by Khang Nguyen Duy; all three are MIT licensed (see `public/themes/LICENSE.*.txt`).
+
 Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Encrypted connections through the Wisp server are made with [epoxy-tls](https://github.com/MercuryWorkshop/epoxy-tls) 2.1.20-1 (AGPL-3.0, see `wisp/LICENSE.epoxy-tls`), which ships in the `wisp/` folder.
 
 ## Version
 
-Version: 125.14.1423.1022
+Version: 143.072.1204.0001
 
 
 ## HTTP/2 proxy backend
