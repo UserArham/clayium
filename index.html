@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 125.14.1423.1022</title>
+<title>Clayium 148.2.1727.9432</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png"
       href="public/64x64.png">
 
-<link rel="stylesheet" href="https://unpkg.com/7.css@0.21.1/dist/7.css">
+<link id="theme-base" rel="stylesheet">
 
 <style>
 :root {
@@ -197,21 +197,23 @@ body {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 5px;
-    padding: 8px 10px;
+    gap: 4px;
+    padding: 4px 7px;
     background: linear-gradient(#edf6fd, #dceaf7);
     border-top: 1px solid white;
     border-bottom: 1px solid var(--line);
 }
 
-.icon-button {
+#toolbar .icon-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    min-width: 36px;
-    min-height: 35px;
-    padding: 5px 7px;
+    flex: 0 0 31px;
+    width: 31px;
+    min-width: 31px;
+    height: 31px;
+    min-height: 31px;
+    padding: 3px;
 }
 
 .icon-button svg {
@@ -255,8 +257,8 @@ body {
     flex: 1 1 0;
     gap: 7px;
     min-width: 55px;
-    height: 36px;
-    padding: 3px 7px;
+    height: 32px;
+    padding: 2px 6px;
     border: 1px solid #9bb6ce;
     border-radius: 5px;
     background: linear-gradient(#fff, #f1f7fc);
@@ -430,6 +432,31 @@ body {
     overflow: hidden !important;
 }
 
+/* SPLIT VIEW */
+#content.split-view #pages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2px;
+    background: #9eb5c8;
+}
+#content.split-view .page:not([hidden]) {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+}
+#content.split-view .page.split-primary { order: 0; }
+#content.split-view .page.split-secondary { order: 1; }
+@media(max-width:760px) {
+    #content.split-view #pages {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
 .page {
     position: absolute !important;
     inset: 0 !important;
@@ -454,10 +481,16 @@ body {
     position: absolute !important;
     inset: 0 !important;
     display: block !important;
+
     width: 100% !important;
     height: 100% !important;
     min-width: 100% !important;
     min-height: 100% !important;
+
+    /* Zoom: the page inside the frame is drawn at --zoom times its
+       size (the status bar and Ctrl+/Ctrl- change it). */
+
+    zoom: var(--zoom, 1);
     max-width: none !important;
     max-height: none !important;
     padding: 0 !important;
@@ -603,7 +636,6 @@ body {
     min-height: 40px;
     padding: 7px 11px !important;
     text-align: left;
-    font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px;
     border: 1px solid #c3d5e5 !important;
     border-radius: 4px !important;
@@ -922,490 +954,19 @@ body {
     font-size: 10px;
 }
 
-/* WINDOWS 7 DESKTOP, shown when Clayium is minimized or closed with the
-   desktop experiment on. Drawn with gradients only; no images. */
-
-#win7-desktop {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    user-select: none;
-}
-
-#win7-desktop[data-wall="bliss"] {
-    background:
-        radial-gradient(ellipse 120% 44% at 50% 104%, #3f8a1f 0%, #5da32c 20%, #86c65a 34%, rgba(134, 198, 90, 0) 58%),
-        linear-gradient(180deg, #1b5fb8 0%, #3f8ee0 34%, #8cc3f2 64%, #d3e9fa 100%);
-}
-
-#win7-desktop[data-wall="aurora"] {
-    background:
-        radial-gradient(ellipse 70% 45% at 25% 85%, rgba(40, 220, 170, 0.55), rgba(40, 220, 170, 0) 60%),
-        radial-gradient(ellipse 60% 40% at 78% 30%, rgba(120, 110, 255, 0.45), rgba(120, 110, 255, 0) 60%),
-        linear-gradient(180deg, #060a22 0%, #0d1a46 55%, #1b2f6b 100%);
-}
-
-#win7-desktop[data-wall="harmony"] {
-    background:
-        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(255, 170, 60, 0.35), rgba(255, 170, 60, 0) 60%),
-        linear-gradient(180deg, #2a3f6b 0%, #5a7bb0 50%, #e8b27a 100%);
-}
-
-/* Desktop icons */
-
-.win7-icons {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 4px;
-    height: calc(100% - 40px);
-    padding: 10px;
-}
-
-.desktop-icon {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    width: 84px;
-    padding: 6px 4px 4px;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    color: #fff;
-    font-size: 12px;
-    text-align: center;
-    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.9);
-    cursor: default;
-}
-
-.desktop-icon:hover {
-    border-color: rgba(160, 200, 255, 0.45);
-    background: rgba(120, 170, 255, 0.18);
-}
-
-.desktop-icon.clayium {
-    cursor: pointer;
-}
-
-.di-icon {
-    position: relative;
-    display: block;
-    width: 34px;
-    height: 34px;
-}
-
-.di-icon.clayium img {
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
-}
-
-.di-icon.computer::before {
-    content: "";
-    position: absolute;
-    left: 1px;
-    top: 1px;
-    width: 32px;
-    height: 22px;
-    border: 2px solid #e3ebf3;
-    border-radius: 3px;
-    background: linear-gradient(135deg, #1d4f91, #6fb3f0);
-    box-shadow: 0 0 0 1px #6c7a86;
-}
-
-.di-icon.computer::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 26px;
-    width: 14px;
-    height: 4px;
-    border-radius: 1px;
-    background: #d5dee6;
-    box-shadow: 0 0 0 1px #6c7a86;
-}
-
-.di-icon.recycle::before {
-    content: "";
-    position: absolute;
-    left: 7px;
-    top: 6px;
-    width: 20px;
-    height: 26px;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 0 0 5px 5px;
-    background: linear-gradient(90deg, rgba(220, 235, 245, 0.8), rgba(255, 255, 255, 0.35) 45%, rgba(200, 220, 235, 0.75));
-}
-
-.di-icon.recycle::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 3px;
-    width: 24px;
-    height: 4px;
-    border: 1px solid #fff;
-    border-radius: 2px;
-    background: rgba(230, 240, 250, 0.9);
-}
-
-/* 7.css styles every button as an Aero button; the desktop draws its own. */
-
-#win7-desktop button {
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    color: #fff;
-    font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    -webkit-appearance: none;
-    appearance: none;
-}
-
-#win7-desktop button:hover,
-#win7-desktop button:active {
-    background: none;
-    box-shadow: none;
-}
-
-/* Taskbar */
-
-.win7-taskbar {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    height: 40px;
-    padding-left: 2px;
-    border-top: 1px solid rgba(0, 0, 0, 0.6);
-    background: linear-gradient(180deg, rgba(70, 100, 140, 0.55), rgba(20, 35, 60, 0.74));
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(10px);
-}
-
-#win7-desktop .start-orb {
-    position: relative;
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 30%, #4d7fd6 0%, #1c3e8c 45%, #07153a 100%);
-    box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-        inset 0 -6px 10px rgba(0, 0, 0, 0.5),
-        0 0 6px rgba(120, 170, 255, 0.6);
-    cursor: pointer;
-}
-
-#win7-desktop .start-orb::before {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 11px;
-    width: 18px;
-    height: 16px;
-    background:
-        linear-gradient(#f35325, #f35325) 0 0 / 8px 7px no-repeat,
-        linear-gradient(#81bc06, #81bc06) 100% 0 / 8px 7px no-repeat,
-        linear-gradient(#05a6f0, #05a6f0) 0 100% / 8px 7px no-repeat,
-        linear-gradient(#ffba08, #ffba08) 100% 100% / 8px 7px no-repeat;
-    transform: perspective(40px) rotateY(-14deg);
-}
-
-#win7-desktop .start-orb:hover,
-#win7-desktop .start-orb.open {
-    background: radial-gradient(circle at 50% 30%, #6b9be6 0%, #2458b8 45%, #0b1f52 100%);
-    box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
-        inset 0 -6px 12px rgba(0, 0, 0, 0.5),
-        0 0 12px rgba(150, 190, 255, 0.9);
-}
-
-#win7-desktop .start-orb:active {
-    background: radial-gradient(circle at 50% 30%, #3f6fc6 0%, #163a8c 45%, #06143a 100%);
-}
-
-.win7-tasks {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    gap: 3px;
-    min-width: 0;
-    height: 100%;
-    padding-left: 4px;
-}
-
-#win7-desktop .task-button {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    max-width: 180px;
-    height: 30px;
-    margin: 0 2px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 3px;
-    background: rgba(170, 200, 240, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(190, 215, 250, 0.4);
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
-    cursor: pointer;
-}
-
-#win7-desktop .task-button:hover {
-    background: rgba(190, 215, 250, 0.32);
-}
-
-#win7-desktop .task-button:active {
-    background: rgba(190, 215, 250, 0.45);
-}
-
-#win7-desktop .task-button img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-}
-
-#win7-desktop .task-button span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Closing Clayium leaves no button in the taskbar: it is closed. */
-
-#win7-desktop[data-mode="closed"] #task-clayium {
-    display: none;
-}
-
-.win7-tray {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 100%;
-    padding: 0 10px;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(0, 0, 0, 0.28);
-    box-shadow: inset 1px 0 rgba(0, 0, 0, 0.3);
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
-    white-space: nowrap;
-}
-
-.tray-show-desktop {
-    width: 8px;
-    height: 100%;
-    margin: 0 -10px 0 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.08);
-}
-
-/* Start menu */
-
-.win7-start {
-    position: fixed;
-    left: 0;
-    bottom: 40px;
-    display: flex;
-    width: min(410px, 100%);
-    height: min(470px, calc(100% - 60px));
-    border: 1px solid rgba(0, 0, 0, 0.65);
-    border-bottom: 0;
-    border-radius: 7px 7px 0 0;
-    background: linear-gradient(180deg, rgba(60, 85, 120, 0.74), rgba(16, 28, 50, 0.86));
-    box-shadow:
-        inset 0 1px rgba(255, 255, 255, 0.35),
-        0 6px 20px rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(12px);
-    color: #fff;
-    font-size: 12px;
-}
-
-.start-left {
-    display: flex;
-    flex: 0 0 55%;
-    flex-direction: column;
-    min-height: 0;
-    padding: 10px 6px 8px;
-}
-
-.programs {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-}
-
-.programs .empty {
-    margin: 10px 6px;
-    color: rgba(255, 255, 255, 0.75);
-    font-style: italic;
-}
-
-#win7-desktop .start-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding: 5px 6px;
-    border: 0;
-    border-radius: 3px;
-    background: none;
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-align: left;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    cursor: pointer;
-}
-
-#win7-desktop .start-item:hover {
-    background: rgba(190, 215, 250, 0.28);
-    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
-}
-
-#win7-desktop .start-item:active {
-    background: rgba(190, 215, 250, 0.4);
-    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
-}
-
-#win7-desktop .start-item img {
-    width: 24px;
-    height: 24px;
-    margin: 0 6px;
-    object-fit: contain;
-}
-
-#win7-desktop .start-item.all-programs {
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 0;
-    box-shadow: none;
-}
-
-#win7-desktop .start-item.all-programs .arrow::after {
-    content: "\25b8";
-}
-
-#win7-desktop .start-item.all-programs.back .arrow::after {
-    content: "\25c2";
-}
-
-.start-right {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    padding: 74px 0 44px;
-    border-left: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(150, 180, 215, 0.22);
-    list-style: none;
-    overflow: hidden;
-}
-
-.start-right li {
-    padding: 5px 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    cursor: default;
-}
-
-.start-right li:hover {
-    background: rgba(190, 215, 250, 0.28);
-}
-
-.start-right li.sep {
-    height: 1px;
-    margin: 4px 10px;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.35);
-}
-
-.user-tile {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.user-picture {
-    display: block;
-    width: 48px;
-    height: 48px;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 4px;
-    background:
-        radial-gradient(circle at 50% 38%, #f4d5b8 0 8px, rgba(244, 213, 184, 0) 9px),
-        radial-gradient(ellipse 60% 40% at 50% 102%, #f4d5b8 0 60%, rgba(244, 213, 184, 0) 61%),
-        linear-gradient(#9fc5f0, #3c79c4);
-}
-
-.user-name {
-    font-size: 13px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-}
-
-.start-footer {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    display: flex;
-    gap: 4px;
-}
-
-#win7-desktop .start-footer button {
-    margin: 0;
-    padding: 4px 10px;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 3px;
-    background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.12));
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    box-shadow: none;
-    cursor: pointer;
-}
-
-#win7-desktop .start-footer button:hover {
-    background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
-    box-shadow: none;
-}
-
-#win7-desktop .start-footer button:active {
-    background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.35));
-    box-shadow: none;
-}
-
 @media(max-width:760px) {
     #toolbar {
         gap: 2px;
-        padding: 5px 3px;
+        padding: 3px;
     }
 
-    .icon-button {
-        min-width: 29px;
-        padding: 3px;
+    #toolbar .icon-button {
+        flex-basis: 28px;
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 2px;
     }
 
     .icon-button svg {
@@ -1453,6 +1014,42 @@ body {
     }
 }
 </style>
+
+<link rel="stylesheet" href="public/themes/clayium-themes.css">
+
+<script>
+/* The look of the window is chosen before anything is drawn, so it
+   never flashes in the wrong version of Windows. Keep this list in
+   step with THEMES in the main script. */
+
+(function () {
+    var bases = {
+        "95": "public/themes/98.css",
+        "98": "public/themes/98.css",
+        "xp": "public/themes/xp.css",
+        "vista": "public/themes/7.css",
+        "7": "public/themes/7.css",
+        "8": "public/themes/modern.css",
+        "10": "public/themes/modern.css",
+        "11": "public/themes/modern.css"
+    };
+
+    var theme = "7";
+
+    try {
+        theme = JSON.parse(localStorage.getItem("clayium_theme")) || "7";
+    } catch (error) {
+        // Storage may be unavailable.
+    }
+
+    if (!bases[theme]) theme = "7";
+
+    document.documentElement.setAttribute("data-theme", theme);
+
+    document.getElementById("theme-base").setAttribute("href", bases[theme]);
+})();
+</script>
+
 </head>
 
 <body>
@@ -1464,7 +1061,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 125.14.1423.1022
+            Clayium 148.2.1727.9432
         </div>
 
         <div class="title-bar-controls">
@@ -1634,12 +1231,25 @@ body {
                 </svg>
             </button>
 
+
             <button class="icon-button"
                     id="menu-button" title="Menu">
                 <svg viewBox="0 0 24 24">
                     <circle cx="5" cy="12" r="1"/>
                     <circle cx="12" cy="12" r="1"/>
                     <circle cx="19" cy="12" r="1"/>
+                </svg>
+            </button>
+
+            <button class="icon-button mobile-hide"
+                    id="split-view-button"
+                    type="button"
+                    title="Turn on split view"
+                    aria-label="Turn on split view"
+                    aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="1"/>
+                    <path d="M12 4v16"/>
                 </svg>
             </button>
 
@@ -1715,12 +1325,23 @@ body {
     <div class="status-bar">
         <p class="status-bar-field" id="status-left">Ready</p>
         <p class="status-bar-field" id="status-tabs">1 tab</p>
-        <p class="status-bar-field">Clayium 125.14.1423.1022</p>
+
+        <div class="status-bar-field" id="status-zoom">
+            <button type="button" id="zoom-out" title="Zoom out (Ctrl+-)" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-level" title="Reset zoom (Ctrl+0)" aria-label="Reset zoom">100%</button>
+            <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
+        </div>
+
+        <p class="status-bar-field">Clayium 148.2.1727.9432</p>
     </div>
 
 </div>
 
 <button id="minimized" hidden>◈ Restore Clayium</button>
+
+<!-- TAB MENU (right-click a tab) -->
+
+<ul class="context-menu" id="context-menu" role="menu" hidden></ul>
 
 <div id="closed-screen" hidden>
     <div class="window glass active" style="width:min(400px,92%)">
@@ -1729,7 +1350,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 125.14.1423.1022
+                Clayium 148.2.1727.9432
             </div>
         </div>
 
@@ -1742,104 +1363,6 @@ body {
 
 <datalist id="address-suggestions"></datalist>
 
-<!-- WINDOWS 7 DESKTOP: shown when Clayium is minimized or closed, with
-     the desktop-joke experiment on. Nothing is installed here. -->
-
-<div id="win7-desktop" hidden data-wall="bliss" data-mode="minimized">
-
-    <div class="win7-icons">
-
-        <div class="desktop-icon clayium" id="desktop-clayium" title="Clayium">
-            <span class="di-icon clayium">
-                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-            </span>
-            <span class="di-label">Clayium</span>
-        </div>
-
-        <div class="desktop-icon">
-            <span class="di-icon computer"></span>
-            <span class="di-label">Computer</span>
-        </div>
-
-        <div class="desktop-icon">
-            <span class="di-icon recycle"></span>
-            <span class="di-label">Recycle Bin</span>
-        </div>
-
-    </div>
-
-    <div class="win7-start" id="start-menu" hidden>
-
-        <div class="start-left">
-
-            <div class="programs" id="pinned-programs">
-                <button type="button" class="start-item" data-restore>
-                    <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-                    Clayium
-                </button>
-            </div>
-
-            <div class="programs" id="programs-list" hidden>
-                <p class="empty">This folder is empty.</p>
-            </div>
-
-            <button type="button" class="start-item all-programs" id="all-programs">
-                <span id="all-programs-label">All Programs</span>
-                <span class="arrow" aria-hidden="true"></span>
-            </button>
-
-        </div>
-
-        <div class="start-right">
-
-            <div class="user-tile">
-                <span class="user-picture" aria-hidden="true"></span>
-                <span class="user-name">Clayium user</span>
-            </div>
-
-            <ul>
-                <li>Documents</li>
-                <li>Pictures</li>
-                <li>Music</li>
-                <li>Games</li>
-                <li class="sep"></li>
-                <li>Computer</li>
-                <li>Control Panel</li>
-                <li>Devices and Printers</li>
-                <li>Default Programs</li>
-                <li class="sep"></li>
-                <li>Help and Support</li>
-            </ul>
-
-            <div class="start-footer">
-                <button type="button" id="log-off">Log off</button>
-                <button type="button" id="shut-down">Shut down</button>
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="win7-taskbar">
-
-        <button type="button" class="start-orb" id="start-orb" aria-label="Start"></button>
-
-        <div class="win7-tasks">
-            <button type="button" class="task-button" id="task-clayium" data-restore title="Clayium">
-                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-                <span>Clayium</span>
-            </button>
-        </div>
-
-        <div class="win7-tray">
-            <span id="tray-clock"></span>
-            <span class="tray-show-desktop" aria-hidden="true"></span>
-        </div>
-
-    </div>
-
-</div>
-
 <input type="file" id="bookmark-file"
        accept=".json,.html,.htm,application/json,text/html" hidden>
 
@@ -1851,7 +1374,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "125.14.1423.1022";
+const BROWSER_VERSION = "148.2.1727.9432";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 /* Google is the default home page and search engine. */
@@ -1866,8 +1389,11 @@ const EXTENSION_ICON =
 
 const ENGINES = {
     Bing: "https://www.bing.com/search?q=",
+    Brave: "https://search.brave.com/search?q=",
     DuckDuckGo: "https://duckduckgo.com/?q=",
-    Google: "https://www.google.com/search?q="
+    Ecosia: "https://www.ecosia.org/search?q=",
+    Google: "https://www.google.com/search?q=",
+    Startpage: "https://www.startpage.com/do/search?q="
 };
 
 const DEFAULT_SITES = [
@@ -1921,6 +1447,7 @@ let scramjetControllerPromise = null;
 
 let tabs = [];
 let activeId = null;
+let splitTabId = null;
 let nextId = 1;
 
 let historyData = load("clayium_history", []);
@@ -1957,6 +1484,142 @@ if (settings.engine === "Bing") {
 }
 
 const iconCache = new Map();
+
+/* THEMES: the version of Windows the window is drawn as. The chrome
+   itself comes from public/themes (98.css, xp.css, 7.css or Clayium's
+   modern.css for 8, 10 and 11); the list in <head> must stay in step
+   with this one so the right stylesheet is chosen before the first
+   paint. */
+
+const THEMES = [
+    {
+        id: "95",
+        name: "Windows 95",
+        base: "public/themes/98.css",
+        css: "98.css",
+        title: "#000080",
+        text: "#ffffff",
+        body: "#c0c0c0",
+        frame: "#808080",
+        radius: "0px"
+    },
+    {
+        id: "98",
+        name: "Windows 98",
+        base: "public/themes/98.css",
+        css: "98.css",
+        title: "linear-gradient(90deg, #000080, #1084d0)",
+        text: "#ffffff",
+        body: "#c0c0c0",
+        frame: "#808080",
+        radius: "0px"
+    },
+    {
+        id: "xp",
+        name: "Windows XP",
+        base: "public/themes/xp.css",
+        css: "xp.css",
+        title: "linear-gradient(180deg, #0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #003dd7)",
+        text: "#ffffff",
+        body: "#ece9d8",
+        frame: "#0831d9",
+        radius: "8px 8px 0 0"
+    },
+    {
+        id: "vista",
+        name: "Windows Vista",
+        base: "public/themes/7.css",
+        css: "7.css",
+        title: "linear-gradient(180deg, #8fb6e6cc, #3572c0cc)",
+        text: "#ffffff",
+        body: "#f0f0f0",
+        frame: "#2b5fa8",
+        radius: "6px 6px 0 0"
+    },
+    {
+        id: "7",
+        name: "Windows 7",
+        base: "public/themes/7.css",
+        css: "7.css",
+        title: "linear-gradient(180deg, #cfe0f3cc, #4580c4cc)",
+        text: "#ffffff",
+        body: "#f0f0f0",
+        frame: "#4a7fb5",
+        radius: "6px 6px 0 0"
+    },
+    {
+        id: "8",
+        name: "Windows 8",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#f4f4f4",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#2a6cb5",
+        radius: "0px"
+    },
+    {
+        id: "10",
+        name: "Windows 10",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#ffffff",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#0078d7",
+        radius: "0px"
+    },
+    {
+        id: "11",
+        name: "Windows 11",
+        base: "public/themes/modern.css",
+        css: "Clayium",
+        title: "#f3f3f3",
+        text: "#1a1a1a",
+        body: "#ffffff",
+        frame: "#e5e5e5",
+        radius: "8px"
+    }
+];
+
+const THEME_KEY = "clayium_theme";
+
+function themeById(id) {
+    return THEMES.find(theme => theme.id === id)
+        || THEMES.find(theme => theme.id === "7");
+}
+
+function currentTheme() {
+    return themeById(document.documentElement.getAttribute("data-theme"));
+}
+
+/* Switching the stylesheet is all it takes: everything is drawn by
+   CSS, so the look changes at once, without a relaunch. */
+
+function applyTheme(id) {
+    const theme = themeById(id);
+    const link = $("theme-base");
+
+    if (link.getAttribute("href") !== theme.base) {
+        link.setAttribute("href", theme.base);
+    }
+
+    document.documentElement.setAttribute("data-theme", theme.id);
+
+    save(THEME_KEY, theme.id);
+
+    tabs.forEach(tab => {
+        if (tab.url === "clayium://themes" && tab.frame) {
+            tab.frame.contentWindow.postMessage({
+                clayium: true,
+                type: "theme-changed",
+                theme: theme.id
+            }, "*");
+        }
+    });
+
+    return theme;
+}
 
 /* STORAGE */
 
@@ -2135,14 +1798,22 @@ const FLAGS = [
         enabled: false
     },
     {
-        id: "clayium-win7-desktop",
-        category: "desktop",
-        name: "Show a Windows 7 desktop when minimized or closed",
+        id: "clayium-active-tab-close",
+        category: "appearance",
+        name: "Show the close button on the active tab only",
         description:
-            "Minimizing or closing Clayium shows a Windows 7 desktop " +
-            "with an empty Start menu, as a joke. Clayium opens again " +
-            "from the taskbar, the Start menu or its desktop icon.",
-        enabled: true
+            "Tabs other than the one shown hide their close button, " +
+            "which leaves more room for their titles.",
+        enabled: false
+    },
+    {
+        id: "clayium-zoom-memory",
+        category: "tabs",
+        name: "Remember the zoom level of each website",
+        description:
+            "The zoom chosen for a website is kept and used again " +
+            "the next time a page of that website opens.",
+        enabled: false
     }
 ];
 
@@ -2195,6 +1866,11 @@ function applyFlagUI() {
     document.documentElement.classList.toggle(
         "compact-tabs",
         flagEnabled("clayium-compact-tabs")
+    );
+
+    document.documentElement.classList.toggle(
+        "show-close-on-active",
+        flagEnabled("clayium-active-tab-close")
     );
 
     if (flagEnabled("clayium-address-suggestions")) {
@@ -2876,6 +2552,8 @@ function createTab(
         title: incognito ? "New Incognito Tab" : "New Tab",
         isIncognito: incognito,
         lastActivated: 0,
+        pinned: false,
+        zoom: 1,
         navigation: [],
         index: -1,
         favicon: GLOBE,
@@ -2903,12 +2581,25 @@ function createTab(
     return tab;
 }
 
+/* Pinned tabs are shown first, as in other browsers. */
+
+function displayedTabs() {
+    return [
+        ...tabs.filter(tab => tab.pinned),
+        ...tabs.filter(tab => !tab.pinned)
+    ];
+}
+
 function renderTabs() {
     const menu = $("tab-menu");
 
+    /* Rebuilding the strip must not jump back to its first tab. */
+
+    const scrollLeft = menu.scrollLeft;
+
     menu.innerHTML = "";
 
-    tabs.forEach(tab => {
+    displayedTabs().forEach(tab => {
         const button = document.createElement("button");
 
         button.type = "button";
@@ -2923,6 +2614,10 @@ function renderTabs() {
 
         if (tab.id === activeId) button.classList.add("active");
         if (tab.isIncognito) button.classList.add("private-tab");
+        if (tab.pinned) {
+            button.classList.add("pinned");
+            button.title = tab.title;
+        }
 
         const icon = document.createElement("img");
 
@@ -2961,7 +2656,19 @@ function renderTabs() {
         button.appendChild(close);
 
         button.onclick = () => {
-            activeId = tab.id;
+            if (splitTabId !== null) {
+                if (tab.id === splitTabId) {
+                    const previousPrimary = activeId;
+                    activeId = splitTabId;
+                    splitTabId = previousPrimary;
+                } else if (tab.id !== activeId) {
+                    splitTabId = activeId;
+                    activeId = tab.id;
+                }
+            } else {
+                activeId = tab.id;
+            }
+
             renderTabs();
             activateTab();
         };
@@ -2983,8 +2690,19 @@ function renderTabs() {
             }
         });
 
+        /* Right-click opens the tab menu. */
+
+        button.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            showTabMenu(tab, event.clientX, event.clientY);
+        });
+
         menu.appendChild(button);
     });
+
+    menu.scrollLeft = scrollLeft;
 
     const add = document.createElement("button");
 
@@ -2997,6 +2715,60 @@ function renderTabs() {
     menu.appendChild(add);
 }
 
+function updateSplitViewUI() {
+    const enabled = splitTabId !== null
+        && tabs.some(item => item.id === splitTabId);
+
+    if (!enabled) splitTabId = null;
+
+    $("content").classList.toggle("split-view", enabled);
+
+    const button = $("split-view-button");
+    button.classList.toggle("active", enabled);
+    button.setAttribute("aria-pressed", String(enabled));
+    button.title = enabled ? "Turn off split view" : "Turn on split view";
+    button.setAttribute(
+        "aria-label",
+        enabled ? "Turn off split view" : "Turn on split view"
+    );
+}
+
+function toggleSplitView() {
+    if (splitTabId !== null) {
+        splitTabId = null;
+        updateSplitViewUI();
+        activateTab();
+        setStatus("Split view turned off.");
+        return;
+    }
+
+    const current = activeTab();
+    if (!current) return;
+
+    const other = tabs.find(item => item.id !== current.id);
+
+    if (other) {
+        splitTabId = other.id;
+        updateSplitViewUI();
+        activateTab();
+        setStatus("Split view enabled.");
+        return;
+    }
+
+    const primaryId = current.id;
+    const secondary = createTab(newTabStart(), {
+        incognito: current.isIncognito
+    });
+
+    activeId = primaryId;
+    splitTabId = secondary.id;
+    updateSplitViewUI();
+    activateTab();
+    setStatus("Split view enabled. Open a page in either pane.");
+}
+
+$("split-view-button").addEventListener("click", toggleSplitView);
+
 function activateTab() {
     const tab = activeTab();
 
@@ -3006,8 +2778,15 @@ function activateTab() {
 
     tab.lastActivated = Date.now();
 
+    updateSplitViewUI();
+
     tabs.forEach(item => {
-        item.article.hidden = item.id !== activeId;
+        const primary = item.id === activeId;
+        const secondary = splitTabId !== null && item.id === splitTabId;
+
+        item.article.hidden = !primary && !secondary;
+        item.article.classList.toggle("split-primary", primary);
+        item.article.classList.toggle("split-secondary", secondary);
     });
 
     $("address").value = tab.url;
@@ -3021,6 +2800,7 @@ function activateTab() {
     );
 
     updateTabCount();
+    updateZoomUI();
 }
 
 function closeTab(id) {
@@ -3028,12 +2808,17 @@ function closeTab(id) {
 
     if (index === -1) return;
 
+    const tab = tabs[index];
     const wasActive = activeId === id;
 
-    tabs[index].iconToken++;
-    tabs[index].article.remove();
+    if (splitTabId === id) splitTabId = null;
+
+    tab.iconToken++;
+    tab.article.remove();
 
     tabs.splice(index, 1);
+
+    rememberClosedTab(tab, index);
 
     if (!tabs.length) {
         activeId = null;
@@ -3042,16 +2827,313 @@ function closeTab(id) {
     }
 
     if (wasActive) {
-        const normalTab = tabs.find(tab => !tab.isIncognito);
+        if (splitTabId !== null) {
+            activeId = splitTabId;
+            splitTabId = null;
+        } else {
+            const normalTab = tabs.find(tab => !tab.isIncognito);
 
-        activeId = normalTab
-            ? normalTab.id
-            : tabs[Math.min(index, tabs.length - 1)].id;
+            activeId = normalTab
+                ? normalTab.id
+                : tabs[Math.min(index, tabs.length - 1)].id;
+        }
     }
 
     renderTabs();
     activateTab();
 }
+
+/* CLOSED TABS: the last few closed tabs can be reopened. */
+
+let closedTabs = [];
+
+function rememberClosedTab(tab, index) {
+    if (tab.url === "clayium://newtab") return;
+
+    closedTabs.push({
+        url: tab.url,
+        incognito: tab.isIncognito,
+        index
+    });
+
+    if (closedTabs.length > 25) closedTabs.shift();
+}
+
+function reopenClosedTab() {
+    const item = closedTabs.pop();
+
+    if (!item) {
+        setStatus("No closed tab to reopen.");
+        return;
+    }
+
+    const tab = createTab(item.url, {incognito: item.incognito});
+
+    moveTab(tab.id, Math.min(item.index, tabs.length - 1));
+
+    setStatus("Reopened: " + tab.title);
+}
+
+/* TAB ORDER AND PINS */
+
+function moveTab(id, toIndex) {
+    const from = tabs.findIndex(tab => tab.id === id);
+
+    if (from === -1) return;
+
+    const [tab] = tabs.splice(from, 1);
+
+    tabs.splice(Math.max(0, Math.min(toIndex, tabs.length)), 0, tab);
+
+    renderTabs();
+}
+
+function moveActiveTab(direction) {
+    const index = tabs.findIndex(tab => tab.id === activeId);
+
+    if (index === -1) return;
+
+    moveTab(activeId, index + direction);
+}
+
+function togglePin(id) {
+    const tab = tabs.find(item => item.id === id);
+
+    if (!tab) return;
+
+    tab.pinned = !tab.pinned;
+
+    renderTabs();
+
+    setStatus((tab.pinned ? "Pinned: " : "Unpinned: ") + tab.title);
+}
+
+function duplicateTab(id) {
+    const index = tabs.findIndex(tab => tab.id === id);
+    const tab = tabs[index];
+
+    if (!tab) return;
+
+    const copy = createTab(tab.url, {incognito: tab.isIncognito});
+
+    if (tab.zoom && tab.zoom !== 1) setZoom(copy, tab.zoom, false);
+
+    moveTab(copy.id, index + 1);
+}
+
+/* Pinned tabs are never closed by the two "close many" commands. */
+
+function closeTabsWhere(shouldClose) {
+    displayedTabs()
+        .filter(tab => !tab.pinned && shouldClose(tab))
+        .forEach(tab => closeTab(tab.id));
+}
+
+function closeOtherTabs(id) {
+    closeTabsWhere(tab => tab.id !== id);
+}
+
+function closeTabsToTheRight(id) {
+    const order = displayedTabs();
+
+    const index = order.findIndex(tab => tab.id === id);
+
+    const after = new Set(order.slice(index + 1).map(tab => tab.id));
+
+    closeTabsWhere(tab => after.has(tab.id));
+}
+
+/* TAB MENU: right-click a tab */
+
+function hideContextMenu() {
+    $("context-menu").hidden = true;
+}
+
+function showContextMenu(x, y, items) {
+    const menu = $("context-menu");
+
+    menu.innerHTML = "";
+
+    items.forEach(item => {
+        if (!item) return;
+
+        const li = document.createElement("li");
+
+        if (item.separator) {
+            li.className = "sep";
+            li.setAttribute("role", "separator");
+
+            menu.appendChild(li);
+
+            return;
+        }
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.setAttribute("role", "menuitem");
+        button.disabled = item.disabled === true;
+
+        const label = document.createElement("span");
+
+        label.textContent = item.label;
+        button.appendChild(label);
+
+        if (item.key) {
+            const key = document.createElement("span");
+
+            key.className = "key";
+            key.textContent = item.key;
+            button.appendChild(key);
+        }
+
+        button.onclick = () => {
+            hideContextMenu();
+
+            item.action();
+        };
+
+        li.appendChild(button);
+
+        menu.appendChild(li);
+    });
+
+    menu.hidden = false;
+
+    /* Keep the menu inside the window. */
+
+    const rect = menu.getBoundingClientRect();
+
+    menu.style.left = Math.max(0, Math.min(x, window.innerWidth - rect.width - 4)) + "px";
+    menu.style.top = Math.max(0, Math.min(y, window.innerHeight - rect.height - 4)) + "px";
+}
+
+function showTabMenu(tab, x, y) {
+    const order = displayedTabs();
+
+    const index = order.findIndex(item => item.id === tab.id);
+
+    const others = order.filter(item => item.id !== tab.id && !item.pinned);
+
+    const right = order.slice(index + 1).filter(item => !item.pinned);
+
+    showContextMenu(x, y, [
+        {label: "New tab", key: "Ctrl+T", action: () => createTab()},
+        {
+            label: "Reload",
+            key: "Ctrl+R",
+            action: () => navigate(tab.url, true, tab)
+        },
+        {label: "Duplicate", action: () => duplicateTab(tab.id)},
+        {
+            label: tab.pinned ? "Unpin tab" : "Pin tab",
+            action: () => togglePin(tab.id)
+        },
+        {
+            label: "Reopen closed tab",
+            key: "Ctrl+Shift+T",
+            disabled: closedTabs.length === 0,
+            action: reopenClosedTab
+        },
+        {separator: true},
+        {label: "Close tab", key: "Ctrl+W", action: () => closeTab(tab.id)},
+        {
+            label: "Close other tabs",
+            disabled: others.length === 0,
+            action: () => closeOtherTabs(tab.id)
+        },
+        {
+            label: "Close tabs to the right",
+            disabled: right.length === 0,
+            action: () => closeTabsToTheRight(tab.id)
+        }
+    ]);
+}
+
+/* ZOOM: each tab has its own zoom level, applied by scaling the frame
+   (see .webpage in the styles). With the experiment on, the level is
+   remembered per website. */
+
+const ZOOM_LEVELS = [
+    0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1,
+    1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5
+];
+
+const ZOOM_KEY = "clayium_zoom";
+
+let zoomMemory = load(ZOOM_KEY, {});
+
+if (!zoomMemory || typeof zoomMemory !== "object") {
+    zoomMemory = {};
+}
+
+function applyZoom(tab) {
+    if (!tab || !tab.frame) return;
+
+    tab.frame.style.setProperty("--zoom", String(tab.zoom || 1));
+}
+
+function updateZoomUI() {
+    const tab = activeTab();
+
+    $("zoom-level").textContent = Math.round((tab ? tab.zoom || 1 : 1) * 100) + "%";
+}
+
+function setZoom(tab, zoom, remember = true) {
+    if (!tab) return;
+
+    tab.zoom = zoom;
+
+    applyZoom(tab);
+
+    if (activeId === tab.id) updateZoomUI();
+
+    if (remember && flagEnabled("clayium-zoom-memory") && validWebURL(tab.url)) {
+        try {
+            const origin = new URL(tab.url).origin;
+
+            if (zoom === 1) {
+                delete zoomMemory[origin];
+            } else {
+                zoomMemory[origin] = zoom;
+            }
+
+            save(ZOOM_KEY, zoomMemory);
+        } catch {
+            // Not a web address.
+        }
+    }
+}
+
+function zoomStep(tab, direction) {
+    if (!tab) return;
+
+    const current = tab.zoom || 1;
+
+    let index = ZOOM_LEVELS.indexOf(current);
+
+    if (index === -1) {
+        index = ZOOM_LEVELS.filter(level => level < current).length - 1;
+    }
+
+    const next = ZOOM_LEVELS[
+        Math.max(0, Math.min(ZOOM_LEVELS.length - 1, index + direction))
+    ];
+
+    if (next !== current) setZoom(tab, next);
+}
+
+function zoomActive(direction) {
+    zoomStep(activeTab(), direction);
+}
+
+function zoomReset() {
+    setZoom(activeTab(), 1);
+}
+
+$("zoom-in").onclick = () => zoomActive(1);
+$("zoom-out").onclick = () => zoomActive(-1);
+$("zoom-level").onclick = zoomReset;
 
 /* NAVIGATION */
 
@@ -3101,6 +3183,14 @@ function navigate(input, replace = false, selectedTab = null) {
 
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
+
+    /* A website's remembered zoom, when the experiment is on. */
+
+    tab.zoom = flagEnabled("clayium-zoom-memory")
+        ? zoomMemory[new URL(url).origin] || 1
+        : 1;
+
+    applyZoom(tab);
 
     /*
        Every external website must use Scramjet. Do not gate this on an
@@ -3248,6 +3338,20 @@ function renderBookmarks() {
         button.append(image, label);
         button.title = item.url;
         button.onclick = () => navigate(item.url);
+
+        /* A middle-click opens the site in a new tab. */
+
+        button.addEventListener("mousedown", event => {
+            if (event.button === 1) event.preventDefault();
+        });
+
+        button.addEventListener("auxclick", event => {
+            if (event.button !== 1) return;
+
+            event.preventDefault();
+
+            createTab(item.url);
+        });
 
         bar.appendChild(button);
     });
@@ -3933,9 +4037,7 @@ function showSettings() {
             <label for="engine">Default search engine</label>
 
             <select id="engine">
-                <option>Google</option>
-                <option>Bing</option>
-                <option>DuckDuckGo</option>
+                ${Object.keys(ENGINES).map(name => `<option>${name}</option>`).join("")}
             </select>
 
             <label for="homepage-setting">Homepage URL</label>
@@ -3984,8 +4086,22 @@ function showSettings() {
 
          <section class="settings-section">
             <h4>Appearance</h4>
-            <p>Windows 7 Aero</p>
-            <p>Framework: 7.css</p>
+
+            <label for="theme-setting">Look of the window</label>
+
+            <select id="theme-setting">
+                ${THEMES.map(theme => `<option value="${theme.id}">${theme.name}</option>`).join("")}
+            </select>
+
+            <p class="settings-help">
+                Applied at once and remembered. Right now the window is
+                drawn with ${currentTheme().css} as ${currentTheme().name}.
+            </p>
+
+            <div class="panel-actions">
+                <button id="settings-themes">Open clayium://themes</button>
+            </div>
+
             <p>Version: ${BROWSER_VERSION}</p>
          </section>
 
@@ -4007,6 +4123,19 @@ function showSettings() {
     );
 
     $("engine").value = settings.engine;
+
+    $("theme-setting").value = currentTheme().id;
+
+    $("theme-setting").onchange = event => {
+        const theme = applyTheme(event.target.value);
+
+        setStatus("Look: " + theme.name + ".");
+    };
+
+    $("settings-themes").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://themes");
+    };
 
     $("settings-import-bookmarks").onclick =
         () => $("bookmark-file").click();
@@ -4100,6 +4229,10 @@ function showSettings() {
 
         save("clayium_settings", settings);
 
+        applyTheme("7");
+
+        $("theme-setting").value = "7";
+
         showSettings();
 
         setStatus("Settings restored.");
@@ -4163,6 +4296,14 @@ const MENU_ICONS = {
             <path d="M9 3H5a2 2 0 0 0-2 2v4h3a2 2 0 1 1 0 4H3v4a2 2 0 0 0 2 2h4v-3a2 2 0 1 1 4 0v3h6a2 2 0 0 0 2-2v-6h-3a2 2 0 1 1 0-4h3V5a2 2 0 0 0-2-2h-6v3a2 2 0 1 1-4 0z"/>
         </svg>
     `,
+    themes: `
+        <svg viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0 0 21 9.7C21 6 17 3 12 3z"/>
+            <circle cx="7.5" cy="11.5" r="1.2"/>
+            <circle cx="10.5" cy="7.5" r="1.2"/>
+            <circle cx="15.5" cy="7.5" r="1.2"/>
+        </svg>
+    `,
     settings: `
         <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"/>
@@ -4222,6 +4363,7 @@ function showMainMenu() {
                 ${menuButton("menu-history", MENU_ICONS.history, "History")}
                 ${menuButton("menu-extensions", MENU_ICONS.extensions, "Extensions")}
                 ${menuButton("menu-settings", MENU_ICONS.settings, "Settings")}
+                ${menuButton("menu-themes", MENU_ICONS.themes, "Themes")}
                 ${menuButton("menu-downloads", MENU_ICONS.downloads, "Downloads")}
             </div>
         </section>
@@ -4287,6 +4429,11 @@ function showMainMenu() {
         showSettings();
     };
 
+    $("menu-themes").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://themes");
+    };
+
     $("menu-downloads").onclick = () => {
         closePanel();
         $("downloads-button").click();
@@ -4320,7 +4467,7 @@ function showMainMenu() {
                 <p>An Chromium-like interface built using HTML.</p>
                 <p>Includes Incognito tab mode for secure browsing.</p>
                 <p>Colorful web. On your way.</p>
-                <p>Copyright © 2024-2026 Clayium</p>
+                <p>Copyright © 2025-2026 Clayium</p>
                 <p>
                     <small>
                         This is running on your web browser. 
@@ -4435,13 +4582,7 @@ $("modal-overlay").onclick = event => {
 
 $("minimize").onclick = () => {
     $("browser").hidden = true;
-
-    /* With the experiment on, the Windows 7 desktop shows below the
-       window; otherwise the small restore button does. */
-
-    if (!showWin7Desktop("minimized")) {
-        $("minimized").hidden = false;
-    }
+    $("minimized").hidden = false;
 };
 
 $("minimized").onclick = () => {
@@ -4469,9 +4610,7 @@ $("close-app").onclick = () => {
     $("browser").hidden = true;
     $("minimized").hidden = true;
 
-    if (!showWin7Desktop("closed")) {
-        $("closed-screen").hidden = false;
-    }
+    $("closed-screen").hidden = false;
 };
 
 $("reopen-browser").onclick = () => {
@@ -4480,118 +4619,6 @@ $("reopen-browser").onclick = () => {
 
     if (!tabs.length) createTab();
 };
-
-/* WINDOWS 7 DESKTOP, the joke shown when Clayium is minimized or
-   closed: a bare desktop whose Start menu has no programs in it.
-   Clayium itself is the only way back. */
-
-const WIN7_WALLPAPERS = ["bliss", "aurora", "harmony"];
-
-let trayClockTimer = null;
-
-function updateTrayClock() {
-    $("tray-clock").textContent = new Date().toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit"
-    });
-}
-
-function openStartMenu() {
-    $("start-menu").hidden = false;
-    $("start-orb").classList.add("open");
-}
-
-function closeStartMenu() {
-    $("start-menu").hidden = true;
-    $("start-orb").classList.remove("open");
-    $("programs-list").hidden = true;
-    $("pinned-programs").hidden = false;
-    $("all-programs-label").textContent = "All Programs";
-    $("all-programs").classList.remove("back");
-}
-
-function showWin7Desktop(mode) {
-    if (!flagEnabled("clayium-win7-desktop")) return false;
-
-    const desktop = $("win7-desktop");
-
-    /* A different wallpaper each time, so it does not look the same
-       twice in a row. */
-
-    desktop.dataset.wall = WIN7_WALLPAPERS[
-        Math.floor(Math.random() * WIN7_WALLPAPERS.length)
-    ];
-    desktop.dataset.mode = mode;
-
-    closeStartMenu();
-    updateTrayClock();
-
-    if (trayClockTimer === null) {
-        trayClockTimer = setInterval(updateTrayClock, 30000);
-    }
-
-    desktop.hidden = false;
-
-    return true;
-}
-
-function restoreFromDesktop() {
-    closeStartMenu();
-
-    $("win7-desktop").hidden = true;
-    $("closed-screen").hidden = true;
-    $("minimized").hidden = true;
-    $("browser").hidden = false;
-
-    if (!tabs.length) createTab();
-}
-
-$("start-orb").onclick = event => {
-    event.stopPropagation();
-
-    if ($("start-menu").hidden) {
-        openStartMenu();
-    } else {
-        closeStartMenu();
-    }
-};
-
-/* All Programs opens on an empty list: there is nothing else here. */
-
-$("all-programs").onclick = () => {
-    const list = $("programs-list");
-    const showing = list.hidden;
-
-    list.hidden = !showing;
-    $("pinned-programs").hidden = showing;
-    $("all-programs-label").textContent = showing ? "Back" : "All Programs";
-    $("all-programs").classList.toggle("back", showing);
-};
-
-$("log-off").onclick = closeStartMenu;
-$("shut-down").onclick = closeStartMenu;
-
-/* A click anywhere else on the desktop puts the Start menu away. */
-
-$("win7-desktop").addEventListener("click", event => {
-    if (event.target.closest("#start-menu, #start-orb")) return;
-
-    closeStartMenu();
-});
-
-/* The taskbar button and the Start menu entry open Clayium on a
-   click; its desktop icon, as on a real desktop, on a double-click. */
-
-document.querySelectorAll(
-    "#win7-desktop .task-button[data-restore], #win7-desktop .start-item[data-restore]"
-).forEach(element => {
-    element.onclick = event => {
-        event.stopPropagation();
-        restoreFromDesktop();
-    };
-});
-
-$("desktop-clayium").ondblclick = restoreFromDesktop;
 
 /* KEYBOARD SHORTCUTS */
 
@@ -4616,49 +4643,138 @@ function nextTabId(direction) {
 }
 
 document.addEventListener("keydown", event => {
-    if (event.ctrlKey && event.key.toLowerCase() === "t") {
+    const key = event.key;
+    const lower = key.toLowerCase();
+
+    /* Shifted combinations come first, so the plain ones below do
+       not catch them. */
+
+    if (event.ctrlKey && event.shiftKey && lower === "t") {
         event.preventDefault();
-        createTab();
+        reopenClosedTab();
+        return;
     }
 
-    if (
-        event.ctrlKey &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "n"
-    ) {
+    if (event.ctrlKey && event.shiftKey && lower === "n") {
         event.preventDefault();
         createIncognitoTab();
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "w") {
+    if (event.ctrlKey && event.shiftKey && lower === "s") {
+        event.preventDefault();
+        toggleSplitView();
+        return;
+    }
+
+    if (event.ctrlKey && event.shiftKey && (key === "PageUp" || key === "PageDown")) {
+        event.preventDefault();
+        moveActiveTab(key === "PageUp" ? -1 : 1);
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && lower === "t") {
+        event.preventDefault();
+        createTab();
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && lower === "w") {
         event.preventDefault();
 
         const tab = activeTab();
+
         if (tab) closeTab(tab.id);
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "l") {
+    if (event.ctrlKey && lower === "l") {
         event.preventDefault();
         $("address").focus();
         $("address").select();
+        return;
     }
 
-    if (event.ctrlKey && event.key.toLowerCase() === "r") {
+    if ((event.ctrlKey && lower === "r") || key === "F5") {
         event.preventDefault();
         reloadPage();
+        return;
     }
 
-    if (event.altKey && event.key === "ArrowLeft") {
+    if (event.ctrlKey && lower === "d") {
+        event.preventDefault();
+        toggleBookmark();
+        return;
+    }
+
+    if (event.ctrlKey && lower === "h") {
+        event.preventDefault();
+        closePanel();
+        showHistoryPanel();
+        return;
+    }
+
+    if (event.ctrlKey && lower === "j") {
+        event.preventDefault();
+        closePanel();
+        $("downloads-button").click();
+        return;
+    }
+
+    /* Ctrl+1 to Ctrl+8 pick a tab, Ctrl+9 the last one. */
+
+    if (event.ctrlKey && !event.shiftKey && /^[1-9]$/.test(key)) {
+        event.preventDefault();
+
+        const index = key === "9" ? tabs.length - 1 : Number(key) - 1;
+
+        const tab = tabs[Math.min(index, tabs.length - 1)];
+
+        if (tab) {
+            activeId = tab.id;
+            renderTabs();
+            activateTab();
+        }
+        return;
+    }
+
+    if (event.ctrlKey && (key === "=" || key === "+" || key === "Add")) {
+        event.preventDefault();
+        zoomActive(1);
+        return;
+    }
+
+    if (event.ctrlKey && (key === "-" || key === "_" || key === "Subtract")) {
+        event.preventDefault();
+        zoomActive(-1);
+        return;
+    }
+
+    if (event.ctrlKey && key === "0") {
+        event.preventDefault();
+        zoomReset();
+        return;
+    }
+
+    if (event.altKey && key === "Home") {
+        event.preventDefault();
+        goHome();
+        return;
+    }
+
+    if (event.altKey && key === "ArrowLeft") {
         event.preventDefault();
         moveHistory(-1);
+        return;
     }
 
-    if (event.altKey && event.key === "ArrowRight") {
+    if (event.altKey && key === "ArrowRight") {
         event.preventDefault();
         moveHistory(1);
+        return;
     }
 
-    if (event.ctrlKey && event.key === "Tab") {
+    if (event.ctrlKey && key === "Tab") {
         event.preventDefault();
 
         const next = nextTabId(event.shiftKey ? -1 : 1);
@@ -4669,13 +4785,14 @@ document.addEventListener("keydown", event => {
             renderTabs();
             activateTab();
         }
+        return;
     }
 
-    if (event.key === "Escape") {
+    if (key === "Escape") {
         closePanel();
         closeModal();
+        hideContextMenu();
 
-        if (!$("win7-desktop").hidden) closeStartMenu();
     }
 });
 
@@ -4706,6 +4823,10 @@ function openInternalPage(tab, url) {
         tab.title = "Experiments";
 
         renderDocument(tab, flagsPageHTML());
+    } else if (page === "themes") {
+        tab.title = "Themes";
+
+        renderDocument(tab, themesPageHTML());
     } else if (page === "newtab") {
         tab.title = "New Tab";
 
@@ -4949,621 +5070,260 @@ ${NEW_TAB_PAGE_SCRIPT}
 }
 
 const FLAGS_PAGE_CSS = `
-/* Windows XP "Luna" look, drawn by hand: Bliss-blue desktop, a window
-   with the blue title bar, the beveled gray body, a menu bar, an
-   Explorer toolbar, the blue task pane of the Control Panel, Luna
-   tabs, sunken fields and 3D buttons. */
-
 html, body { margin: 0; padding: 0; }
 
 body {
-    min-height: 100%;
-    padding: 28px 16px 76px;
-    box-sizing: border-box;
-    background:
-        radial-gradient(ellipse 150% 48% at 50% 108%, #3f8a1f 0%, #5da32c 18%, #86c65a 32%, rgba(134, 198, 90, 0) 56%),
-        linear-gradient(180deg, #1c62c4 0%, #2f7fdc 22%, #6eb2f0 52%, #a8d4f8 74%, #d9ecfb 100%);
-    background-attachment: fixed;
-    color: #000;
-    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-    font-size: 11px;
-    line-height: 1.5;
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
 }
+
+body.has-restart { padding-bottom: 64px; }
 
 [hidden] { display: none !important; }
 
-a { color: #0000cc; }
+a { color: #1a73e8; text-decoration: none; }
 
-/* WINDOW */
+a:hover { text-decoration: underline; }
 
-.window {
-    width: 900px;
+.container {
+    width: 700px;
     max-width: 100%;
     margin: 0 auto;
-    padding: 3px;
-    border-radius: 8px 8px 0 0;
-    background: #ece9d8;
-    box-shadow:
-        inset -1px -1px #0a0a0a,
-        inset 1px 1px #dfdfdf,
-        inset -2px -2px #808080,
-        inset 2px 2px #ffffff,
-        0 12px 36px rgba(0, 0, 0, 0.45);
+    padding: 0 16px;
+    box-sizing: border-box;
 }
 
-.title-bar {
+.row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 30px;
-    padding: 0 3px 0 6px;
-    border: 1px solid #0831d9;
-    border-top-color: #3a8cff;
-    border-radius: 8px 8px 0 0;
-    background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
-    color: #fff;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 13px;
-    font-weight: bold;
-    text-shadow: 1px 1px #0f1089;
+    gap: 16px;
 }
 
-.title-bar-text {
+header {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.search {
     display: flex;
     align-items: center;
-    gap: 5px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.title-bar-text img {
-    width: 16px;
-    height: 16px;
-}
-
-.title-bar-controls {
-    display: flex;
-    gap: 2px;
-    flex-shrink: 0;
-}
-
-.title-bar-controls button {
-    position: relative;
-    width: 21px;
-    height: 21px;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 1px solid #ffffff;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
-    box-shadow: inset 0 0 0 1px #0b2f86;
-}
-
-.title-bar-controls button::before {
-    content: "";
-    position: absolute;
-}
-
-.title-bar-controls .min::before {
-    left: 4px;
-    right: 4px;
-    bottom: 3px;
-    height: 0;
-    border-bottom: 2px solid #ffffff;
-}
-
-.title-bar-controls .max::before {
-    left: 5px;
-    top: 4px;
-    width: 9px;
-    height: 7px;
-    border: 1px solid #ffffff;
-    border-top-width: 3px;
-}
-
-.title-bar-controls .close {
-    border-color: #ffffff;
-    background: linear-gradient(180deg, #e9a49d 0%, #d6695f 45%, #c0392f 100%);
-    box-shadow: inset 0 0 0 1px #8b1d13;
-}
-
-.title-bar-controls .close::before,
-.title-bar-controls .close::after {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 2px;
-    width: 2px;
-    height: 13px;
-    background: #ffffff;
-}
-
-.title-bar-controls .close::before { transform: rotate(45deg); }
-.title-bar-controls .close::after { transform: rotate(-45deg); }
-
-/* MENU BAR AND TOOLBAR */
-
-.menu-bar {
-    display: flex;
-    padding: 1px 2px;
-    border-bottom: 1px solid #aca899;
-    background: #ece9d8;
-}
-
-.menu-bar span {
-    padding: 3px 7px;
-}
-
-.menu-bar span:hover {
-    padding: 2px 6px;
-    border: 1px solid #316ac5;
-    background: #316ac5;
-    color: #fff;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-    border-bottom: 1px solid #aca899;
-    background: #ece9d8;
-}
-
-.toolbar label {
-    color: #000;
-}
-
-.toolbar .sep {
-    width: 1px;
-    height: 20px;
-    margin: 0 2px;
-    background: #aca899;
-    box-shadow: 1px 0 #fff;
-}
-
-.toolbar .field {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-}
-
-.toolbar .field img {
-    width: 16px;
-    height: 16px;
-    margin-right: 4px;
-    flex-shrink: 0;
-}
-
-input[type="text"] {
-    height: 21px;
-    padding: 1px 3px;
-    border: 1px solid #7f9db9;
-    border-radius: 0;
-    background: #fff;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-}
-
-input[type="text"]:focus {
-    outline: none;
-}
-
-.toolbar .field input {
-    flex: 1;
-    min-width: 0;
-}
-
-/* Buttons, in the XP way: a gray body with a raised double border
-   that turns light blue when the pointer is over it. */
-
-button {
-    min-width: 75px;
-    min-height: 23px;
-    margin: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 36px;
     padding: 0 12px;
-    border: 0;
-    border-radius: 3px;
-    background: #ece9d8;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-    box-shadow:
-        inset -1px -1px #0a0a0a,
-        inset 1px 1px #ffffff,
-        inset -2px -2px #808080,
-        inset 2px 2px #dfdfdf;
-    cursor: pointer;
+    background: #f1f3f4;
+    border-radius: 4px;
+    box-sizing: border-box;
+    cursor: text;
 }
 
-button:hover {
-    background: #e3eef8;
-    box-shadow:
-        inset -1px -1px #3b7cc4,
-        inset 1px 1px #ffffff,
-        inset -2px -2px #a8c9e8,
-        inset 2px 2px #e3eef8;
+.search svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    fill: #5f6368;
 }
 
-button:active {
-    background: #e3eef8;
-    box-shadow:
-        inset -1px -1px #ffffff,
-        inset 1px 1px #0a0a0a,
-        inset 2px 2px #808080,
-        inset -2px -2px #dfdfdf;
-}
-
-button.default {
-    outline: 1px solid #3b7cc4;
-    outline-offset: 0;
-}
-
-button.go {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    min-width: 24px;
-    height: 23px;
-    padding: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #a6e8a0 0%, #2db32d 55%, #0f7a0f 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-button.go::before {
-    content: "";
-    width: 0;
-    height: 0;
-    margin-left: 3px;
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
-    border-left: 7px solid #ffffff;
-}
-
-button.go:hover {
-    background: radial-gradient(circle at 35% 30%, #c2f5bd 0%, #39c439 55%, #0f7a0f 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-button.go:active {
-    background: radial-gradient(circle at 35% 30%, #8fd48a 0%, #229a22 55%, #0b630b 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-/* CONTROL PANEL LAYOUT: blue task pane on the left, list on the right */
-
-.content {
-    display: flex;
-    align-items: stretch;
-    border-top: 1px solid #ffffff;
-    min-height: 460px;
-}
-
-.task-pane {
-    flex: 0 0 210px;
-    width: 210px;
-    padding: 14px 10px 16px;
-    border-right: 1px solid #aca899;
-    background: linear-gradient(180deg, #7ba3e8 0%, #6c8fe2 40%, #7ba3e8 100%);
-    color: #fff;
-}
-
-.task-pane h2 {
-    margin: 0 0 12px;
-    padding: 0 2px;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    text-shadow: 1px 1px #2b4fa8;
-}
-
-.pane-box {
-    margin: 0 0 14px;
-    padding: 8px 8px 8px 28px;
-    border: 1px solid #ffffff;
-    border-radius: 3px;
-    background: #d6dff7;
-    color: #000;
-    position: relative;
-}
-
-.pane-box strong { display: block; margin-bottom: 2px; }
-
-.pane-box.warning::before {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 10px;
-    width: 0;
-    height: 0;
-    padding-right: 2px;
-    border-left: 9px solid transparent;
-    border-right: 9px solid transparent;
-    border-bottom: 16px solid #ffd23c;
-}
-
-.pane-box.warning::after {
-    content: "!";
-    position: absolute;
-    left: 13px;
-    top: 13px;
-    color: #000;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.pane-group {
-    margin: 0 0 12px;
-    padding-top: 8px;
-    border-top: 1px solid #a9bfee;
-}
-
-.pane-group:first-of-type {
-    padding-top: 0;
-    border-top: 0;
-}
-
-.pane-title {
-    padding: 2px 4px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
-    font-weight: bold;
-    text-shadow: 1px 1px #2b4fa8;
-}
-
-.task-pane a,
-.task-pane button.link {
-    display: block;
-    width: 100%;
-    padding: 3px 4px 3px 22px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #ffffff;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-    text-align: left;
-    text-decoration: none;
-    text-shadow: 1px 1px #2b4fa8;
-    box-shadow: none;
-    cursor: pointer;
-    position: relative;
-}
-
-.task-pane a::before,
-.task-pane button.link::before {
-    content: "";
-    position: absolute;
-    left: 7px;
-    top: 6px;
-    width: 7px;
-    height: 7px;
-    border: 1px solid #ffffff;
-    background: #9fc3ff;
-}
-
-.task-pane a:hover,
-.task-pane button.link:hover {
-    color: #ffff99;
-    text-decoration: underline;
-    background: transparent;
-    box-shadow: none;
-}
-
-.task-pane button.link:active {
-    background: transparent;
-    box-shadow: none;
-}
-
-.flags-area {
+.search input {
     flex: 1;
     min-width: 0;
-    padding: 8px 10px 10px;
-    background: #ffffff;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: #202124;
 }
 
-/* LUNA TABS: the chosen tab is white with the orange strip on top and
-   merges with the panel below it. */
+.search input::placeholder { color: #5f6368; }
+
+button { font: inherit; }
+
+#reset {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#reset:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+#reset:active { background: #e8f0fe; }
+
+.title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 24px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+#version { color: #5f6368; font-size: 12px; }
+
+.warning { margin: 14px 0 0; }
+
+.warning-title { color: #d93025; }
+
+.beta { margin: 20px 0 0; }
 
 .tabs {
     display: flex;
-    padding-left: 8px;
-    margin-top: 4px;
+    margin-top: 24px;
+    border-bottom: 1px solid #dadce0;
 }
 
 .tab {
-    position: relative;
-    padding: 4px 12px 3px;
-    margin: 0 2px -1px 0;
-    border: 1px solid #a9a99a;
-    border-bottom: 0;
-    border-radius: 3px 3px 0 0;
-    background: #f3f2ea;
-    color: #000;
+    flex: 1;
+    padding: 12px 0 10px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: #5f6368;
+    font-weight: 500;
+    text-align: center;
     cursor: pointer;
     user-select: none;
 }
 
-.tab:hover { background: #faf9f4; }
+.tab:hover { color: #202124; }
 
-.tab.active {
-    padding-bottom: 4px;
-    border-color: #a9a99a;
-    background: #ffffff;
-    z-index: 1;
+.tab.active,
+.tab.active:hover {
+    color: #1a73e8;
+    border-bottom-color: #1a73e8;
 }
-
-.tab.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background: linear-gradient(90deg, #e0771a 0%, #ffb24a 50%, #e0771a 100%);
-}
-
-.panels {
-    position: relative;
-    border: 1px solid #a9a99a;
-    background: #ffffff;
-}
-
-.flags { padding: 4px 0; }
 
 .flag {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 7px 10px;
-    border-bottom: 1px solid #ece9d8;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8eaed;
 }
 
-.flag:last-child { border-bottom: 0; }
-
-.flag .text {
-    flex: 1;
-    min-width: 0;
-}
+.flag .text { flex: 1; min-width: 0; }
 
 .flag .name {
-    font-weight: bold;
+    position: relative;
+    padding-left: 14px;
+    font-weight: 500;
 }
 
-.flag .description { margin-top: 1px; }
-
-.flag .id {
-    margin-top: 1px;
-    color: #555555;
-    font-size: 10px;
+.flag.is-new .name::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1a73e8;
 }
+
+.flag .description { margin-top: 2px; color: #5f6368; }
+
+.flag .id { margin-top: 2px; color: #5f6368; font-size: 12px; }
 
 .select { position: relative; flex-shrink: 0; }
 
 .select select {
+    -webkit-appearance: none;
+    appearance: none;
     display: block;
-    width: 104px;
-    height: 21px;
+    width: 107px;
+    height: 36px;
     margin: 0;
-    padding: 0 2px;
-    border: 1px solid #7f9db9;
-    border-radius: 0;
-    background: #ffffff;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    padding: 0 24px 0 8px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font: inherit;
+    text-align: center;
+    text-align-last: center;
     cursor: pointer;
 }
 
-.select select:focus {
-    outline: none;
-    border-color: #0831d9;
+.select select:hover {
+    background: #f8fbff;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
 }
 
-/* A changed experiment shows the XP selection blue. */
-
-.select.changed select {
-    background: #316ac5;
-    color: #ffffff;
-    font-weight: bold;
+.select.changed select,
+.select.changed select:hover {
+    background: #1a73e8;
+    border-color: #1a73e8;
+    color: #fff;
+    box-shadow: none;
 }
 
-#no-results {
-    margin: 14px 10px;
-    color: #555555;
+.select .arrow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    color: #1a73e8;
+    pointer-events: none;
 }
 
-/* STATUS BAR */
-
-.status-bar {
-    display: flex;
-    gap: 2px;
-    padding-top: 2px;
+.select .arrow::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -4px 0 0 -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    box-sizing: border-box;
+    transform: rotate(45deg);
 }
 
-.status-bar-field {
-    flex: 1;
-    margin: 0;
-    padding: 2px 5px;
-    box-shadow: inset 1px 1px #a0a090, inset -1px -1px #ffffff;
-    color: #000;
+.select.changed .arrow {
+    color: #fff;
+    background: #1967d2;
+    border-radius: 0 3px 3px 0;
 }
-
-.status-bar-field.fixed { flex: 0 0 auto; }
-
-/* RELAUNCH BAR, docked like the button row of a dialog */
 
 .restart-bar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 8px 16px;
-    border-top: 1px solid #aca899;
-    background: #ece9d8;
-    box-shadow: inset 0 1px #ffffff, 0 -4px 12px rgba(0, 0, 0, 0.25);
+    padding: 10px 0;
+    background: #fff;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.3);
 }
 
-.restart-bar .message {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+#relaunch {
+    height: 36px;
+    padding: 0 24px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-.restart-bar .message::before {
-    content: "";
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #ffffff 0 28%, #3c8df5 30% 100%);
-    box-shadow: 0 0 0 1px #1c55c8;
-}
+#relaunch:hover { background: #1967d2; border-color: #1967d2; }
 
-#relaunch { min-width: 90px; }
-
-@media (max-width: 720px) {
-    body { padding: 10px 6px 76px; }
-
-    .content { flex-direction: column; }
-
-    .task-pane {
-        width: auto;
-        flex-basis: auto;
-        border-right: 0;
-        border-bottom: 1px solid #aca899;
-    }
-
-    .flag {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .toolbar { flex-wrap: wrap; }
-
-    .toolbar .field { flex-basis: 100%; order: -1; }
-}
-
-.title-bar-controls button:hover,
-.title-bar-controls button:active {
-    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
-    box-shadow: inset 0 0 0 1px #0b2f86, 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
-
-.title-bar-controls .close:hover,
-.title-bar-controls .close:active {
-    background: linear-gradient(180deg, #f2b3ac 0%, #e0756b 45%, #c9433a 100%);
-    box-shadow: inset 0 0 0 1px #8b1d13, 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
+#no-results { margin: 20px 0 0; color: #5f6368; }
 `;
 
 /* Written without template literals so it can live inside one. */
@@ -5583,12 +5343,11 @@ const FLAGS_PAGE_SCRIPT = `
         }
     }
 
+    var available = document.getElementById("available");
+    var unavailable = document.getElementById("unavailable");
     var search = document.getElementById("search-input");
     var restart = document.getElementById("restart");
     var noResults = document.getElementById("no-results");
-    var count = document.getElementById("count");
-    var activeName = document.querySelector(".tab.active")
-        .getAttribute("data-tab");
     var changed = false;
 
     function updateSelect(wrap) {
@@ -5609,7 +5368,7 @@ const FLAGS_PAGE_SCRIPT = `
     function renderFlag(flag) {
         var row = document.createElement("div");
 
-        row.className = "flag";
+        row.className = "flag is-new";
 
         row.setAttribute("data-search", (
             flag.name + " " + flag.description + " " + flag.idText
@@ -5638,68 +5397,62 @@ const FLAGS_PAGE_SCRIPT = `
 
         row.appendChild(text);
 
-        var wrap = document.createElement("div");
+        if (flag.supported) {
+            var wrap = document.createElement("div");
 
-        wrap.className = "select";
+            wrap.className = "select";
 
-        var select = document.createElement("select");
+            var select = document.createElement("select");
 
-        select.setAttribute("aria-label", flag.name);
+            select.setAttribute("aria-label", flag.name);
 
-        ["default", "enabled", "disabled"].forEach(function (value) {
-            var option = document.createElement("option");
+            ["default", "enabled", "disabled"].forEach(function (value) {
+                var option = document.createElement("option");
 
-            option.value = value;
-            option.textContent =
-                value.charAt(0).toUpperCase() + value.slice(1);
+                option.value = value;
+                option.textContent =
+                    value.charAt(0).toUpperCase() + value.slice(1);
 
-            select.appendChild(option);
-        });
+                select.appendChild(option);
+            });
 
-        select.value = flag.value;
+            select.value = flag.value;
 
-        wrap.appendChild(select);
+            var arrow = document.createElement("span");
 
-        updateSelect(wrap);
+            arrow.className = "arrow";
 
-        select.addEventListener("change", function () {
+            wrap.append(select, arrow);
+
             updateSelect(wrap);
 
-            markChanged();
+            select.addEventListener("change", function () {
+                updateSelect(wrap);
 
-            send({type: "flag", id: flag.id, value: select.value});
-        });
+                markChanged();
 
-        row.appendChild(wrap);
+                send({type: "flag", id: flag.id, value: select.value});
+            });
+
+            row.appendChild(wrap);
+        }
 
         return row;
     }
 
     FLAGS.forEach(function (flag) {
-        var panel = document.getElementById("panel-" + flag.category);
-
-        if (panel) panel.appendChild(renderFlag(flag));
+        (flag.supported ? available : unavailable)
+            .appendChild(renderFlag(flag));
     });
-
-    function showPanel(name) {
-        document.querySelectorAll(".tab").forEach(function (tab) {
-            tab.classList.toggle("active", tab.getAttribute("data-tab") === name);
-        });
-
-        document.querySelectorAll(".flags").forEach(function (panel) {
-            panel.hidden = panel.id !== "panel-" + name;
-        });
-    }
-
-    /* With nothing typed, the chosen tab shows. While typing, every
-       experiment that matches shows, whichever tab it is on. */
 
     function filter() {
         var query = search.value.trim().toLowerCase();
 
+        var panel = unavailable.hidden ? available : unavailable;
+
         var visible = 0;
 
-        document.querySelectorAll(".flag").forEach(function (row) {
+        panel.querySelectorAll(".flag").forEach(function (row) {
             var show = !query
                 || row.getAttribute("data-search").indexOf(query) !== -1;
 
@@ -5708,40 +5461,27 @@ const FLAGS_PAGE_SCRIPT = `
             if (show) visible++;
         });
 
-        if (query) {
-            document.querySelectorAll(".tab").forEach(function (tab) {
-                tab.classList.remove("active");
-            });
-
-            document.querySelectorAll(".flags").forEach(function (panel) {
-                panel.hidden = !panel.querySelector(".flag:not([hidden])");
-            });
-        } else {
-            showPanel(activeName);
-        }
-
         noResults.hidden = visible !== 0;
-
-        count.textContent = visible
-            + (visible === 1 ? " experiment" : " experiments")
-            + (query ? " found" : "");
     }
 
     search.addEventListener("input", filter);
 
-    document.getElementById("search-button").addEventListener("click", filter);
-
     document.querySelectorAll(".tab").forEach(function (tab) {
         tab.addEventListener("click", function () {
-            activeName = tab.getAttribute("data-tab");
+            document.querySelectorAll(".tab").forEach(function (other) {
+                other.classList.toggle("active", other === tab);
+            });
 
-            showPanel(activeName);
+            var name = tab.getAttribute("data-tab");
+
+            available.hidden = name !== "available";
+            unavailable.hidden = name !== "unavailable";
 
             filter();
         });
     });
 
-    function resetAll() {
+    document.getElementById("reset").addEventListener("click", function () {
         document.querySelectorAll(".select").forEach(function (wrap) {
             var select = wrap.querySelector("select");
 
@@ -5751,17 +5491,11 @@ const FLAGS_PAGE_SCRIPT = `
         });
 
         send({type: "flags-reset"});
-    }
+    });
 
-    function relaunch() {
+    document.getElementById("relaunch").addEventListener("click", function () {
         send({type: "relaunch"});
-    }
-
-    document.getElementById("reset").addEventListener("click", resetAll);
-    document.getElementById("pane-reset").addEventListener("click", resetAll);
-
-    document.getElementById("relaunch").addEventListener("click", relaunch);
-    document.getElementById("pane-relaunch").addEventListener("click", relaunch);
+    });
 
     document.addEventListener("click", function (event) {
         var target = event.target;
@@ -5784,8 +5518,6 @@ const FLAGS_PAGE_SCRIPT = `
         markChanged();
     }
 
-    filter();
-
     send({type: "title", title: document.title});
 })();
 `;
@@ -5793,22 +5525,14 @@ const FLAGS_PAGE_SCRIPT = `
 function flagsPageHTML() {
     const list = FLAGS.map(flag => ({
         id: flag.id,
-        category: flag.category,
         name: flag.name,
         description: flag.description,
         idText: "#" + flag.id,
+        supported: true,
         value: flagOverrides[flag.id] || "default"
     }));
 
     const data = JSON.stringify(list).replace(/</g, "\\u003c");
-
-    const tabs = FLAG_CATEGORIES.map(([key, label], index) => (
-        `<div class="tab${index === 0 ? " active" : ""}" role="tab" data-tab="${key}">${label}</div>`
-    )).join("\n                ");
-
-    const panels = FLAG_CATEGORIES.map(([key, label], index) => (
-        `<section id="panel-${key}" class="flags" role="tabpanel" aria-label="${label}"${index === 0 ? "" : " hidden"}></section>`
-    )).join("\n                ");
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -5821,107 +5545,383 @@ ${FLAGS_PAGE_CSS}
 </head>
 <body>
 
-<div class="window">
+<header>
+    <div class="container row">
+        <label class="search" for="search-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/>
+            </svg>
 
-    <div class="title-bar">
-        <div class="title-bar-text">
-            <img src="${CLAYIUM_ICON}" alt="">
-            Clayium Experiments
-        </div>
-
-        <div class="title-bar-controls">
-            <button type="button" class="min" tabindex="-1" aria-label="Minimize"></button>
-            <button type="button" class="max" tabindex="-1" aria-label="Maximize"></button>
-            <button type="button" class="close" tabindex="-1" aria-label="Close"></button>
-        </div>
-    </div>
-
-    <div class="menu-bar">
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
-        <span>Favorites</span>
-        <span>Tools</span>
-        <span>Help</span>
-    </div>
-
-    <div class="toolbar">
-        <label for="search-input">Search</label>
-
-        <div class="field">
             <input id="search-input"
-                   type="text"
-                   placeholder="Type a word to find an experiment"
+                   type="search"
+                   placeholder="Search flags"
                    autocomplete="off"
                    spellcheck="false">
-        </div>
-
-        <button type="button" class="go" id="search-button"
-                title="Search" aria-label="Search"></button>
-
-        <span class="sep"></span>
+        </label>
 
         <button type="button" id="reset">Reset all</button>
     </div>
+</header>
 
-    <div class="content">
-
-        <aside class="task-pane">
-            <h2>Clayium Experiments</h2>
-
-            <div class="pane-box warning">
-                <strong>Warning: Experimental features ahead!</strong>
-                Turning these on could change how Clayium behaves.
-                Each experiment takes effect the next time Clayium
-                is relaunched.
-            </div>
-
-            <div class="pane-group">
-                <div class="pane-title">Tasks</div>
-                <button type="button" class="link" id="pane-reset">Reset all experiments</button>
-                <button type="button" class="link" id="pane-relaunch">Relaunch Clayium</button>
-            </div>
-
-            <div class="pane-group">
-                <div class="pane-title">See also</div>
-                <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>
-            </div>
-        </aside>
-
-        <div class="flags-area">
-            <div class="tabs" role="tablist">
-                ${tabs}
-            </div>
-
-            <div class="panels">
-                ${panels}
-            </div>
-
-            <p id="no-results" hidden>No search results found.</p>
-        </div>
-
+<main class="container">
+    <div class="title-row">
+        <h1>Experiments</h1>
+        <span id="version">${BROWSER_VERSION}</span>
     </div>
 
-    <div class="status-bar">
-        <p class="status-bar-field" id="count"></p>
-        <p class="status-bar-field fixed">Clayium ${BROWSER_VERSION}</p>
+    <p class="warning">
+        <span class="warning-title">WARNING: EXPERIMENTAL FEATURES AHEAD!</span>
+        By enabling these features, you could lose browser data or
+        compromise your security or privacy. Enabled features apply to
+        all users of this browser. If you are an enterprise admin you
+        should not be using these flags in production.
+    </p>
+
+    <p class="beta">
+        Interested in cool new Clayium features? Visit the
+        <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>.
+    </p>
+
+    <div class="tabs" role="tablist">
+        <div class="tab active" role="tab" data-tab="available">Available</div>
+        <div class="tab" role="tab" data-tab="unavailable">Unavailable</div>
     </div>
 
-</div>
+    <section id="available" class="flags"></section>
+
+    <section id="unavailable" class="flags" hidden></section>
+
+    <p id="no-results" hidden>No search results found.</p>
+</main>
 
 <div class="restart-bar" id="restart" hidden>
-    <span class="message">
-        Your changes will take effect the next time you relaunch
-        Clayium.
-    </span>
+    <div class="container row">
+        <span>
+            Your changes will take effect the next time you relaunch
+            Clayium.
+        </span>
 
-    <button type="button" id="relaunch" class="default">Relaunch</button>
+        <button type="button" id="relaunch">Relaunch</button>
+    </div>
 </div>
 
 <script>
 const FLAGS = ${data};
 const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
 ${FLAGS_PAGE_SCRIPT}
+<\/script>
+
+</body>
+</html>`;
+}
+
+
+/* THEMES PAGE (clayium://themes) */
+
+const THEMES_PAGE_CSS = `
+html, body { margin: 0; }
+
+body {
+    min-height: 100vh;
+    background: #f8f9fa;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+header {
+    background: #ffffff;
+    border-bottom: 1px solid #dadce0;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+}
+
+#version {
+    color: #5f6368;
+    font-size: 12px;
+}
+
+main {
+    padding: 28px 0 48px;
+}
+
+.intro {
+    margin: 0 0 24px;
+    color: #3c4043;
+    line-height: 1.6;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+}
+
+.card.active {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 1px #1a73e8;
+}
+
+.preview {
+    position: relative;
+    height: 150px;
+    padding: 18px 14px 0;
+    background: #e8eaed;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mini {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--p-body);
+    border: 1px solid var(--p-frame);
+    border-radius: var(--p-radius);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.mini-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--p-title);
+    color: var(--p-text);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.mini-title i {
+    width: 14px;
+    height: 12px;
+    background: currentColor;
+    opacity: 0.6;
+    border-radius: 2px;
+}
+
+.mini-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.mini-field {
+    display: block;
+    height: 16px;
+    background: #ffffff;
+    border: 1px solid #999999;
+}
+
+.mini-btn {
+    display: block;
+    width: 64px;
+    height: 18px;
+    background: #eeeeee;
+    border: 1px solid #777777;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.card p {
+    margin: 0;
+    color: #5f6368;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.card .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.use {
+    min-width: 96px;
+    padding: 8px 18px;
+    background: #1a73e8;
+    color: #ffffff;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.use:hover {
+    background: #1765cc;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.card.active .use {
+    background: #ffffff;
+    color: #1a73e8;
+}
+
+.state {
+    color: #188038;
+    font-size: 12px;
+}
+
+.state::before {
+    content: "\u2713  ";
+}
+`;
+
+const THEMES_PAGE_SCRIPT = `
+(function () {
+    "use strict";
+
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    var cards = Array.prototype.slice.call(
+        document.querySelectorAll(".card[data-theme]")
+    );
+
+    function markActive(id) {
+        cards.forEach(function (card) {
+            var active = card.getAttribute("data-theme") === id;
+            var button = card.querySelector(".use");
+            var state = card.querySelector(".state");
+
+            card.classList.toggle("active", active);
+            button.textContent = active ? "In use" : "Use";
+
+            state.hidden = !active;
+        });
+    }
+
+    cards.forEach(function (card) {
+        card.querySelector(".use").onclick = function () {
+            var id = card.getAttribute("data-theme");
+
+            markActive(id);
+
+            send({type: "theme", theme: id});
+        };
+    });
+
+    /* The look may have been changed from Settings or the menu in
+       the meantime. */
+
+    window.addEventListener("message", function (event) {
+        var data = event.data;
+
+        if (!data || data.clayium !== true) return;
+
+        if (data.type === "theme-changed") markActive(String(data.theme));
+    });
+
+    send({type: "title", title: document.title});
+})();
+`;
+
+function themesPageHTML() {
+    const active = currentTheme().id;
+
+    const cards = THEMES.map(theme => `
+        <div class="card${theme.id === active ? " active" : ""}" data-theme="${theme.id}">
+            <div class="preview" style="--p-title:${theme.title};--p-text:${theme.text};--p-body:${theme.body};--p-frame:${theme.frame};--p-radius:${theme.radius}">
+                <div class="mini">
+                    <div class="mini-title"><span>${theme.name}</span><i></i></div>
+                    <div class="mini-body"><span class="mini-field"></span><span class="mini-btn"></span></div>
+                </div>
+            </div>
+
+            <h2>${theme.name}</h2>
+
+            <p>${
+                theme.css === "Clayium"
+                    ? "Drawn by Clayium itself."
+                    : "Drawn with " + theme.css + "."
+            }</p>
+
+            <div class="actions">
+                <button type="button" class="use">${theme.id === active ? "In use" : "Use"}</button>
+                <span class="state"${theme.id === active ? "" : " hidden"}>In use</span>
+            </div>
+        </div>`).join("");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Themes</title>
+<style>
+${THEMES_PAGE_CSS}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Themes</h1>
+        <span id="version">${BROWSER_VERSION}</span>
+    </div>
+</header>
+
+<main class="container">
+    <p class="intro">
+        Choose the version of Windows Clayium is drawn as. The change is
+        made at once and remembered, so the next time Clayium opens it
+        looks the same. Settings and the Themes entry in the menu lead
+        here too.
+    </p>
+
+    <div class="grid">
+${cards}
+    </div>
+</main>
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${THEMES_PAGE_SCRIPT}
 <\/script>
 
 </body>
@@ -7337,6 +7337,14 @@ window.addEventListener("message", event => {
             setStatus("Experiments reset to defaults.");
             break;
 
+        case "theme":
+            if (trusted) {
+                const theme = applyTheme(String(data.theme || ""));
+
+                setStatus("Look: " + theme.name + ".");
+            }
+            break;
+
         case "relaunch":
             if (trusted) relaunchBrowser();
             break;
@@ -7386,7 +7394,8 @@ function saveSession() {
                 .map(tab => ({
                     id: tab.id,
                     url: tab.url,
-                    incognito: tab.isIncognito
+                    incognito: tab.isIncognito,
+                    pinned: tab.pinned === true
                 }))
         }));
     } catch {
@@ -7436,6 +7445,8 @@ function openInitialTabs() {
 
         const tab = createTab(item.url, {incognito: item.incognito === true});
 
+        if (item.pinned === true) tab.pinned = true;
+
         if (item.id === session.active) focus = tab;
     });
 
@@ -7450,11 +7461,69 @@ function openInitialTabs() {
     activateTab();
 }
 
+/* Clayium pages open in a tab of their own, but never twice. */
+
+function openClayiumPage(url) {
+    const existing = tabs.find(tab => tab.url === url);
+
+    if (existing) {
+        activeId = existing.id;
+        renderTabs();
+        activateTab();
+    } else {
+        createTab(url);
+    }
+}
+
 /* INITIALIZE */
 
 applyFlagUI();
 renderBookmarks();
 openInitialTabs();
+updateZoomUI();
+
+/* The tab strip scrolls with the wheel, and a double-click on its
+   empty part opens a tab, as in other browsers. */
+
+$("tab-menu").addEventListener("wheel", event => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    event.preventDefault();
+
+    $("tab-menu").scrollLeft += event.deltaY;
+}, {passive: false});
+
+$("tab-menu").addEventListener("dblclick", event => {
+    if (event.target !== $("tab-menu")) return;
+
+    createTab();
+});
+
+/* The tab menu goes away on the next click anywhere else, when the
+   window changes size or when the strip scrolls. */
+
+$("context-menu").addEventListener("contextmenu", event => event.preventDefault());
+
+function insideContextMenu(target) {
+    return target instanceof Element && target.closest("#context-menu") !== null;
+}
+
+document.addEventListener("click", event => {
+    if (insideContextMenu(event.target)) return;
+
+    hideContextMenu();
+});
+
+document.addEventListener("contextmenu", event => {
+    if (insideContextMenu(event.target)) return;
+
+    hideContextMenu();
+});
+
+$("tab-menu").addEventListener("scroll", hideContextMenu, {passive: true});
+
+window.addEventListener("resize", hideContextMenu);
+window.addEventListener("blur", hideContextMenu);
 
 /* With the persistent-session experiment on, the open tabs are kept
    when the page goes away, so they can be reopened next time. */
