@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 144.7.9932.9171</title>
+<title>Clayium 147.1.7997.4835</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -927,481 +927,6 @@ body {
     font-size: 10px;
 }
 
-/* WINDOWS 7 DESKTOP, shown when Clayium is minimized or closed with the
-   desktop experiment on. Drawn with gradients only; no images. */
-
-#win7-desktop {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    user-select: none;
-}
-
-#win7-desktop[data-wall="bliss"] {
-    background:
-        radial-gradient(ellipse 120% 44% at 50% 104%, #3f8a1f 0%, #5da32c 20%, #86c65a 34%, rgba(134, 198, 90, 0) 58%),
-        linear-gradient(180deg, #1b5fb8 0%, #3f8ee0 34%, #8cc3f2 64%, #d3e9fa 100%);
-}
-
-#win7-desktop[data-wall="aurora"] {
-    background:
-        radial-gradient(ellipse 70% 45% at 25% 85%, rgba(40, 220, 170, 0.55), rgba(40, 220, 170, 0) 60%),
-        radial-gradient(ellipse 60% 40% at 78% 30%, rgba(120, 110, 255, 0.45), rgba(120, 110, 255, 0) 60%),
-        linear-gradient(180deg, #060a22 0%, #0d1a46 55%, #1b2f6b 100%);
-}
-
-#win7-desktop[data-wall="harmony"] {
-    background:
-        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(255, 170, 60, 0.35), rgba(255, 170, 60, 0) 60%),
-        linear-gradient(180deg, #2a3f6b 0%, #5a7bb0 50%, #e8b27a 100%);
-}
-
-/* Desktop icons */
-
-.win7-icons {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 4px;
-    height: calc(100% - 40px);
-    padding: 10px;
-}
-
-.desktop-icon {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    width: 84px;
-    padding: 6px 4px 4px;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    color: #fff;
-    font-size: 12px;
-    text-align: center;
-    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.9);
-    cursor: default;
-}
-
-.desktop-icon:hover {
-    border-color: rgba(160, 200, 255, 0.45);
-    background: rgba(120, 170, 255, 0.18);
-}
-
-.desktop-icon.clayium {
-    cursor: pointer;
-}
-
-.di-icon {
-    position: relative;
-    display: block;
-    width: 34px;
-    height: 34px;
-}
-
-.di-icon.clayium img {
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
-}
-
-.di-icon.computer::before {
-    content: "";
-    position: absolute;
-    left: 1px;
-    top: 1px;
-    width: 32px;
-    height: 22px;
-    border: 2px solid #e3ebf3;
-    border-radius: 3px;
-    background: linear-gradient(135deg, #1d4f91, #6fb3f0);
-    box-shadow: 0 0 0 1px #6c7a86;
-}
-
-.di-icon.computer::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 26px;
-    width: 14px;
-    height: 4px;
-    border-radius: 1px;
-    background: #d5dee6;
-    box-shadow: 0 0 0 1px #6c7a86;
-}
-
-.di-icon.recycle::before {
-    content: "";
-    position: absolute;
-    left: 7px;
-    top: 6px;
-    width: 20px;
-    height: 26px;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 0 0 5px 5px;
-    background: linear-gradient(90deg, rgba(220, 235, 245, 0.8), rgba(255, 255, 255, 0.35) 45%, rgba(200, 220, 235, 0.75));
-}
-
-.di-icon.recycle::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 3px;
-    width: 24px;
-    height: 4px;
-    border: 1px solid #fff;
-    border-radius: 2px;
-    background: rgba(230, 240, 250, 0.9);
-}
-
-/* 7.css styles every button as an Aero button; the desktop draws its own. */
-
-#win7-desktop button {
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    color: #fff;
-    font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    -webkit-appearance: none;
-    appearance: none;
-}
-
-#win7-desktop button:hover,
-#win7-desktop button:active {
-    background: none;
-    box-shadow: none;
-}
-
-/* Taskbar */
-
-.win7-taskbar {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    height: 40px;
-    padding-left: 2px;
-    border-top: 1px solid rgba(0, 0, 0, 0.6);
-    background: linear-gradient(180deg, rgba(70, 100, 140, 0.55), rgba(20, 35, 60, 0.74));
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(10px);
-}
-
-#win7-desktop .start-orb {
-    position: relative;
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 30%, #4d7fd6 0%, #1c3e8c 45%, #07153a 100%);
-    box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
-        inset 0 -6px 10px rgba(0, 0, 0, 0.5),
-        0 0 6px rgba(120, 170, 255, 0.6);
-    cursor: pointer;
-}
-
-#win7-desktop .start-orb::before {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 11px;
-    width: 18px;
-    height: 16px;
-    background:
-        linear-gradient(#f35325, #f35325) 0 0 / 8px 7px no-repeat,
-        linear-gradient(#81bc06, #81bc06) 100% 0 / 8px 7px no-repeat,
-        linear-gradient(#05a6f0, #05a6f0) 0 100% / 8px 7px no-repeat,
-        linear-gradient(#ffba08, #ffba08) 100% 100% / 8px 7px no-repeat;
-    transform: perspective(40px) rotateY(-14deg);
-}
-
-#win7-desktop .start-orb:hover,
-#win7-desktop .start-orb.open {
-    background: radial-gradient(circle at 50% 30%, #6b9be6 0%, #2458b8 45%, #0b1f52 100%);
-    box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.7),
-        inset 0 -6px 12px rgba(0, 0, 0, 0.5),
-        0 0 12px rgba(150, 190, 255, 0.9);
-}
-
-#win7-desktop .start-orb:active {
-    background: radial-gradient(circle at 50% 30%, #3f6fc6 0%, #163a8c 45%, #06143a 100%);
-}
-
-.win7-tasks {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    gap: 3px;
-    min-width: 0;
-    height: 100%;
-    padding-left: 4px;
-}
-
-#win7-desktop .task-button {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    max-width: 180px;
-    height: 30px;
-    margin: 0 2px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 3px;
-    background: rgba(170, 200, 240, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(190, 215, 250, 0.4);
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
-    cursor: pointer;
-}
-
-#win7-desktop .task-button:hover {
-    background: rgba(190, 215, 250, 0.32);
-}
-
-#win7-desktop .task-button:active {
-    background: rgba(190, 215, 250, 0.45);
-}
-
-#win7-desktop .task-button img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-}
-
-#win7-desktop .task-button span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Closing Clayium leaves no button in the taskbar: it is closed. */
-
-#win7-desktop[data-mode="closed"] #task-clayium {
-    display: none;
-}
-
-.win7-tray {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 100%;
-    padding: 0 10px;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(0, 0, 0, 0.28);
-    box-shadow: inset 1px 0 rgba(0, 0, 0, 0.3);
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
-    white-space: nowrap;
-}
-
-.tray-show-desktop {
-    width: 8px;
-    height: 100%;
-    margin: 0 -10px 0 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.08);
-}
-
-/* Start menu */
-
-.win7-start {
-    position: fixed;
-    left: 0;
-    bottom: 40px;
-    display: flex;
-    width: min(410px, 100%);
-    height: min(470px, calc(100% - 60px));
-    border: 1px solid rgba(0, 0, 0, 0.65);
-    border-bottom: 0;
-    border-radius: 7px 7px 0 0;
-    background: linear-gradient(180deg, rgba(60, 85, 120, 0.74), rgba(16, 28, 50, 0.86));
-    box-shadow:
-        inset 0 1px rgba(255, 255, 255, 0.35),
-        0 6px 20px rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(12px);
-    color: #fff;
-    font-size: 12px;
-}
-
-.start-left {
-    display: flex;
-    flex: 0 0 55%;
-    flex-direction: column;
-    min-height: 0;
-    padding: 10px 6px 8px;
-}
-
-.programs {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-}
-
-.programs .empty {
-    margin: 10px 6px;
-    color: rgba(255, 255, 255, 0.75);
-    font-style: italic;
-}
-
-#win7-desktop .start-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding: 5px 6px;
-    border: 0;
-    border-radius: 3px;
-    background: none;
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-align: left;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    cursor: pointer;
-}
-
-#win7-desktop .start-item:hover {
-    background: rgba(190, 215, 250, 0.28);
-    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
-}
-
-#win7-desktop .start-item:active {
-    background: rgba(190, 215, 250, 0.4);
-    box-shadow: inset 0 0 0 1px rgba(210, 230, 255, 0.45);
-}
-
-#win7-desktop .start-item img {
-    width: 24px;
-    height: 24px;
-    margin: 0 6px;
-    object-fit: contain;
-}
-
-#win7-desktop .start-item.all-programs {
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 0;
-    box-shadow: none;
-}
-
-#win7-desktop .start-item.all-programs .arrow::after {
-    content: "\25b8";
-}
-
-#win7-desktop .start-item.all-programs.back .arrow::after {
-    content: "\25c2";
-}
-
-.start-right {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    padding: 74px 0 44px;
-    border-left: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(150, 180, 215, 0.22);
-    list-style: none;
-    overflow: hidden;
-}
-
-.start-right li {
-    padding: 5px 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    cursor: default;
-}
-
-.start-right li:hover {
-    background: rgba(190, 215, 250, 0.28);
-}
-
-.start-right li.sep {
-    height: 1px;
-    margin: 4px 10px;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.35);
-}
-
-.user-tile {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.user-picture {
-    display: block;
-    width: 48px;
-    height: 48px;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 4px;
-    background:
-        radial-gradient(circle at 50% 38%, #f4d5b8 0 8px, rgba(244, 213, 184, 0) 9px),
-        radial-gradient(ellipse 60% 40% at 50% 102%, #f4d5b8 0 60%, rgba(244, 213, 184, 0) 61%),
-        linear-gradient(#9fc5f0, #3c79c4);
-}
-
-.user-name {
-    font-size: 13px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-}
-
-.start-footer {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    display: flex;
-    gap: 4px;
-}
-
-#win7-desktop .start-footer button {
-    margin: 0;
-    padding: 4px 10px;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 3px;
-    background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.12));
-    color: #fff;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
-    box-shadow: none;
-    cursor: pointer;
-}
-
-#win7-desktop .start-footer button:hover {
-    background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
-    box-shadow: none;
-}
-
-#win7-desktop .start-footer button:active {
-    background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.35));
-    box-shadow: none;
-}
-
 @media(max-width:760px) {
     #toolbar {
         gap: 2px;
@@ -1505,7 +1030,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 144.7.9932.9171
+            Clayium 147.1.7997.4835
         </div>
 
         <div class="title-bar-controls">
@@ -1763,7 +1288,7 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field">Clayium 144.7.9932.9171</p>
+        <p class="status-bar-field">Clayium 147.1.7997.4835</p>
     </div>
 
 </div>
@@ -1781,7 +1306,7 @@ body {
                 <img class="clayium-window-icon"
                      src="https://i.postimg.cc/CRgv1Nmd/image.png"
                      alt="Clayium">
-                Clayium 144.7.9932.9171
+                Clayium 147.1.7997.4835
             </div>
         </div>
 
@@ -1794,104 +1319,6 @@ body {
 
 <datalist id="address-suggestions"></datalist>
 
-<!-- WINDOWS 7 DESKTOP: shown when Clayium is minimized or closed, with
-     the desktop-joke experiment on. Nothing is installed here. -->
-
-<div id="win7-desktop" hidden data-wall="bliss" data-mode="minimized">
-
-    <div class="win7-icons">
-
-        <div class="desktop-icon clayium" id="desktop-clayium" title="Clayium">
-            <span class="di-icon clayium">
-                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-            </span>
-            <span class="di-label">Clayium</span>
-        </div>
-
-        <div class="desktop-icon">
-            <span class="di-icon computer"></span>
-            <span class="di-label">Computer</span>
-        </div>
-
-        <div class="desktop-icon">
-            <span class="di-icon recycle"></span>
-            <span class="di-label">Recycle Bin</span>
-        </div>
-
-    </div>
-
-    <div class="win7-start" id="start-menu" hidden>
-
-        <div class="start-left">
-
-            <div class="programs" id="pinned-programs">
-                <button type="button" class="start-item" data-restore>
-                    <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-                    Clayium
-                </button>
-            </div>
-
-            <div class="programs" id="programs-list" hidden>
-                <p class="empty">This folder is empty.</p>
-            </div>
-
-            <button type="button" class="start-item all-programs" id="all-programs">
-                <span id="all-programs-label">All Programs</span>
-                <span class="arrow" aria-hidden="true"></span>
-            </button>
-
-        </div>
-
-        <div class="start-right">
-
-            <div class="user-tile">
-                <span class="user-picture" aria-hidden="true"></span>
-                <span class="user-name">Clayium user</span>
-            </div>
-
-            <ul>
-                <li>Documents</li>
-                <li>Pictures</li>
-                <li>Music</li>
-                <li>Games</li>
-                <li class="sep"></li>
-                <li>Computer</li>
-                <li>Control Panel</li>
-                <li>Devices and Printers</li>
-                <li>Default Programs</li>
-                <li class="sep"></li>
-                <li>Help and Support</li>
-            </ul>
-
-            <div class="start-footer">
-                <button type="button" id="log-off">Log off</button>
-                <button type="button" id="shut-down">Shut down</button>
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="win7-taskbar">
-
-        <button type="button" class="start-orb" id="start-orb" aria-label="Start"></button>
-
-        <div class="win7-tasks">
-            <button type="button" class="task-button" id="task-clayium" data-restore title="Clayium">
-                <img src="https://i.postimg.cc/CRgv1Nmd/image.png" alt="">
-                <span>Clayium</span>
-            </button>
-        </div>
-
-        <div class="win7-tray">
-            <span id="tray-clock"></span>
-            <span class="tray-show-desktop" aria-hidden="true"></span>
-        </div>
-
-    </div>
-
-</div>
-
 <input type="file" id="bookmark-file"
        accept=".json,.html,.htm,application/json,text/html" hidden>
 
@@ -1903,7 +1330,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "144.7.9932.9171";
+const BROWSER_VERSION = "147.1.7997.4835";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 /* Google is the default home page and search engine. */
@@ -2324,16 +1751,6 @@ const FLAGS = [
             "Do not show the dark banner above the webpage in " +
             "Incognito tabs.",
         enabled: false
-    },
-    {
-        id: "clayium-win7-desktop",
-        category: "desktop",
-        name: "Show a Windows 7 desktop when minimized or closed",
-        description:
-            "Minimizing or closing Clayium shows a Windows 7 desktop " +
-            "with an empty Start menu, as a joke. Clayium opens again " +
-            "from the taskbar, the Start menu or its desktop icon.",
-        enabled: true
     },
     {
         id: "clayium-active-tab-close",
@@ -5040,13 +4457,7 @@ $("modal-overlay").onclick = event => {
 
 $("minimize").onclick = () => {
     $("browser").hidden = true;
-
-    /* With the experiment on, the Windows 7 desktop shows below the
-       window; otherwise the small restore button does. */
-
-    if (!showWin7Desktop("minimized")) {
-        $("minimized").hidden = false;
-    }
+    $("minimized").hidden = false;
 };
 
 $("minimized").onclick = () => {
@@ -5074,9 +4485,7 @@ $("close-app").onclick = () => {
     $("browser").hidden = true;
     $("minimized").hidden = true;
 
-    if (!showWin7Desktop("closed")) {
-        $("closed-screen").hidden = false;
-    }
+    $("closed-screen").hidden = false;
 };
 
 $("reopen-browser").onclick = () => {
@@ -5085,118 +4494,6 @@ $("reopen-browser").onclick = () => {
 
     if (!tabs.length) createTab();
 };
-
-/* WINDOWS 7 DESKTOP, the joke shown when Clayium is minimized or
-   closed: a bare desktop whose Start menu has no programs in it.
-   Clayium itself is the only way back. */
-
-const WIN7_WALLPAPERS = ["bliss", "aurora", "harmony"];
-
-let trayClockTimer = null;
-
-function updateTrayClock() {
-    $("tray-clock").textContent = new Date().toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit"
-    });
-}
-
-function openStartMenu() {
-    $("start-menu").hidden = false;
-    $("start-orb").classList.add("open");
-}
-
-function closeStartMenu() {
-    $("start-menu").hidden = true;
-    $("start-orb").classList.remove("open");
-    $("programs-list").hidden = true;
-    $("pinned-programs").hidden = false;
-    $("all-programs-label").textContent = "All Programs";
-    $("all-programs").classList.remove("back");
-}
-
-function showWin7Desktop(mode) {
-    if (!flagEnabled("clayium-win7-desktop")) return false;
-
-    const desktop = $("win7-desktop");
-
-    /* A different wallpaper each time, so it does not look the same
-       twice in a row. */
-
-    desktop.dataset.wall = WIN7_WALLPAPERS[
-        Math.floor(Math.random() * WIN7_WALLPAPERS.length)
-    ];
-    desktop.dataset.mode = mode;
-
-    closeStartMenu();
-    updateTrayClock();
-
-    if (trayClockTimer === null) {
-        trayClockTimer = setInterval(updateTrayClock, 30000);
-    }
-
-    desktop.hidden = false;
-
-    return true;
-}
-
-function restoreFromDesktop() {
-    closeStartMenu();
-
-    $("win7-desktop").hidden = true;
-    $("closed-screen").hidden = true;
-    $("minimized").hidden = true;
-    $("browser").hidden = false;
-
-    if (!tabs.length) createTab();
-}
-
-$("start-orb").onclick = event => {
-    event.stopPropagation();
-
-    if ($("start-menu").hidden) {
-        openStartMenu();
-    } else {
-        closeStartMenu();
-    }
-};
-
-/* All Programs opens on an empty list: there is nothing else here. */
-
-$("all-programs").onclick = () => {
-    const list = $("programs-list");
-    const showing = list.hidden;
-
-    list.hidden = !showing;
-    $("pinned-programs").hidden = showing;
-    $("all-programs-label").textContent = showing ? "Back" : "All Programs";
-    $("all-programs").classList.toggle("back", showing);
-};
-
-$("log-off").onclick = closeStartMenu;
-$("shut-down").onclick = closeStartMenu;
-
-/* A click anywhere else on the desktop puts the Start menu away. */
-
-$("win7-desktop").addEventListener("click", event => {
-    if (event.target.closest("#start-menu, #start-orb")) return;
-
-    closeStartMenu();
-});
-
-/* The taskbar button and the Start menu entry open Clayium on a
-   click; its desktop icon, as on a real desktop, on a double-click. */
-
-document.querySelectorAll(
-    "#win7-desktop .task-button[data-restore], #win7-desktop .start-item[data-restore]"
-).forEach(element => {
-    element.onclick = event => {
-        event.stopPropagation();
-        restoreFromDesktop();
-    };
-});
-
-$("desktop-clayium").ondblclick = restoreFromDesktop;
 
 /* KEYBOARD SHORTCUTS */
 
@@ -5365,7 +4662,6 @@ document.addEventListener("keydown", event => {
         closeModal();
         hideContextMenu();
 
-        if (!$("win7-desktop").hidden) closeStartMenu();
     }
 });
 
