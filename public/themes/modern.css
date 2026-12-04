@@ -401,3 +401,70 @@ hr {
     border: 0;
     border-top: 1px solid var(--m-line);
 }
+
+
+/* Layout and control sizing fixes. Keep flex children from forcing the
+   window wider than its viewport, and make declared control dimensions
+   include padding and borders. */
+.window,
+.window *,
+.window *::before,
+.window *::after {
+    box-sizing: border-box;
+}
+
+.window {
+    min-width: 0;
+}
+
+.title-bar {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.title-bar-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.title-bar-controls {
+    flex: 0 0 auto;
+}
+
+.window-body {
+    min-width: 0;
+}
+
+.status-bar {
+    min-width: 0;
+    align-items: stretch;
+}
+
+.status-bar-field {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+button,
+input,
+select,
+textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea {
+    min-width: 0;
+}
+
+fieldset {
+    min-width: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline-offset: 2px;
+}
