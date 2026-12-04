@@ -4949,621 +4949,260 @@ ${NEW_TAB_PAGE_SCRIPT}
 }
 
 const FLAGS_PAGE_CSS = `
-/* Windows XP "Luna" look, drawn by hand: Bliss-blue desktop, a window
-   with the blue title bar, the beveled gray body, a menu bar, an
-   Explorer toolbar, the blue task pane of the Control Panel, Luna
-   tabs, sunken fields and 3D buttons. */
-
 html, body { margin: 0; padding: 0; }
 
 body {
-    min-height: 100%;
-    padding: 28px 16px 76px;
-    box-sizing: border-box;
-    background:
-        radial-gradient(ellipse 150% 48% at 50% 108%, #3f8a1f 0%, #5da32c 18%, #86c65a 32%, rgba(134, 198, 90, 0) 56%),
-        linear-gradient(180deg, #1c62c4 0%, #2f7fdc 22%, #6eb2f0 52%, #a8d4f8 74%, #d9ecfb 100%);
-    background-attachment: fixed;
-    color: #000;
-    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-    font-size: 11px;
-    line-height: 1.5;
+    background: #fff;
+    color: #202124;
+    font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
 }
+
+body.has-restart { padding-bottom: 64px; }
 
 [hidden] { display: none !important; }
 
-a { color: #0000cc; }
+a { color: #1a73e8; text-decoration: none; }
 
-/* WINDOW */
+a:hover { text-decoration: underline; }
 
-.window {
-    width: 900px;
+.container {
+    width: 700px;
     max-width: 100%;
     margin: 0 auto;
-    padding: 3px;
-    border-radius: 8px 8px 0 0;
-    background: #ece9d8;
-    box-shadow:
-        inset -1px -1px #0a0a0a,
-        inset 1px 1px #dfdfdf,
-        inset -2px -2px #808080,
-        inset 2px 2px #ffffff,
-        0 12px 36px rgba(0, 0, 0, 0.45);
+    padding: 0 16px;
+    box-sizing: border-box;
 }
 
-.title-bar {
+.row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 30px;
-    padding: 0 3px 0 6px;
-    border: 1px solid #0831d9;
-    border-top-color: #3a8cff;
-    border-radius: 8px 8px 0 0;
-    background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
-    color: #fff;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 13px;
-    font-weight: bold;
-    text-shadow: 1px 1px #0f1089;
+    gap: 16px;
 }
 
-.title-bar-text {
+header {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.search {
     display: flex;
     align-items: center;
-    gap: 5px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.title-bar-text img {
-    width: 16px;
-    height: 16px;
-}
-
-.title-bar-controls {
-    display: flex;
-    gap: 2px;
-    flex-shrink: 0;
-}
-
-.title-bar-controls button {
-    position: relative;
-    width: 21px;
-    height: 21px;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 1px solid #ffffff;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
-    box-shadow: inset 0 0 0 1px #0b2f86;
-}
-
-.title-bar-controls button::before {
-    content: "";
-    position: absolute;
-}
-
-.title-bar-controls .min::before {
-    left: 4px;
-    right: 4px;
-    bottom: 3px;
-    height: 0;
-    border-bottom: 2px solid #ffffff;
-}
-
-.title-bar-controls .max::before {
-    left: 5px;
-    top: 4px;
-    width: 9px;
-    height: 7px;
-    border: 1px solid #ffffff;
-    border-top-width: 3px;
-}
-
-.title-bar-controls .close {
-    border-color: #ffffff;
-    background: linear-gradient(180deg, #e9a49d 0%, #d6695f 45%, #c0392f 100%);
-    box-shadow: inset 0 0 0 1px #8b1d13;
-}
-
-.title-bar-controls .close::before,
-.title-bar-controls .close::after {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 2px;
-    width: 2px;
-    height: 13px;
-    background: #ffffff;
-}
-
-.title-bar-controls .close::before { transform: rotate(45deg); }
-.title-bar-controls .close::after { transform: rotate(-45deg); }
-
-/* MENU BAR AND TOOLBAR */
-
-.menu-bar {
-    display: flex;
-    padding: 1px 2px;
-    border-bottom: 1px solid #aca899;
-    background: #ece9d8;
-}
-
-.menu-bar span {
-    padding: 3px 7px;
-}
-
-.menu-bar span:hover {
-    padding: 2px 6px;
-    border: 1px solid #316ac5;
-    background: #316ac5;
-    color: #fff;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-    border-bottom: 1px solid #aca899;
-    background: #ece9d8;
-}
-
-.toolbar label {
-    color: #000;
-}
-
-.toolbar .sep {
-    width: 1px;
-    height: 20px;
-    margin: 0 2px;
-    background: #aca899;
-    box-shadow: 1px 0 #fff;
-}
-
-.toolbar .field {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-}
-
-.toolbar .field img {
-    width: 16px;
-    height: 16px;
-    margin-right: 4px;
-    flex-shrink: 0;
-}
-
-input[type="text"] {
-    height: 21px;
-    padding: 1px 3px;
-    border: 1px solid #7f9db9;
-    border-radius: 0;
-    background: #fff;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-}
-
-input[type="text"]:focus {
-    outline: none;
-}
-
-.toolbar .field input {
-    flex: 1;
-    min-width: 0;
-}
-
-/* Buttons, in the XP way: a gray body with a raised double border
-   that turns light blue when the pointer is over it. */
-
-button {
-    min-width: 75px;
-    min-height: 23px;
-    margin: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 36px;
     padding: 0 12px;
-    border: 0;
-    border-radius: 3px;
-    background: #ece9d8;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-    box-shadow:
-        inset -1px -1px #0a0a0a,
-        inset 1px 1px #ffffff,
-        inset -2px -2px #808080,
-        inset 2px 2px #dfdfdf;
-    cursor: pointer;
+    background: #f1f3f4;
+    border-radius: 4px;
+    box-sizing: border-box;
+    cursor: text;
 }
 
-button:hover {
-    background: #e3eef8;
-    box-shadow:
-        inset -1px -1px #3b7cc4,
-        inset 1px 1px #ffffff,
-        inset -2px -2px #a8c9e8,
-        inset 2px 2px #e3eef8;
+.search svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    fill: #5f6368;
 }
 
-button:active {
-    background: #e3eef8;
-    box-shadow:
-        inset -1px -1px #ffffff,
-        inset 1px 1px #0a0a0a,
-        inset 2px 2px #808080,
-        inset -2px -2px #dfdfdf;
-}
-
-button.default {
-    outline: 1px solid #3b7cc4;
-    outline-offset: 0;
-}
-
-button.go {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    min-width: 24px;
-    height: 23px;
-    padding: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #a6e8a0 0%, #2db32d 55%, #0f7a0f 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-button.go::before {
-    content: "";
-    width: 0;
-    height: 0;
-    margin-left: 3px;
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
-    border-left: 7px solid #ffffff;
-}
-
-button.go:hover {
-    background: radial-gradient(circle at 35% 30%, #c2f5bd 0%, #39c439 55%, #0f7a0f 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-button.go:active {
-    background: radial-gradient(circle at 35% 30%, #8fd48a 0%, #229a22 55%, #0b630b 100%);
-    box-shadow: inset 0 0 0 1px #0a5c0a;
-}
-
-/* CONTROL PANEL LAYOUT: blue task pane on the left, list on the right */
-
-.content {
-    display: flex;
-    align-items: stretch;
-    border-top: 1px solid #ffffff;
-    min-height: 460px;
-}
-
-.task-pane {
-    flex: 0 0 210px;
-    width: 210px;
-    padding: 14px 10px 16px;
-    border-right: 1px solid #aca899;
-    background: linear-gradient(180deg, #7ba3e8 0%, #6c8fe2 40%, #7ba3e8 100%);
-    color: #fff;
-}
-
-.task-pane h2 {
-    margin: 0 0 12px;
-    padding: 0 2px;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-    text-shadow: 1px 1px #2b4fa8;
-}
-
-.pane-box {
-    margin: 0 0 14px;
-    padding: 8px 8px 8px 28px;
-    border: 1px solid #ffffff;
-    border-radius: 3px;
-    background: #d6dff7;
-    color: #000;
-    position: relative;
-}
-
-.pane-box strong { display: block; margin-bottom: 2px; }
-
-.pane-box.warning::before {
-    content: "";
-    position: absolute;
-    left: 8px;
-    top: 10px;
-    width: 0;
-    height: 0;
-    padding-right: 2px;
-    border-left: 9px solid transparent;
-    border-right: 9px solid transparent;
-    border-bottom: 16px solid #ffd23c;
-}
-
-.pane-box.warning::after {
-    content: "!";
-    position: absolute;
-    left: 13px;
-    top: 13px;
-    color: #000;
-    font-family: "Trebuchet MS", Tahoma, sans-serif;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.pane-group {
-    margin: 0 0 12px;
-    padding-top: 8px;
-    border-top: 1px solid #a9bfee;
-}
-
-.pane-group:first-of-type {
-    padding-top: 0;
-    border-top: 0;
-}
-
-.pane-title {
-    padding: 2px 4px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
-    font-weight: bold;
-    text-shadow: 1px 1px #2b4fa8;
-}
-
-.task-pane a,
-.task-pane button.link {
-    display: block;
-    width: 100%;
-    padding: 3px 4px 3px 22px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #ffffff;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
-    text-align: left;
-    text-decoration: none;
-    text-shadow: 1px 1px #2b4fa8;
-    box-shadow: none;
-    cursor: pointer;
-    position: relative;
-}
-
-.task-pane a::before,
-.task-pane button.link::before {
-    content: "";
-    position: absolute;
-    left: 7px;
-    top: 6px;
-    width: 7px;
-    height: 7px;
-    border: 1px solid #ffffff;
-    background: #9fc3ff;
-}
-
-.task-pane a:hover,
-.task-pane button.link:hover {
-    color: #ffff99;
-    text-decoration: underline;
-    background: transparent;
-    box-shadow: none;
-}
-
-.task-pane button.link:active {
-    background: transparent;
-    box-shadow: none;
-}
-
-.flags-area {
+.search input {
     flex: 1;
     min-width: 0;
-    padding: 8px 10px 10px;
-    background: #ffffff;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: #202124;
 }
 
-/* LUNA TABS: the chosen tab is white with the orange strip on top and
-   merges with the panel below it. */
+.search input::placeholder { color: #5f6368; }
+
+button { font: inherit; }
+
+#reset {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#reset:hover { background: #f8fbff; border-color: #d2e3fc; }
+
+#reset:active { background: #e8f0fe; }
+
+.title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 24px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+#version { color: #5f6368; font-size: 12px; }
+
+.warning { margin: 14px 0 0; }
+
+.warning-title { color: #d93025; }
+
+.beta { margin: 20px 0 0; }
 
 .tabs {
     display: flex;
-    padding-left: 8px;
-    margin-top: 4px;
+    margin-top: 24px;
+    border-bottom: 1px solid #dadce0;
 }
 
 .tab {
-    position: relative;
-    padding: 4px 12px 3px;
-    margin: 0 2px -1px 0;
-    border: 1px solid #a9a99a;
-    border-bottom: 0;
-    border-radius: 3px 3px 0 0;
-    background: #f3f2ea;
-    color: #000;
+    flex: 1;
+    padding: 12px 0 10px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: #5f6368;
+    font-weight: 500;
+    text-align: center;
     cursor: pointer;
     user-select: none;
 }
 
-.tab:hover { background: #faf9f4; }
+.tab:hover { color: #202124; }
 
-.tab.active {
-    padding-bottom: 4px;
-    border-color: #a9a99a;
-    background: #ffffff;
-    z-index: 1;
+.tab.active,
+.tab.active:hover {
+    color: #1a73e8;
+    border-bottom-color: #1a73e8;
 }
-
-.tab.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background: linear-gradient(90deg, #e0771a 0%, #ffb24a 50%, #e0771a 100%);
-}
-
-.panels {
-    position: relative;
-    border: 1px solid #a9a99a;
-    background: #ffffff;
-}
-
-.flags { padding: 4px 0; }
 
 .flag {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 7px 10px;
-    border-bottom: 1px solid #ece9d8;
+    gap: 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8eaed;
 }
 
-.flag:last-child { border-bottom: 0; }
-
-.flag .text {
-    flex: 1;
-    min-width: 0;
-}
+.flag .text { flex: 1; min-width: 0; }
 
 .flag .name {
-    font-weight: bold;
+    position: relative;
+    padding-left: 14px;
+    font-weight: 500;
 }
 
-.flag .description { margin-top: 1px; }
-
-.flag .id {
-    margin-top: 1px;
-    color: #555555;
-    font-size: 10px;
+.flag.is-new .name::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1a73e8;
 }
+
+.flag .description { margin-top: 2px; color: #5f6368; }
+
+.flag .id { margin-top: 2px; color: #5f6368; font-size: 12px; }
 
 .select { position: relative; flex-shrink: 0; }
 
 .select select {
+    -webkit-appearance: none;
+    appearance: none;
     display: block;
-    width: 104px;
-    height: 21px;
+    width: 107px;
+    height: 36px;
     margin: 0;
-    padding: 0 2px;
-    border: 1px solid #7f9db9;
-    border-radius: 0;
-    background: #ffffff;
-    color: #000;
-    font: 11px Tahoma, "Segoe UI", Arial, sans-serif;
+    padding: 0 24px 0 8px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a73e8;
+    font: inherit;
+    text-align: center;
+    text-align-last: center;
     cursor: pointer;
 }
 
-.select select:focus {
-    outline: none;
-    border-color: #0831d9;
+.select select:hover {
+    background: #f8fbff;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
 }
 
-/* A changed experiment shows the XP selection blue. */
-
-.select.changed select {
-    background: #316ac5;
-    color: #ffffff;
-    font-weight: bold;
+.select.changed select,
+.select.changed select:hover {
+    background: #1a73e8;
+    border-color: #1a73e8;
+    color: #fff;
+    box-shadow: none;
 }
 
-#no-results {
-    margin: 14px 10px;
-    color: #555555;
+.select .arrow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    color: #1a73e8;
+    pointer-events: none;
 }
 
-/* STATUS BAR */
-
-.status-bar {
-    display: flex;
-    gap: 2px;
-    padding-top: 2px;
+.select .arrow::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -4px 0 0 -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    box-sizing: border-box;
+    transform: rotate(45deg);
 }
 
-.status-bar-field {
-    flex: 1;
-    margin: 0;
-    padding: 2px 5px;
-    box-shadow: inset 1px 1px #a0a090, inset -1px -1px #ffffff;
-    color: #000;
+.select.changed .arrow {
+    color: #fff;
+    background: #1967d2;
+    border-radius: 0 3px 3px 0;
 }
-
-.status-bar-field.fixed { flex: 0 0 auto; }
-
-/* RELAUNCH BAR, docked like the button row of a dialog */
 
 .restart-bar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 8px 16px;
-    border-top: 1px solid #aca899;
-    background: #ece9d8;
-    box-shadow: inset 0 1px #ffffff, 0 -4px 12px rgba(0, 0, 0, 0.25);
+    padding: 10px 0;
+    background: #fff;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.3);
 }
 
-.restart-bar .message {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+#relaunch {
+    height: 36px;
+    padding: 0 24px;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-.restart-bar .message::before {
-    content: "";
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #ffffff 0 28%, #3c8df5 30% 100%);
-    box-shadow: 0 0 0 1px #1c55c8;
-}
+#relaunch:hover { background: #1967d2; border-color: #1967d2; }
 
-#relaunch { min-width: 90px; }
-
-@media (max-width: 720px) {
-    body { padding: 10px 6px 76px; }
-
-    .content { flex-direction: column; }
-
-    .task-pane {
-        width: auto;
-        flex-basis: auto;
-        border-right: 0;
-        border-bottom: 1px solid #aca899;
-    }
-
-    .flag {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .toolbar { flex-wrap: wrap; }
-
-    .toolbar .field { flex-basis: 100%; order: -1; }
-}
-
-.title-bar-controls button:hover,
-.title-bar-controls button:active {
-    background: linear-gradient(180deg, #4e9cff 0%, #2564dc 50%, #1b4fc4 100%);
-    box-shadow: inset 0 0 0 1px #0b2f86, 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
-
-.title-bar-controls .close:hover,
-.title-bar-controls .close:active {
-    background: linear-gradient(180deg, #f2b3ac 0%, #e0756b 45%, #c9433a 100%);
-    box-shadow: inset 0 0 0 1px #8b1d13, 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
+#no-results { margin: 20px 0 0; color: #5f6368; }
 `;
 
 /* Written without template literals so it can live inside one. */
@@ -5583,12 +5222,11 @@ const FLAGS_PAGE_SCRIPT = `
         }
     }
 
+    var available = document.getElementById("available");
+    var unavailable = document.getElementById("unavailable");
     var search = document.getElementById("search-input");
     var restart = document.getElementById("restart");
     var noResults = document.getElementById("no-results");
-    var count = document.getElementById("count");
-    var activeName = document.querySelector(".tab.active")
-        .getAttribute("data-tab");
     var changed = false;
 
     function updateSelect(wrap) {
@@ -5609,7 +5247,7 @@ const FLAGS_PAGE_SCRIPT = `
     function renderFlag(flag) {
         var row = document.createElement("div");
 
-        row.className = "flag";
+        row.className = "flag is-new";
 
         row.setAttribute("data-search", (
             flag.name + " " + flag.description + " " + flag.idText
@@ -5638,68 +5276,62 @@ const FLAGS_PAGE_SCRIPT = `
 
         row.appendChild(text);
 
-        var wrap = document.createElement("div");
+        if (flag.supported) {
+            var wrap = document.createElement("div");
 
-        wrap.className = "select";
+            wrap.className = "select";
 
-        var select = document.createElement("select");
+            var select = document.createElement("select");
 
-        select.setAttribute("aria-label", flag.name);
+            select.setAttribute("aria-label", flag.name);
 
-        ["default", "enabled", "disabled"].forEach(function (value) {
-            var option = document.createElement("option");
+            ["default", "enabled", "disabled"].forEach(function (value) {
+                var option = document.createElement("option");
 
-            option.value = value;
-            option.textContent =
-                value.charAt(0).toUpperCase() + value.slice(1);
+                option.value = value;
+                option.textContent =
+                    value.charAt(0).toUpperCase() + value.slice(1);
 
-            select.appendChild(option);
-        });
+                select.appendChild(option);
+            });
 
-        select.value = flag.value;
+            select.value = flag.value;
 
-        wrap.appendChild(select);
+            var arrow = document.createElement("span");
 
-        updateSelect(wrap);
+            arrow.className = "arrow";
 
-        select.addEventListener("change", function () {
+            wrap.append(select, arrow);
+
             updateSelect(wrap);
 
-            markChanged();
+            select.addEventListener("change", function () {
+                updateSelect(wrap);
 
-            send({type: "flag", id: flag.id, value: select.value});
-        });
+                markChanged();
 
-        row.appendChild(wrap);
+                send({type: "flag", id: flag.id, value: select.value});
+            });
+
+            row.appendChild(wrap);
+        }
 
         return row;
     }
 
     FLAGS.forEach(function (flag) {
-        var panel = document.getElementById("panel-" + flag.category);
-
-        if (panel) panel.appendChild(renderFlag(flag));
+        (flag.supported ? available : unavailable)
+            .appendChild(renderFlag(flag));
     });
-
-    function showPanel(name) {
-        document.querySelectorAll(".tab").forEach(function (tab) {
-            tab.classList.toggle("active", tab.getAttribute("data-tab") === name);
-        });
-
-        document.querySelectorAll(".flags").forEach(function (panel) {
-            panel.hidden = panel.id !== "panel-" + name;
-        });
-    }
-
-    /* With nothing typed, the chosen tab shows. While typing, every
-       experiment that matches shows, whichever tab it is on. */
 
     function filter() {
         var query = search.value.trim().toLowerCase();
 
+        var panel = unavailable.hidden ? available : unavailable;
+
         var visible = 0;
 
-        document.querySelectorAll(".flag").forEach(function (row) {
+        panel.querySelectorAll(".flag").forEach(function (row) {
             var show = !query
                 || row.getAttribute("data-search").indexOf(query) !== -1;
 
@@ -5708,40 +5340,27 @@ const FLAGS_PAGE_SCRIPT = `
             if (show) visible++;
         });
 
-        if (query) {
-            document.querySelectorAll(".tab").forEach(function (tab) {
-                tab.classList.remove("active");
-            });
-
-            document.querySelectorAll(".flags").forEach(function (panel) {
-                panel.hidden = !panel.querySelector(".flag:not([hidden])");
-            });
-        } else {
-            showPanel(activeName);
-        }
-
         noResults.hidden = visible !== 0;
-
-        count.textContent = visible
-            + (visible === 1 ? " experiment" : " experiments")
-            + (query ? " found" : "");
     }
 
     search.addEventListener("input", filter);
 
-    document.getElementById("search-button").addEventListener("click", filter);
-
     document.querySelectorAll(".tab").forEach(function (tab) {
         tab.addEventListener("click", function () {
-            activeName = tab.getAttribute("data-tab");
+            document.querySelectorAll(".tab").forEach(function (other) {
+                other.classList.toggle("active", other === tab);
+            });
 
-            showPanel(activeName);
+            var name = tab.getAttribute("data-tab");
+
+            available.hidden = name !== "available";
+            unavailable.hidden = name !== "unavailable";
 
             filter();
         });
     });
 
-    function resetAll() {
+    document.getElementById("reset").addEventListener("click", function () {
         document.querySelectorAll(".select").forEach(function (wrap) {
             var select = wrap.querySelector("select");
 
@@ -5751,17 +5370,11 @@ const FLAGS_PAGE_SCRIPT = `
         });
 
         send({type: "flags-reset"});
-    }
+    });
 
-    function relaunch() {
+    document.getElementById("relaunch").addEventListener("click", function () {
         send({type: "relaunch"});
-    }
-
-    document.getElementById("reset").addEventListener("click", resetAll);
-    document.getElementById("pane-reset").addEventListener("click", resetAll);
-
-    document.getElementById("relaunch").addEventListener("click", relaunch);
-    document.getElementById("pane-relaunch").addEventListener("click", relaunch);
+    });
 
     document.addEventListener("click", function (event) {
         var target = event.target;
@@ -5784,8 +5397,6 @@ const FLAGS_PAGE_SCRIPT = `
         markChanged();
     }
 
-    filter();
-
     send({type: "title", title: document.title});
 })();
 `;
@@ -5793,22 +5404,14 @@ const FLAGS_PAGE_SCRIPT = `
 function flagsPageHTML() {
     const list = FLAGS.map(flag => ({
         id: flag.id,
-        category: flag.category,
         name: flag.name,
         description: flag.description,
         idText: "#" + flag.id,
+        supported: true,
         value: flagOverrides[flag.id] || "default"
     }));
 
     const data = JSON.stringify(list).replace(/</g, "\\u003c");
-
-    const tabs = FLAG_CATEGORIES.map(([key, label], index) => (
-        `<div class="tab${index === 0 ? " active" : ""}" role="tab" data-tab="${key}">${label}</div>`
-    )).join("\n                ");
-
-    const panels = FLAG_CATEGORIES.map(([key, label], index) => (
-        `<section id="panel-${key}" class="flags" role="tabpanel" aria-label="${label}"${index === 0 ? "" : " hidden"}></section>`
-    )).join("\n                ");
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -5821,101 +5424,64 @@ ${FLAGS_PAGE_CSS}
 </head>
 <body>
 
-<div class="window">
+<header>
+    <div class="container row">
+        <label class="search" for="search-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/>
+            </svg>
 
-    <div class="title-bar">
-        <div class="title-bar-text">
-            <img src="${CLAYIUM_ICON}" alt="">
-            Clayium Experiments
-        </div>
-
-        <div class="title-bar-controls">
-            <button type="button" class="min" tabindex="-1" aria-label="Minimize"></button>
-            <button type="button" class="max" tabindex="-1" aria-label="Maximize"></button>
-            <button type="button" class="close" tabindex="-1" aria-label="Close"></button>
-        </div>
-    </div>
-
-    <div class="menu-bar">
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
-        <span>Favorites</span>
-        <span>Tools</span>
-        <span>Help</span>
-    </div>
-
-    <div class="toolbar">
-        <label for="search-input">Search</label>
-
-        <div class="field">
             <input id="search-input"
-                   type="text"
-                   placeholder="Type a word to find an experiment"
+                   type="search"
+                   placeholder="Search flags"
                    autocomplete="off"
                    spellcheck="false">
-        </div>
-
-        <button type="button" class="go" id="search-button"
-                title="Search" aria-label="Search"></button>
-
-        <span class="sep"></span>
+        </label>
 
         <button type="button" id="reset">Reset all</button>
     </div>
+</header>
 
-    <div class="content">
-
-        <aside class="task-pane">
-            <h2>Clayium Experiments</h2>
-
-            <div class="pane-box warning">
-                <strong>Warning: Experimental features ahead!</strong>
-                Turning these on could change how Clayium behaves.
-                Each experiment takes effect the next time Clayium
-                is relaunched.
-            </div>
-
-            <div class="pane-group">
-                <div class="pane-title">Tasks</div>
-                <button type="button" class="link" id="pane-reset">Reset all experiments</button>
-                <button type="button" class="link" id="pane-relaunch">Relaunch Clayium</button>
-            </div>
-
-            <div class="pane-group">
-                <div class="pane-title">See also</div>
-                <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>
-            </div>
-        </aside>
-
-        <div class="flags-area">
-            <div class="tabs" role="tablist">
-                ${tabs}
-            </div>
-
-            <div class="panels">
-                ${panels}
-            </div>
-
-            <p id="no-results" hidden>No search results found.</p>
-        </div>
-
+<main class="container">
+    <div class="title-row">
+        <h1>Experiments</h1>
+        <span id="version">${BROWSER_VERSION}</span>
     </div>
 
-    <div class="status-bar">
-        <p class="status-bar-field" id="count"></p>
-        <p class="status-bar-field fixed">Clayium ${BROWSER_VERSION}</p>
+    <p class="warning">
+        <span class="warning-title">WARNING: EXPERIMENTAL FEATURES AHEAD!</span>
+        By enabling these features, you could lose browser data or
+        compromise your security or privacy. Enabled features apply to
+        all users of this browser. If you are an enterprise admin you
+        should not be using these flags in production.
+    </p>
+
+    <p class="beta">
+        Interested in cool new Clayium features? Visit the
+        <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>.
+    </p>
+
+    <div class="tabs" role="tablist">
+        <div class="tab active" role="tab" data-tab="available">Available</div>
+        <div class="tab" role="tab" data-tab="unavailable">Unavailable</div>
     </div>
 
-</div>
+    <section id="available" class="flags"></section>
+
+    <section id="unavailable" class="flags" hidden></section>
+
+    <p id="no-results" hidden>No search results found.</p>
+</main>
 
 <div class="restart-bar" id="restart" hidden>
-    <span class="message">
-        Your changes will take effect the next time you relaunch
-        Clayium.
-    </span>
+    <div class="container row">
+        <span>
+            Your changes will take effect the next time you relaunch
+            Clayium.
+        </span>
 
-    <button type="button" id="relaunch" class="default">Relaunch</button>
+        <button type="button" id="relaunch">Relaunch</button>
+    </div>
 </div>
 
 <script>
@@ -5927,6 +5493,7 @@ ${FLAGS_PAGE_SCRIPT}
 </body>
 </html>`;
 }
+
 
 /* ERROR PAGES */
 
