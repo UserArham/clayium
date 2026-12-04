@@ -197,21 +197,23 @@ body {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 5px;
-    padding: 8px 10px;
+    gap: 4px;
+    padding: 4px 7px;
     background: linear-gradient(#edf6fd, #dceaf7);
     border-top: 1px solid white;
     border-bottom: 1px solid var(--line);
 }
 
-.icon-button {
+#toolbar .icon-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    min-width: 36px;
-    min-height: 35px;
-    padding: 5px 7px;
+    flex: 0 0 31px;
+    width: 31px;
+    min-width: 31px;
+    height: 31px;
+    min-height: 31px;
+    padding: 3px;
 }
 
 .icon-button svg {
@@ -255,8 +257,8 @@ body {
     flex: 1 1 0;
     gap: 7px;
     min-width: 55px;
-    height: 36px;
-    padding: 3px 7px;
+    height: 32px;
+    padding: 2px 6px;
     border: 1px solid #9bb6ce;
     border-radius: 5px;
     background: linear-gradient(#fff, #f1f7fc);
@@ -955,12 +957,16 @@ body {
 @media(max-width:760px) {
     #toolbar {
         gap: 2px;
-        padding: 5px 3px;
+        padding: 3px;
     }
 
-    .icon-button {
-        min-width: 29px;
-        padding: 3px;
+    #toolbar .icon-button {
+        flex-basis: 28px;
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 2px;
     }
 
     .icon-button svg {
@@ -1224,6 +1230,7 @@ body {
                     <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.1a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 3.73h.09a1.7 1.7 0 0 0 1.03-1.56V2a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.7 1.7 0 0 0-.34 1.88v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/>
                 </svg>
             </button>
+
 
             <button class="icon-button"
                     id="menu-button" title="Menu">
