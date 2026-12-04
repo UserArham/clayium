@@ -29,8 +29,7 @@ Clayium inspires multiple products, including:
 - **Zoom** - The status bar has zoom out, the zoom level (click to reset) and zoom in; Ctrl and +/−/0 work too. Each tab has its own zoom, and an experiment can remember the zoom per website
 - **Search engines** - Bing, Brave, DuckDuckGo, Ecosia, Google and Startpage can be chosen under Settings → Search
 - **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
-- **Clayium flags** - Type `clayium://flags` in the address bar to turn experiments on or off: startup, tabs, privacy, appearance and the desktop joke (18 experiments, each one wired to real behaviour), then relaunch Clayium to apply them
-- **Windows 7 desktop joke** - Minimizing or closing Clayium shows a Windows 7 desktop whose Start menu has no programs in it; Clayium opens again from the taskbar, the Start menu or its desktop icon. Can be turned off in `clayium://flags`
+- **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off: startup, tabs, privacy and appearance, then relaunch Clayium to apply them
 
 And so much more!
 
@@ -44,7 +43,7 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 143.072.1204.0001
+Version: 147.1.7997.4835
 
 
 ## HTTP/2 proxy backend
