@@ -30,7 +30,11 @@ Clayium inspires multiple products, including:
 - **Zoom** - The status bar has zoom out, the zoom level (click to reset) and zoom in; Ctrl and +/−/0 work too. Each tab has its own zoom, and an experiment can remember the zoom per website
 - **Search engines** - Bing, Brave, DuckDuckGo, Ecosia, Google and Startpage can be chosen under Settings → Search
 - **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
-- **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off: startup, tabs, privacy and appearance, then relaunch Clayium to apply them
+- **Split view** - The split view button in the toolbar shows two pages side by side
+- **Closed screen** - Closing Clayium shows the shutdown screen of the chosen look (the amber "It's now safe to turn off your computer." of Windows 95 and 98, the orange blocks of XP, the ring of Vista and later) with a Reopen Clayium button, instead of a small dialog
+- **Clayium games** - `clayium://games` lists them with the best results kept in the browser: `clayium://pig` (an endless runner in the spirit of the dinosaur: jump hay bales and fences, duck crows, night falls after 700 points), `clayium://snake`, `clayium://pong` (first to 7 against Clayium) and `clayium://mines` (Minesweeper, 9 × 9 with 10 mines, drawn with 98.css). The Games entry in the menu opens the list
+- **More clayium:// pages** - `clayium://about` (version, look, engine, user agent, what is stored), `clayium://themes`, `clayium://newtab`, `clayium://flags`, `clayium://wisp`
+- **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off (23 of them): startup, tabs, privacy, appearance and the games (Clayium Pig at night, with sound), then relaunch Clayium to apply them. Among them: a clock in the status bar, hiding the zoom buttons, tabs below the page, and opening address bar searches in a new tab
 
 And so much more!
 
@@ -44,7 +48,7 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 147.1.7997.4835
+Version: 149.0.1205.0001
 
 
 ## HTTP/2 proxy backend

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 148.2.1727.9432</title>
+<title>Clayium 149.0.1205.0001</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -916,6 +916,156 @@ body {
     display: none;
 }
 
+/* CLOSED SCREEN. The colours of each look are in clayium-themes.css
+   (--c-closed-*); this is only the layout. */
+
+#closed-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: grid;
+    place-items: center;
+    background: var(--c-closed-bg, #000000);
+    color: var(--c-closed-fg, #ffffff);
+    font-family: var(--c-closed-font, "Segoe UI", Tahoma, Arial, sans-serif);
+    animation: closed-in 0.35s ease-out;
+}
+
+@keyframes closed-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.closed-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 90vw;
+    padding: 48px 24px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 42%, var(--c-closed-glow, transparent), transparent 70%);
+}
+
+.closed-icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 6px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 18px var(--c-closed-glow, transparent));
+}
+
+.closed-kicker {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.closed-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.closed-text {
+    margin: 0;
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+/* A blinking cursor after the text (shown by the 95 and 98 looks). */
+
+.closed-text::after {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    margin-left: 6px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    opacity: 0;
+}
+
+@keyframes closed-blink {
+    50% { opacity: 1; }
+}
+
+/* The orange blocks of the Windows XP shutdown screen (shown by xp). */
+
+.closed-progress {
+    display: none;
+    gap: 4px;
+    margin: 4px 0;
+}
+
+.closed-progress i {
+    width: 10px;
+    height: 10px;
+    background: var(--c-closed-accent, #ff8c00);
+    opacity: 0.25;
+    animation: closed-progress 1.4s linear infinite;
+}
+
+.closed-progress i:nth-child(2) { animation-delay: 0.15s; }
+.closed-progress i:nth-child(3) { animation-delay: 0.3s; }
+.closed-progress i:nth-child(4) { animation-delay: 0.45s; }
+.closed-progress i:nth-child(5) { animation-delay: 0.6s; }
+.closed-progress i:nth-child(6) { animation-delay: 0.75s; }
+
+@keyframes closed-progress {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+/* The ring of Windows Vista and later (shown by the other looks). */
+
+.closed-spinner {
+    display: none;
+    width: 34px;
+    height: 34px;
+    margin: 4px 0;
+    border: 4px solid transparent;
+    border-top-color: var(--c-closed-accent, #4a8fe2);
+    border-right-color: var(--c-closed-accent, #4a8fe2);
+    border-radius: 50%;
+    animation: closed-spin 0.9s linear infinite;
+}
+
+@keyframes closed-spin {
+    to { transform: rotate(360deg); }
+}
+
+#reopen-browser {
+    min-width: 160px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* STATUS BAR CLOCK (clayium://flags) */
+
+#status-clock {
+    flex: 0 0 auto;
+    min-width: 60px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* HIDE THE ZOOM BUTTONS (clayium://flags) */
+
+.hide-zoom #status-zoom {
+    display: none;
+}
+
+/* TABS BELOW THE PAGE (clayium://flags): the strip is moved to the end
+   of the window body, right above the status bar. */
+
+.tabs-below #tab-menu {
+    order: 10;
+    padding: 0 8px 5px;
+}
+
 /* The hidden attribute always hides, even where display is set. */
 
 [hidden] {
@@ -1061,7 +1211,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 148.2.1727.9432
+            Clayium 149.0.1205.0001
         </div>
 
         <div class="title-bar-controls">
@@ -1332,7 +1482,9 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field">Clayium 148.2.1727.9432</p>
+        <p class="status-bar-field">Clayium 149.0.1205.0001</p>
+
+        <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
 
 </div>
@@ -1343,21 +1495,27 @@ body {
 
 <ul class="context-menu" id="context-menu" role="menu" hidden></ul>
 
+<!-- CLOSED SCREEN: Clayium is "shut down". A dark screen in the style
+     of the chosen look (clayium-themes.css) with the one button that
+     matters. -->
+
 <div id="closed-screen" hidden>
-    <div class="window glass active" style="width:min(400px,92%)">
-        <div class="title-bar">
-            <div class="title-bar-text">
-                <img class="clayium-window-icon"
-                     src="https://i.postimg.cc/CRgv1Nmd/image.png"
-                     alt="Clayium">
-                Clayium 148.2.1727.9432
-            </div>
+    <div class="closed-inner">
+        <img class="closed-icon"
+             src="https://i.postimg.cc/CRgv1Nmd/image.png"
+             alt="Clayium">
+
+        <p class="closed-kicker">Clayium 149.0.1205.0001</p>
+        <h2 class="closed-title">Clayium is closed.</h2>
+        <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
+
+        <div class="closed-progress" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
 
-        <div class="window-body has-space">
-            <h3>Clayium is closed.</h3>
-            <button class="default" id="reopen-browser">Reopen Clayium</button>
-        </div>
+        <div class="closed-spinner" aria-hidden="true"></div>
+
+        <button class="default" id="reopen-browser">Reopen Clayium</button>
     </div>
 </div>
 
@@ -1374,7 +1532,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "148.2.1727.9432";
+const BROWSER_VERSION = "149.0.1205.0001";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
 /* Google is the default home page and search engine. */
@@ -1453,6 +1611,31 @@ let nextId = 1;
 let historyData = load("clayium_history", []);
 let bookmarks = load("clayium_bookmarks", []);
 let downloads = load("clayium_downloads", []);
+
+/* Best results of the games (clayium://games), one number per game. A
+   game asks for its own best when it opens and reports a new one. */
+
+let scores = load("clayium_scores", {});
+
+if (!scores || typeof scores !== "object") {
+    scores = {};
+}
+
+function bestScore(game) {
+    const value = Number(scores[game]);
+
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+function recordScore(game, value) {
+    const number = Math.floor(Number(value));
+
+    if (!Number.isFinite(number) || number <= 0) return;
+
+    scores[game] = number;
+
+    save("clayium_scores", scores);
+}
 
 let settings = {
     engine: "Google",
@@ -1652,7 +1835,8 @@ const FLAG_CATEGORIES = [
     ["tabs", "Tabs"],
     ["privacy", "Privacy"],
     ["appearance", "Appearance"],
-    ["desktop", "Desktop"]
+    ["desktop", "Desktop"],
+    ["games", "Games"]
 ];
 
 /* Every experiment below works in this build. Each one is wired to a
@@ -1814,6 +1998,61 @@ const FLAGS = [
             "The zoom chosen for a website is kept and used again " +
             "the next time a page of that website opens.",
         enabled: false
+    },
+    {
+        id: "clayium-search-new-tab",
+        category: "tabs",
+        name: "Open address bar searches in a new tab",
+        description:
+            "What you type in the address bar opens in a new tab and " +
+            "the page you were on stays, as long as that tab has " +
+            "already been used for something.",
+        enabled: false
+    },
+    {
+        id: "clayium-clock",
+        category: "appearance",
+        name: "Show the time in the status bar",
+        description:
+            "A clock at the end of the status bar, like the one in the " +
+            "Windows taskbar.",
+        enabled: false
+    },
+    {
+        id: "clayium-hide-zoom",
+        category: "appearance",
+        name: "Hide the zoom buttons",
+        description:
+            "Leave the zoom out, zoom level and zoom in buttons out of " +
+            "the status bar. Ctrl and +, - or 0 still zoom.",
+        enabled: false
+    },
+    {
+        id: "clayium-tabs-below",
+        category: "appearance",
+        name: "Show the tabs below the page",
+        description:
+            "The tab strip moves under the webpage, right above the " +
+            "status bar, as in the classic Opera browsers.",
+        enabled: false
+    },
+    {
+        id: "clayium-pig-night",
+        category: "games",
+        name: "Clayium Pig: run at night",
+        description:
+            "The pig game (clayium://pig) starts in the dark with the " +
+            "stars and the moon instead of waiting for 700 points.",
+        enabled: false
+    },
+    {
+        id: "clayium-pig-sound",
+        category: "games",
+        name: "Clayium Pig: sound effects",
+        description:
+            "A beep for every jump, every 100 points and every crash " +
+            "in clayium://pig.",
+        enabled: false
     }
 ];
 
@@ -1873,6 +2112,18 @@ function applyFlagUI() {
         flagEnabled("clayium-active-tab-close")
     );
 
+    document.documentElement.classList.toggle(
+        "hide-zoom",
+        flagEnabled("clayium-hide-zoom")
+    );
+
+    document.documentElement.classList.toggle(
+        "tabs-below",
+        flagEnabled("clayium-tabs-below")
+    );
+
+    applyClockFlag();
+
     if (flagEnabled("clayium-address-suggestions")) {
         $("address").setAttribute("list", "address-suggestions");
     } else {
@@ -1880,6 +2131,37 @@ function applyFlagUI() {
     }
 
     updateAddressSuggestions();
+}
+
+/* The clock in the status bar (clayium://flags). */
+
+let clockTimer = null;
+
+function updateClock() {
+    const now = new Date();
+
+    $("status-clock").textContent =
+        String(now.getHours()).padStart(2, "0") + ":"
+        + String(now.getMinutes()).padStart(2, "0");
+
+    $("status-clock").title =
+        now.toLocaleDateString() + " " + now.toLocaleTimeString();
+}
+
+function applyClockFlag() {
+    const on = flagEnabled("clayium-clock");
+
+    $("status-clock").hidden = !on;
+
+    if (on && clockTimer === null) {
+        updateClock();
+
+        clockTimer = setInterval(updateClock, 10000);
+    } else if (!on && clockTimer !== null) {
+        clearInterval(clockTimer);
+
+        clockTimer = null;
+    }
 }
 
 /* Suggestions come from the browsing history only. Incognito visits
@@ -3290,7 +3572,19 @@ $("home").onclick = goHome;
 $("address-form").addEventListener("submit", event => {
     event.preventDefault();
 
-    navigate($("address").value);
+    const input = $("address").value;
+    const tab = activeTab();
+
+    /* With the experiment on, the page you were on stays and what you
+       typed opens in a tab of its own. A tab that has only been used
+       for its first page still takes the search itself. */
+
+    if (flagEnabled("clayium-search-new-tab") && tab && tab.navigation.length > 1) {
+        createTab(input);
+    } else {
+        navigate(input);
+    }
+
     $("address").blur();
 });
 
@@ -4075,13 +4369,11 @@ function showSettings() {
             <h4>Experiments</h4>
 
             <p class="settings-help">
-                Experimental features can be turned on by typing
-                clayium://flags in the address bar.
+                Type <strong>clayium://flags</strong> in the address bar to
+                turn experiments on or off, then relaunch Clayium.
+                clayium://themes changes the look and clayium://games
+                lists the games.
             </p>
-
-            <div class="panel-actions">
-                <button id="settings-flags">Open clayium://flags</button>
-            </div>
          </section>
 
          <section class="settings-section">
@@ -4148,12 +4440,6 @@ function showSettings() {
 
     $("settings-export-history").onclick =
         () => exportJSON("clayium-history.json", historyData);
-
-    $("settings-flags").onclick = () => {
-        closePanel();
-
-        navigate("clayium://flags");
-    };
 
     $("wisp-details").onclick = () => {
         closePanel();
@@ -4304,6 +4590,14 @@ const MENU_ICONS = {
             <circle cx="15.5" cy="7.5" r="1.2"/>
         </svg>
     `,
+    games: `
+        <svg viewBox="0 0 24 24">
+            <path d="M6 9h12a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1.5a2 2 0 0 1-1.6-.8L14 17h-4l-.9 1.2a2 2 0 0 1-1.6.8H6a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4Z"/>
+            <path d="M8 12v4M6 14h4"/>
+            <circle cx="16" cy="13" r="0.9" fill="currentColor"/>
+            <circle cx="18.5" cy="15" r="0.9" fill="currentColor"/>
+        </svg>
+    `,
     settings: `
         <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"/>
@@ -4364,6 +4658,7 @@ function showMainMenu() {
                 ${menuButton("menu-extensions", MENU_ICONS.extensions, "Extensions")}
                 ${menuButton("menu-settings", MENU_ICONS.settings, "Settings")}
                 ${menuButton("menu-themes", MENU_ICONS.themes, "Themes")}
+                ${menuButton("menu-games", MENU_ICONS.games, "Games")}
                 ${menuButton("menu-downloads", MENU_ICONS.downloads, "Downloads")}
             </div>
         </section>
@@ -4432,6 +4727,11 @@ function showMainMenu() {
     $("menu-themes").onclick = () => {
         closePanel();
         openClayiumPage("clayium://themes");
+    };
+
+    $("menu-games").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://games");
     };
 
     $("menu-downloads").onclick = () => {
@@ -4602,6 +4902,31 @@ $("maximize").onclick = async () => {
     }
 };
 
+/* What the closed screen says in each look: the shutdown screens of
+   Windows 95 and 98, "shutting down" everywhere else. */
+
+const CLOSED_TEXTS = {
+    "95": "It's now safe to turn off your computer.",
+    "98": "It's now safe to turn off your computer.",
+    xp: "Clayium is shutting down...",
+    vista: "Shutting down...",
+    "7": "Shutting down...",
+    "8": "Shutting down",
+    "10": "Shutting down",
+    "11": "Shutting down"
+};
+
+function showClosedScreen() {
+    $("closed-text").textContent =
+        CLOSED_TEXTS[currentTheme().id] || "Shutting down...";
+
+    $("closed-screen").hidden = false;
+
+    /* Enter reopens, as the button has the focus. */
+
+    $("reopen-browser").focus();
+}
+
 $("close-app").onclick = () => {
     /* Incognito tabs are discarded unless the experiment keeps them. */
 
@@ -4610,7 +4935,7 @@ $("close-app").onclick = () => {
     $("browser").hidden = true;
     $("minimized").hidden = true;
 
-    $("closed-screen").hidden = false;
+    showClosedScreen();
 };
 
 $("reopen-browser").onclick = () => {
@@ -4831,6 +5156,24 @@ function openInternalPage(tab, url) {
         tab.title = "New Tab";
 
         renderDocument(tab, newTabPageHTML(tab));
+    } else if (GAME_PAGES[page] || page === "mines") {
+        tab.title = page === "mines" ? GAME_TITLES.mines : GAME_PAGES[page].title;
+
+        renderDocument(tab, page === "mines" ? minesPageHTML() : gamePageHTML(page));
+
+        /* The games take the keyboard at once, without a click first. */
+
+        setTimeout(() => {
+            if (activeId === tab.id && tab.frame) tab.frame.focus();
+        }, 50);
+    } else if (page === "games") {
+        tab.title = "Clayium Games";
+
+        renderDocument(tab, gamesPageHTML());
+    } else if (page === "about") {
+        tab.title = "About Clayium";
+
+        renderDocument(tab, aboutPageHTML());
     } else if (page === "wisp") {
         tab.title = "Wisp";
 
@@ -5926,6 +6269,2154 @@ ${THEMES_PAGE_SCRIPT}
 
 </body>
 </html>`;
+}
+
+/* GAMES (clayium://pig, snake, pong, mines), clayium://games AND
+   clayium://about. The pages are drawn like the themes page; the
+   games draw themselves on a canvas. */
+
+const GAME_PAGE_CSS = `
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 22px 16px 28px;
+    background: #f6f7f9;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.best {
+    color: #5f6368;
+    font-size: 13px;
+}
+
+.best strong {
+    color: #202124;
+    font-variant-numeric: tabular-nums;
+}
+
+.board {
+    max-width: 100%;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    line-height: 0;
+}
+
+canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    border-radius: 4px;
+    touch-action: none;
+    cursor: pointer;
+}
+
+.keys {
+    width: 100%;
+    max-width: 600px;
+    margin: 12px 0 0;
+    color: #5f6368;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.keys kbd {
+    padding: 1px 6px;
+    background: #ffffff;
+    border: 1px solid #c4c7c5;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: #202124;
+    font: 12px Consolas, "Courier New", monospace;
+}
+
+footer {
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+footer a {
+    color: #1a73e8;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+`;
+
+/* Minesweeper is drawn with 98.css, the way the original looks. */
+
+const MINES_PAGE_CSS = `
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 16px;
+    background: #008080;
+}
+
+.window {
+    width: auto;
+    max-width: 100%;
+}
+
+.window-body {
+    margin: 0;
+    padding: 8px;
+}
+
+.face-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 4px 6px;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+}
+
+.lcd {
+    min-width: 56px;
+    padding: 2px 3px;
+    background: #000000;
+    color: #ff0000;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    font: bold 20px "Courier New", monospace;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+#face {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(9, 24px);
+    width: max-content;
+    max-width: 100%;
+    padding: 3px;
+    border: 3px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    background: #c0c0c0;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    border: 2px solid;
+    border-color: #ffffff #808080 #808080 #ffffff;
+    background: #c0c0c0;
+    font: bold 14px "Pixelated MS Sans Serif", Tahoma, Arial, sans-serif;
+    cursor: default;
+    user-select: none;
+}
+
+.cell.open {
+    border: 1px solid #808080;
+    border-right-color: #c0c0c0;
+    border-bottom-color: #c0c0c0;
+}
+
+.cell.boom {
+    background: #ff0000;
+}
+
+.cell.wrong {
+    text-decoration: line-through;
+    background: #a8a8a8;
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    color: #000000;
+}
+
+.tools label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+}
+
+.tools input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+}
+
+#message {
+    flex: 1;
+    text-align: right;
+}
+
+.info {
+    color: #ffffff;
+    font: 12px Tahoma, Arial, sans-serif;
+}
+
+.info a {
+    color: #ffffff;
+}
+`;
+
+const GAMES_PAGE_CSS = `
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: #f8f9fa;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+header {
+    background: #ffffff;
+    border-bottom: 1px solid #dadce0;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+header .container {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    min-height: 64px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 400;
+}
+
+header span {
+    color: #5f6368;
+    font-size: 13px;
+}
+
+main {
+    padding: 28px 0 48px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 16px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.card .emoji {
+    font-size: 34px;
+    line-height: 1;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.card p {
+    margin: 0;
+    color: #5f6368;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.card .record {
+    margin-top: auto;
+    color: #202124;
+    font-variant-numeric: tabular-nums;
+}
+
+.card .play {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 7px 18px;
+    background: #1a73e8;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+h3 {
+    margin: 32px 0 12px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.pages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+}
+
+.pages li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 11px 16px;
+    border-top: 1px solid #e8eaed;
+    font-size: 13px;
+}
+
+.pages li:first-child {
+    border-top: 0;
+}
+
+.pages a {
+    color: #1a73e8;
+    text-decoration: none;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.pages a:hover {
+    text-decoration: underline;
+}
+
+.pages span {
+    color: #5f6368;
+}
+`;
+
+const ABOUT_PAGE_CSS = `
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 32px 16px 48px;
+    background: #f8f9fa;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+main {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+h1 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 400;
+}
+
+h1 img {
+    width: 56px;
+    height: 56px;
+}
+
+.tagline {
+    margin: 0 0 24px;
+    color: #5f6368;
+}
+
+h2 {
+    margin: 28px 0 10px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+dl {
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+}
+
+dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid #e8eaed;
+}
+
+dl div:first-child {
+    border-top: 0;
+}
+
+dt {
+    color: #5f6368;
+}
+
+dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+ul {
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.7;
+}
+
+a {
+    color: #1a73e8;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+code {
+    padding: 1px 5px;
+    background: #e8eaed;
+    border-radius: 4px;
+    font: 12px Consolas, "Courier New", monospace;
+}
+
+p {
+    line-height: 1.6;
+}
+`;
+
+/* Shared by the pages drawn here: a way to talk to Clayium, links that
+   open other clayium:// pages in the same tab, and a last chance to
+   report a result when the page goes away (a game may define
+   onPageHide). */
+
+const PAGE_SCRIPT_PRELUDE = `
+    function send(message) {
+        message.clayium = true;
+        message.token = TOKEN;
+
+        try {
+            window.parent.postMessage(message, "*");
+        } catch (error) {
+            // The frame may have been detached.
+        }
+    }
+
+    document.addEventListener("click", function (event) {
+        var target = event.target;
+
+        var link = target && target.closest ? target.closest("a[data-clayium]") : null;
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        send({type: "navigate", url: link.getAttribute("href"), newTab: false});
+    });
+
+    window.addEventListener("pagehide", function () {
+        if (typeof onPageHide === "function") onPageHide();
+    });
+`;
+
+const GAME_TITLES = {
+    pig: "Clayium Pig",
+    snake: "Snake",
+    pong: "Pong",
+    mines: "Minesweeper"
+};
+
+/* The scripts of the games. They are used as they are inside a page
+   that already has TOKEN, BEST (and for the pig NIGHT and SOUND). */
+
+const PIG_PAGE_SCRIPT = `
+
+    /* CLAYIUM PIG: an endless runner in the spirit of the dinosaur.
+       Space, the up arrow, W or a tap make the pig jump over hay
+       bales and fences and under crows; the down arrow or S makes it
+       duck (or fall faster in mid-air). After 700 points night falls. */
+
+    var canvas = document.getElementById("game");
+
+    var ctx = canvas.getContext("2d");
+
+    var W = canvas.width;
+
+    var H = canvas.height;
+
+    var GROUND = H - 22;
+
+    var SCALE = 3;
+
+    var COLORS = {
+        p: "#f4a0b5", d: "#d97c95", k: "#1f1f1f", n: "#e58aa3",
+        h: "#e8c35a", H: "#b08a2a", f: "#a0693c",
+        b: "#2b2b2b", y: "#e2b13c"
+    };
+
+    var SPRITES = {
+        run1: [
+            "....................",
+            "...........pppp.....",
+            "..........pddpppp...",
+            ".........ppppppppp..",
+            ".........pppkpppppn.",
+            "..p.....pppppppppnkn",
+            "...p...ppppppppppnn.",
+            "....pppppppppppppp..",
+            ".....pppppppppppp...",
+            "......pppppppppp....",
+            "......pp...pp...pp..",
+            "......dd...dd...dd.."
+        ],
+        run2: [
+            "....................",
+            "...........pppp.....",
+            "..........pddpppp...",
+            ".........ppppppppp..",
+            ".........pppkpppppn.",
+            "...p....pppppppppnkn",
+            "....p..ppppppppppnn.",
+            "....pppppppppppppp..",
+            ".....pppppppppppp...",
+            "......pppppppppp....",
+            ".......pp..pp..pp...",
+            ".......dd..dd..dd..."
+        ],
+        jump: [
+            "....................",
+            "...........pppp.....",
+            "..........pddpppp...",
+            ".........ppppppppp..",
+            ".........pppkpppppn.",
+            "..p.....pppppppppnkn",
+            "...p...ppppppppppnn.",
+            "....pppppppppppppp..",
+            ".....pppppppppppp...",
+            "......pppppppppp....",
+            ".......pp..pp..pp...",
+            "...................."
+        ],
+        duck: [
+            "....................",
+            "....................",
+            "....................",
+            "....................",
+            "..............pppp..",
+            ".p...........pddppp.",
+            "..p.........pppkpppn",
+            "...ppppppppppppppnkn",
+            "....ppppppppppppnn..",
+            ".....pppppppppppp...",
+            "......pp...pp...pp..",
+            "......dd...dd...dd.."
+        ],
+        hay: [
+            "HHHHHHHHHH",
+            "HhhhhhhhhH",
+            "HhhhhhhhhH",
+            "HHHHHHHHHH",
+            "HhhhhhhhhH",
+            "HhhhhhhhhH",
+            "HhhhhhhhhH",
+            "HHHHHHHHHH",
+            "HhhhhhhhhH",
+            "HHHHHHHHHH"
+        ],
+        fence: [
+            ".f...........f.",
+            "fff.........fff",
+            "fff.........fff",
+            "fffffffffffffff",
+            "fffffffffffffff",
+            "fff.........fff",
+            "fff.........fff",
+            "fffffffffffffff",
+            "fffffffffffffff",
+            "fff.........fff",
+            "fff.........fff"
+        ],
+        crow1: [
+            "......bb....",
+            ".....bbbb...",
+            ".....bbbb...",
+            "yyyy.bbbbbb.",
+            "....bbbbbbbb",
+            ".....bbbb...",
+            "......bb...."
+        ],
+        crow2: [
+            "............",
+            "............",
+            "yyyy.bbbbbb.",
+            "....bbbbbbbb",
+            "....bb..bb..",
+            "...bb....bb.",
+            "............"
+        ]
+    };
+
+    function drawSprite(sprite, x, y) {
+        for (var row = 0; row < sprite.length; row++) {
+            var line = sprite[row];
+
+            for (var col = 0; col < line.length; col++) {
+                var color = COLORS[line.charAt(col)];
+
+                if (!color) continue;
+
+                ctx.fillStyle = color;
+
+                ctx.fillRect(x + col * SCALE, y + row * SCALE, SCALE, SCALE);
+            }
+        }
+    }
+
+    function spriteSize(sprite) {
+        return {w: sprite[0].length * SCALE, h: sprite.length * SCALE};
+    }
+
+    function pad(value) {
+        var text = String(Math.floor(value));
+
+        while (text.length < 5) text = "0" + text;
+
+        return text;
+    }
+
+    var state = "ready";
+
+    var pig = {y: GROUND, vy: 0, jumping: false, ducking: false};
+
+    var duckKey = false;
+
+    var obstacles = [];
+
+    var distance = 0;
+
+    var score = 0;
+
+    var best = BEST;
+
+    var speed = 6;
+
+    var anim = 0;
+
+    var night = NIGHT;
+
+    var overAt = 0;
+
+    var milestone = 0;
+
+    var stars = [];
+
+    var pebbles = [];
+
+    var audio = null;
+
+    for (var i = 0; i < 40; i++) {
+        stars.push({x: Math.random() * W, y: Math.random() * (GROUND - 70), s: Math.random() > 0.75 ? 2 : 1});
+    }
+
+    for (var j = 0; j < 14; j++) {
+        pebbles.push({x: Math.random() * W, w: 2 + Math.random() * 6});
+    }
+
+    function beep(freq, duration, type, endFreq) {
+        if (!SOUND) return;
+
+        try {
+            if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+
+            var now = audio.currentTime;
+
+            var osc = audio.createOscillator();
+
+            var gain = audio.createGain();
+
+            osc.type = type || "square";
+
+            osc.frequency.setValueAtTime(freq, now);
+
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+            gain.gain.setValueAtTime(0.05, now);
+
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+
+            gain.connect(audio.destination);
+
+            osc.start(now);
+
+            osc.stop(now + duration);
+        } catch (error) {
+            audio = null;
+        }
+    }
+
+    function report() {
+        var value = Math.floor(score);
+
+        if (value > best) best = value;
+
+        if (value > BEST) {
+            BEST = value;
+
+            send({type: "score", game: "pig", score: value});
+        }
+
+        document.getElementById("best").textContent = String(best);
+    }
+
+    function reset() {
+        pig.y = GROUND;
+        pig.vy = 0;
+        pig.jumping = false;
+        pig.ducking = false;
+
+        obstacles = [];
+
+        distance = 0;
+        score = 0;
+        speed = 6;
+        milestone = 0;
+        night = NIGHT;
+    }
+
+    function start() {
+        reset();
+
+        state = "running";
+    }
+
+    function jump() {
+        if (state === "over") {
+            if (Date.now() - overAt > 500) start();
+
+            return;
+        }
+
+        if (state === "ready") {
+            start();
+
+            return;
+        }
+
+        if (pig.jumping) return;
+
+        pig.vy = -11.5;
+        pig.jumping = true;
+        pig.ducking = false;
+
+        beep(520, 0.07, "square", 760);
+    }
+
+    function setDuck(on) {
+        duckKey = on;
+
+        if (!pig.jumping) pig.ducking = on;
+    }
+
+    function spawn() {
+        var kinds = score > 120 ? ["hay", "fence", "crow"] : ["hay", "fence"];
+
+        var kind = kinds[Math.floor(Math.random() * kinds.length)];
+
+        var size = spriteSize(SPRITES[kind === "crow" ? "crow1" : kind]);
+
+        var high = kind === "crow" && Math.random() < 0.5;
+
+        obstacles.push({
+            kind: kind,
+            x: W + 10,
+            y: high ? GROUND - size.h - 30 : GROUND - size.h,
+            w: size.w,
+            h: size.h,
+            gap: (260 + Math.random() * 220) * (0.7 + 0.3 * speed / 6)
+        });
+    }
+
+    function die() {
+        state = "over";
+
+        overAt = Date.now();
+
+        beep(220, 0.3, "sawtooth", 50);
+
+        report();
+    }
+
+    function update(frames) {
+        distance += speed * frames;
+
+        score = distance / 40;
+
+        speed = 6 + Math.min(7, distance / 15000);
+
+        if (!NIGHT) night = Math.floor(score / 700) % 2 === 1;
+
+        if (pig.jumping) {
+            pig.vy += (duckKey ? 1.5 : 0.6) * frames;
+
+            pig.y += pig.vy * frames;
+
+            if (pig.y >= GROUND) {
+                pig.y = GROUND;
+                pig.vy = 0;
+                pig.jumping = false;
+                pig.ducking = duckKey;
+            }
+        }
+
+        for (var i = obstacles.length - 1; i >= 0; i--) {
+            obstacles[i].x -= speed * frames;
+
+            if (obstacles[i].x + obstacles[i].w < -10) obstacles.splice(i, 1);
+        }
+
+        var last = obstacles[obstacles.length - 1];
+
+        if (!last || last.x < W - last.gap) spawn();
+
+        /* The pig's box is a little smaller than its drawing, as in
+           the original, so near misses feel fair. */
+
+        var px = 44, pw = 42;
+
+        var ph = pig.ducking ? 22 : 34;
+
+        var py = pig.y - ph;
+
+        for (var j = 0; j < obstacles.length; j++) {
+            var o = obstacles[j];
+
+            var ox = o.x + 6, oy = o.y + 6, ow = o.w - 12, oh = o.h - 10;
+
+            if (px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy) {
+                die();
+
+                return;
+            }
+        }
+
+        var mark = Math.floor(score / 100);
+
+        if (mark > milestone) {
+            milestone = mark;
+
+            beep(1200, 0.06, "square");
+
+            report();
+        }
+
+        if (Math.floor(score) > best) best = Math.floor(score);
+    }
+
+    function draw() {
+        ctx.fillStyle = night ? "#0f1a2e" : "#cfe9f7";
+
+        ctx.fillRect(0, 0, W, H);
+
+        if (night) {
+            ctx.fillStyle = "#ffffff";
+
+            for (var i = 0; i < stars.length; i++) {
+                ctx.fillRect(stars[i].x, stars[i].y, stars[i].s, stars[i].s);
+            }
+
+            ctx.fillStyle = "#f3edc8";
+
+            ctx.beginPath();
+
+            ctx.arc(W - 90, 40, 14, 0, Math.PI * 2);
+
+            ctx.fill();
+
+            ctx.fillStyle = "#0f1a2e";
+
+            ctx.beginPath();
+
+            ctx.arc(W - 96, 34, 12, 0, Math.PI * 2);
+
+            ctx.fill();
+        } else {
+            ctx.fillStyle = "#ffe27a";
+
+            ctx.beginPath();
+
+            ctx.arc(W - 90, 40, 16, 0, Math.PI * 2);
+
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+
+            for (var c = 0; c < 3; c++) {
+                var cx = ((c * 230 + 80 - distance * 0.05) % (W + 120) + W + 120) % (W + 120) - 60;
+
+                ctx.fillRect(cx, 26 + c * 16, 54, 10);
+
+                ctx.fillRect(cx + 12, 20 + c * 16, 30, 8);
+            }
+        }
+
+        /* Hills in the distance, moving slower than the road. */
+
+        ctx.fillStyle = night ? "#1c2a3a" : "#a9d18e";
+
+        for (var h = 0; h < 4; h++) {
+            var hx = ((h * 190 - distance * 0.15) % (W + 200) + W + 200) % (W + 200) - 100;
+
+            ctx.beginPath();
+
+            ctx.arc(hx, GROUND, 70, Math.PI, 0);
+
+            ctx.fill();
+        }
+
+        ctx.fillStyle = night ? "#2a2f3a" : "#6b4a2b";
+
+        ctx.fillRect(0, GROUND, W, H - GROUND);
+
+        ctx.fillStyle = night ? "#3a4050" : "#8a5f38";
+
+        ctx.fillRect(0, GROUND, W, 2);
+
+        ctx.fillStyle = night ? "#4a5163" : "#a9825b";
+
+        for (var p = 0; p < pebbles.length; p++) {
+            var sx = ((pebbles[p].x - distance) % W + W) % W;
+
+            ctx.fillRect(sx, GROUND + 8 + (p % 3) * 3, pebbles[p].w, 2);
+        }
+
+        for (var k = 0; k < obstacles.length; k++) {
+            var o = obstacles[k];
+
+            var sprite = o.kind === "crow" ? (Math.floor(anim) % 2 ? SPRITES.crow1 : SPRITES.crow2) : SPRITES[o.kind];
+
+            drawSprite(sprite, o.x, o.y);
+        }
+
+        var pigSprite = pig.jumping ? SPRITES.jump : pig.ducking ? SPRITES.duck : (Math.floor(anim) % 2 ? SPRITES.run1 : SPRITES.run2);
+
+        drawSprite(pigSprite, 40, pig.y - pigSprite.length * SCALE);
+
+        ctx.font = "bold 16px 'Courier New', monospace";
+
+        ctx.textAlign = "right";
+
+        ctx.fillStyle = night ? "#9aa3b5" : "#8a8a8a";
+
+        ctx.fillText("HI " + pad(best), W - 100, 26);
+
+        ctx.fillStyle = night ? "#ffffff" : "#444444";
+
+        ctx.fillText(pad(score), W - 12, 26);
+
+        ctx.textAlign = "center";
+
+        if (state === "over") {
+            ctx.fillStyle = night ? "#ffffff" : "#333333";
+
+            ctx.fillText("G A M E  O V E R", W / 2, 70);
+
+            ctx.strokeStyle = ctx.fillStyle;
+
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+
+            ctx.arc(W / 2, 100, 11, -0.5, Math.PI * 1.5);
+
+            ctx.stroke();
+
+            ctx.beginPath();
+
+            ctx.moveTo(W / 2 + 4, 82);
+
+            ctx.lineTo(W / 2 + 13, 92);
+
+            ctx.lineTo(W / 2 + 2, 95);
+
+            ctx.closePath();
+
+            ctx.fill();
+
+            ctx.font = "13px 'Courier New', monospace";
+
+            ctx.fillText("Space or tap to run again", W / 2, 130);
+        } else if (state === "ready") {
+            ctx.fillStyle = night ? "#ffffff" : "#333333";
+
+            ctx.font = "13px 'Courier New', monospace";
+
+            ctx.fillText("Space, up or tap: jump   down: duck   hay, fences and crows: avoid", W / 2, 60);
+        }
+    }
+
+    var lastTime = 0;
+
+    function loop(time) {
+        if (!lastTime) lastTime = time;
+
+        var frames = Math.min(50, time - lastTime) / 16.667;
+
+        lastTime = time;
+
+        if (state === "running") {
+            update(frames);
+
+            anim += frames * 0.12;
+        }
+
+        draw();
+
+        requestAnimationFrame(loop);
+    }
+
+    document.addEventListener("keydown", function (event) {
+        var key = event.key;
+
+        if (key === " " || key === "Spacebar" || key === "ArrowUp" || key === "w" || key === "W") {
+            event.preventDefault();
+
+            if (!event.repeat) jump();
+        } else if (key === "ArrowDown" || key === "s" || key === "S") {
+            event.preventDefault();
+
+            setDuck(true);
+        }
+    });
+
+    document.addEventListener("keyup", function (event) {
+        var key = event.key;
+
+        if (key === "ArrowDown" || key === "s" || key === "S") setDuck(false);
+    });
+
+    canvas.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        jump();
+    });
+
+    function onPageHide() {
+        if (state === "running") report();
+    }
+
+    document.getElementById("best").textContent = String(best);
+
+    requestAnimationFrame(loop);
+`;
+
+const SNAKE_PAGE_SCRIPT = `
+
+    /* SNAKE: the classic. Arrow keys or WASD steer, Space starts or
+       restarts; on a touch screen, swipe. Eating makes the snake longer
+       and a little faster; the walls and the tail end the game. */
+
+    var canvas = document.getElementById("game");
+
+    var ctx = canvas.getContext("2d");
+
+    var N = 20, CELL = 20;
+
+    var snake, dir, nextDir, food, score, state, speedMs, acc, best, overAt;
+
+    best = BEST;
+
+    function placeFood() {
+        do {
+            food = {x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N)};
+        } while (snake.some(function (part) { return part.x === food.x && part.y === food.y; }));
+    }
+
+    function reset() {
+        snake = [{x: 9, y: 10}, {x: 8, y: 10}, {x: 7, y: 10}];
+
+        dir = {x: 1, y: 0};
+        nextDir = dir;
+
+        score = 0;
+        speedMs = 150;
+        acc = 0;
+
+        placeFood();
+
+        updateHud();
+    }
+
+    function updateHud() {
+        document.getElementById("score").textContent = String(score);
+
+        document.getElementById("best").textContent = String(best);
+    }
+
+    function die() {
+        state = "over";
+        overAt = Date.now();
+
+        if (score > BEST) {
+            BEST = score;
+
+            send({type: "score", game: "snake", score: score});
+        }
+
+        best = Math.max(best, score);
+
+        updateHud();
+    }
+
+    function step() {
+        dir = nextDir;
+
+        var head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+        if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N) return die();
+
+        for (var i = 0; i < snake.length - 1; i++) {
+            if (snake[i].x === head.x && snake[i].y === head.y) return die();
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+            score++;
+
+            speedMs = Math.max(70, 150 - score * 4);
+
+            placeFood();
+
+            if (score > best) best = score;
+
+            updateHud();
+        } else {
+            snake.pop();
+        }
+    }
+
+    function turn(x, y) {
+        if (state !== "running") return;
+
+        /* The snake cannot turn back into itself. */
+
+        if (x === -dir.x && y === -dir.y) return;
+
+        nextDir = {x: x, y: y};
+    }
+
+    function start() {
+        reset();
+
+        state = "running";
+    }
+
+    function draw() {
+        for (var y = 0; y < N; y++) {
+            for (var x = 0; x < N; x++) {
+                ctx.fillStyle = (x + y) % 2 ? "#d9e7cf" : "#e6f0de";
+
+                ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+            }
+        }
+
+        ctx.fillStyle = "#c0392b";
+
+        ctx.beginPath();
+
+        ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1, 7, 0, Math.PI * 2);
+
+        ctx.fill();
+
+        ctx.fillStyle = "#3f7a36";
+
+        ctx.fillRect(food.x * CELL + CELL / 2 - 1, food.y * CELL + 2, 3, 4);
+
+        for (var i = snake.length - 1; i >= 0; i--) {
+            var part = snake[i];
+
+            ctx.fillStyle = i === 0 ? "#2f6b2a" : (i % 2 ? "#4f9a44" : "#3f7a36");
+
+            ctx.fillRect(part.x * CELL + 1, part.y * CELL + 1, CELL - 2, CELL - 2);
+        }
+
+        var head = snake[0];
+
+        ctx.fillStyle = "#ffffff";
+
+        var ex = dir.x === 0 ? 4 : (dir.x > 0 ? 12 : 4);
+
+        var ey = dir.y === 0 ? 4 : (dir.y > 0 ? 12 : 4);
+
+        ctx.fillRect(head.x * CELL + ex, head.y * CELL + ey, 3, 3);
+
+        ctx.fillRect(head.x * CELL + (dir.x === 0 ? 13 : ex), head.y * CELL + (dir.y === 0 ? 13 : ey), 3, 3);
+
+        if (state !== "running") {
+            ctx.fillStyle = "rgba(20, 30, 20, 0.72)";
+
+            ctx.fillRect(0, 0, N * CELL, N * CELL);
+
+            ctx.fillStyle = "#ffffff";
+
+            ctx.textAlign = "center";
+
+            ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+
+            ctx.fillText(state === "over" ? "Game over" : "Snake", N * CELL / 2, N * CELL / 2 - 14);
+
+            ctx.font = "14px 'Segoe UI', Arial, sans-serif";
+
+            ctx.fillText(
+                state === "over" ? "Space, a tap or a swipe to go again" : "Space or a tap to start; arrow keys or WASD steer",
+                N * CELL / 2,
+                N * CELL / 2 + 14
+            );
+        }
+    }
+
+    var lastTime = 0;
+
+    function loop(time) {
+        if (!lastTime) lastTime = time;
+
+        var ms = Math.min(100, time - lastTime);
+
+        lastTime = time;
+
+        if (state === "running") {
+            acc += ms;
+
+            while (acc >= speedMs && state === "running") {
+                step();
+
+                acc -= speedMs;
+            }
+        }
+
+        draw();
+
+        requestAnimationFrame(loop);
+    }
+
+    document.addEventListener("keydown", function (event) {
+        var key = event.key;
+
+        var code = event.code;
+
+        if (key === " " || key === "Spacebar" || key === "Enter") {
+            event.preventDefault();
+
+            if (state !== "running" && (state !== "over" || Date.now() - overAt > 400)) start();
+
+            return;
+        }
+
+        if (key === "ArrowUp" || code === "KeyW") { event.preventDefault(); turn(0, -1); }
+        else if (key === "ArrowDown" || code === "KeyS") { event.preventDefault(); turn(0, 1); }
+        else if (key === "ArrowLeft" || code === "KeyA") { event.preventDefault(); turn(-1, 0); }
+        else if (key === "ArrowRight" || code === "KeyD") { event.preventDefault(); turn(1, 0); }
+    });
+
+    var touchStart = null;
+
+    canvas.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        if (state !== "running") {
+            if (state !== "over" || Date.now() - overAt > 400) start();
+
+            return;
+        }
+
+        touchStart = {x: event.clientX, y: event.clientY};
+    });
+
+    canvas.addEventListener("pointermove", function (event) {
+        if (!touchStart) return;
+
+        var dx = event.clientX - touchStart.x;
+
+        var dy = event.clientY - touchStart.y;
+
+        if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
+        else turn(0, dy > 0 ? 1 : -1);
+
+        touchStart = null;
+    });
+
+    reset();
+
+    state = "ready";
+
+    requestAnimationFrame(loop);
+`;
+
+const PONG_PAGE_SCRIPT = `
+
+    /* PONG: you are the left paddle (mouse, touch, or W/S and the up
+       and down arrow keys). First to 7 points wins the match; a win is
+       counted on clayium://games. */
+
+    var canvas = document.getElementById("game");
+
+    var ctx = canvas.getContext("2d");
+
+    var W = canvas.width, H = canvas.height;
+
+    var PW = 10, PH = 70, BW = 8, BH = 8;
+
+    var player, cpu, ball, scores, state, rally, wins, keys, lastTime, serveAt;
+
+    wins = BEST;
+
+    function centerBall(towardLeft) {
+        var angle = (Math.random() * 0.6 - 0.3);
+
+        var speed = 5.2;
+
+        ball = {
+            x: W / 2 - BW / 2,
+            y: H / 2 - BH / 2,
+            vx: towardLeft ? -speed : speed,
+            vy: Math.sin(angle) * speed
+        };
+    }
+
+    function reset() {
+        player = {y: H / 2 - PH / 2};
+        cpu = {y: H / 2 - PH / 2};
+        scores = {you: 0, cpu: 0};
+        rally = 0;
+        keys = {up: false, down: false};
+
+        centerBall(Math.random() < 0.5);
+
+        updateHud();
+    }
+
+    function updateHud() {
+        document.getElementById("you").textContent = String(scores.you);
+
+        document.getElementById("cpu").textContent = String(scores.cpu);
+
+        document.getElementById("best").textContent = String(wins);
+    }
+
+    function point(toYou) {
+        if (toYou) scores.you++;
+        else scores.cpu++;
+
+        rally = 0;
+
+        if (scores.you >= 7 || scores.cpu >= 7) {
+            state = toYou ? "won" : "lost";
+
+            if (toYou) {
+                wins++;
+
+                send({type: "score", game: "pong", score: wins});
+            }
+        } else {
+            state = "serving";
+
+            serveAt = Date.now();
+        }
+
+        updateHud();
+    }
+
+    function start() {
+        reset();
+
+        state = "playing";
+    }
+
+    function update() {
+        if (keys.up) player.y -= 6;
+        if (keys.down) player.y += 6;
+
+        player.y = Math.max(0, Math.min(H - PH, player.y));
+
+        /* The computer follows the ball with a limited speed and a
+           little laziness, so it can be beaten. */
+
+        var target = ball.vx > 0 ? ball.y - PH / 2 + (Math.sin(Date.now() / 400) * 14) : H / 2 - PH / 2;
+
+        if (cpu.y < target - 4) cpu.y += 4.1;
+        else if (cpu.y > target + 4) cpu.y -= 4.1;
+
+        cpu.y = Math.max(0, Math.min(H - PH, cpu.y));
+
+        ball.x += ball.vx;
+
+        ball.y += ball.vy;
+
+        if (ball.y <= 0) {
+            ball.y = 0;
+            ball.vy = -ball.vy;
+        } else if (ball.y + BH >= H) {
+            ball.y = H - BH;
+            ball.vy = -ball.vy;
+        }
+
+        var px = 16, cx = W - 16 - PW;
+
+        if (ball.vx < 0 && ball.x <= px + PW && ball.x + BW >= px && ball.y + BH >= player.y && ball.y <= player.y + PH) {
+            bounce(true, px + PW, player.y);
+        } else if (ball.vx > 0 && ball.x + BW >= cx && ball.x <= cx + PW && ball.y + BH >= cpu.y && ball.y <= cpu.y + PH) {
+            bounce(false, cx - BW, cpu.y);
+        } else if (ball.x + BW < -20) {
+            point(false);
+        } else if (ball.x > W + 20) {
+            point(true);
+        }
+    }
+
+    function bounce(byPlayer, x, paddleY) {
+        var hit = ((ball.y + BH / 2) - (paddleY + PH / 2)) / (PH / 2);
+
+        hit = Math.max(-1, Math.min(1, hit));
+
+        var speed = Math.min(10, 5.2 + rally * 0.35);
+
+        var angle = hit * 1.05;
+
+        ball.x = x;
+
+        ball.vx = (byPlayer ? 1 : -1) * Math.cos(angle) * speed;
+
+        ball.vy = Math.sin(angle) * speed;
+
+        rally++;
+    }
+
+    function draw() {
+        ctx.fillStyle = "#0b3d1e";
+
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+
+        for (var y = 6; y < H; y += 22) ctx.fillRect(W / 2 - 2, y, 4, 12);
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillRect(16, player.y, PW, PH);
+
+        ctx.fillRect(W - 16 - PW, cpu.y, PW, PH);
+
+        if (state === "playing") ctx.fillRect(Math.round(ball.x), Math.round(ball.y), BW, BH);
+
+        ctx.font = "bold 34px 'Courier New', monospace";
+
+        ctx.textAlign = "center";
+
+        ctx.fillText(String(scores.you), W / 2 - 60, 48);
+
+        ctx.fillText(String(scores.cpu), W / 2 + 60, 48);
+
+        if (state !== "playing") {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+
+            ctx.fillRect(0, H / 2 - 44, W, 88);
+
+            ctx.fillStyle = "#ffffff";
+
+            ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+
+            ctx.fillText(
+                state === "won" ? "You win the match!" : state === "lost" ? "Clayium wins the match" : "Pong",
+                W / 2,
+                H / 2 - 8
+            );
+
+            ctx.font = "14px 'Segoe UI', Arial, sans-serif";
+
+            ctx.fillText(
+                state === "serving" ? "Next point in a moment" : "Space, a click or a tap to play; first to 7 wins",
+                W / 2,
+                H / 2 + 20
+            );
+        }
+    }
+
+    function loop(time) {
+        if (!lastTime) lastTime = time;
+
+        var frames = Math.min(50, time - lastTime) / 16.667;
+
+        lastTime = time;
+
+        if (state === "serving" && Date.now() - serveAt > 900) {
+            state = "playing";
+        }
+
+        /* Fixed steps keep the ball from tunneling through a paddle
+           when the frame rate drops. */
+
+        var steps = Math.max(1, Math.round(frames));
+
+        for (var i = 0; i < steps; i++) {
+            if (state === "playing") update();
+        }
+
+        draw();
+
+        requestAnimationFrame(loop);
+    }
+
+    function movePlayer(clientY) {
+        var rect = canvas.getBoundingClientRect();
+
+        var scale = H / rect.height;
+
+        player.y = (clientY - rect.top) * scale - PH / 2;
+
+        player.y = Math.max(0, Math.min(H - PH, player.y));
+    }
+
+    canvas.addEventListener("pointermove", function (event) {
+        movePlayer(event.clientY);
+    });
+
+    canvas.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        movePlayer(event.clientY);
+
+        if (state !== "playing" && state !== "serving") start();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        var key = event.key, code = event.code;
+
+        if (key === " " || key === "Spacebar" || key === "Enter") {
+            event.preventDefault();
+
+            if (state !== "playing" && state !== "serving") start();
+
+            return;
+        }
+
+        if (key === "ArrowUp" || code === "KeyW") { event.preventDefault(); keys.up = true; }
+        else if (key === "ArrowDown" || code === "KeyS") { event.preventDefault(); keys.down = true; }
+    });
+
+    document.addEventListener("keyup", function (event) {
+        var key = event.key, code = event.code;
+
+        if (key === "ArrowUp" || code === "KeyW") keys.up = false;
+        else if (key === "ArrowDown" || code === "KeyS") keys.down = false;
+    });
+
+    reset();
+
+    state = "ready";
+
+    requestAnimationFrame(loop);
+`;
+
+const MINES_PAGE_SCRIPT = `
+
+    /* MINESWEEPER: 9 by 9 with 10 mines, the Windows way. Left-click
+       opens a square, right-click (or flag mode, for touch screens)
+       plants a flag; the first click never hits a mine; the clock
+       starts with it. The fastest win is kept on clayium://games. */
+
+    var N = 9, MINES = 10;
+
+    var boardEl = document.getElementById("board");
+
+    var minesEl = document.getElementById("mines");
+
+    var timeEl = document.getElementById("time");
+
+    var faceEl = document.getElementById("face");
+
+    var msgEl = document.getElementById("message");
+
+    var flagMode = document.getElementById("flagmode");
+
+    var cells, opened, flags, state, timer, seconds;
+
+    function pad(value) {
+        var text = String(value);
+
+        while (text.length < 3) text = "0" + text;
+
+        return text;
+    }
+
+    function neighbors(index) {
+        var x = index % N, y = Math.floor(index / N);
+
+        var list = [];
+
+        for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+
+                var nx = x + dx, ny = y + dy;
+
+                if (nx >= 0 && ny >= 0 && nx < N && ny < N) list.push(ny * N + nx);
+            }
+        }
+
+        return list;
+    }
+
+    function reset() {
+        clearInterval(timer);
+
+        cells = [];
+
+        for (var i = 0; i < N * N; i++) cells.push({mine: false, open: false, flag: false, n: 0});
+
+        opened = 0;
+        flags = 0;
+        seconds = 0;
+        state = "ready";
+
+        timeEl.textContent = "000";
+        minesEl.textContent = pad(MINES);
+        faceEl.textContent = "🙂";
+        msgEl.textContent = "";
+
+        render();
+    }
+
+    function plant(safe) {
+        var forbidden = [safe].concat(neighbors(safe));
+
+        var placed = 0;
+
+        while (placed < MINES) {
+            var pick = Math.floor(Math.random() * cells.length);
+
+            if (cells[pick].mine || forbidden.indexOf(pick) !== -1) continue;
+
+            cells[pick].mine = true;
+
+            placed++;
+        }
+
+        cells.forEach(function (cell, index) {
+            cell.n = neighbors(index).filter(function (i) { return cells[i].mine; }).length;
+        });
+    }
+
+    function startClock() {
+        timer = setInterval(function () {
+            seconds = Math.min(999, seconds + 1);
+
+            timeEl.textContent = pad(seconds);
+        }, 1000);
+    }
+
+    function render() {
+        boardEl.textContent = "";
+
+        var numbers = ["", "#0000ff", "#008000", "#ff0000", "#000080", "#800000", "#008080", "#000000", "#808080"];
+
+        cells.forEach(function (cell, index) {
+            var el = document.createElement("div");
+
+            el.className = "cell";
+
+            el.dataset.index = String(index);
+
+            if (cell.open) {
+                el.classList.add("open");
+
+                if (cell.mine) {
+                    el.classList.add(state === "lost" && index === lastClick ? "boom" : "mine");
+                    el.textContent = "✶";
+                } else if (cell.n) {
+                    el.textContent = String(cell.n);
+
+                    el.style.color = numbers[cell.n];
+                    el.dataset.n = String(cell.n);
+                }
+            } else if (cell.flag) {
+                el.classList.add("flag");
+
+                if (state === "lost" && !cell.mine) el.classList.add("wrong");
+
+                el.textContent = "🚩";
+            }
+
+            boardEl.appendChild(el);
+        });
+
+        minesEl.textContent = pad(Math.max(0, MINES - flags));
+    }
+
+    var lastClick = -1;
+
+    function open(index) {
+        if (state === "won" || state === "lost" || cells[index].flag || cells[index].open) return;
+
+        if (state === "ready") {
+            plant(index);
+
+            state = "playing";
+
+            startClock();
+        }
+
+        var stack = [index];
+
+        while (stack.length) {
+            var current = stack.pop();
+
+            var cell = cells[current];
+
+            if (cell.open || cell.flag) continue;
+
+            cell.open = true;
+
+            opened++;
+
+            if (cell.mine) {
+                lose(current);
+
+                return;
+            }
+
+            if (cell.n === 0) {
+                neighbors(current).forEach(function (i) { stack.push(i); });
+            }
+        }
+
+        checkWin();
+
+        render();
+    }
+
+    function toggleFlag(index) {
+        if (state === "won" || state === "lost" || cells[index].open) return;
+
+        if (state === "ready") {
+            state = "playing";
+
+            startClock();
+        }
+
+        cells[index].flag = !cells[index].flag;
+
+        flags += cells[index].flag ? 1 : -1;
+
+        render();
+    }
+
+    function lose(index) {
+        lastClick = index;
+
+        state = "lost";
+
+        clearInterval(timer);
+
+        cells.forEach(function (cell) { if (cell.mine && !cell.flag) cell.open = true; });
+
+        faceEl.textContent = "😵";
+
+        msgEl.textContent = "Boom. Click the face to play again.";
+
+        render();
+    }
+
+    function checkWin() {
+        if (opened !== N * N - MINES) return;
+
+        state = "won";
+
+        clearInterval(timer);
+
+        cells.forEach(function (cell) { if (cell.mine) cell.flag = true; });
+
+        flags = MINES;
+
+        faceEl.textContent = "😎";
+
+        if (!BEST || seconds < BEST) {
+            BEST = seconds;
+
+            send({type: "score", game: "mines", score: seconds});
+        }
+
+        document.getElementById("best").textContent = BEST ? BEST + " s" : "-";
+
+        msgEl.textContent = "Cleared in " + seconds + " seconds. Click the face to play again.";
+
+        render();
+    }
+
+    function squareAt(event) {
+        var target = event.target;
+
+        if (!target || !target.dataset || target.dataset.index === undefined) return -1;
+
+        return Number(target.dataset.index);
+    }
+
+    boardEl.addEventListener("click", function (event) {
+        var index = squareAt(event);
+
+        if (index === -1) return;
+
+        if (flagMode.checked) toggleFlag(index);
+        else open(index);
+    });
+
+    boardEl.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+
+        var index = squareAt(event);
+
+        if (index !== -1) toggleFlag(index);
+    });
+
+    faceEl.addEventListener("click", reset);
+
+    reset();
+
+    document.getElementById("best").textContent = BEST ? BEST + " s" : "-";
+`;
+
+const GAME_PAGES = {
+    pig: {
+        title: GAME_TITLES.pig,
+        width: 600,
+        height: 160,
+        hud: '<span class="best">Best <strong id="best">0</strong></span>',
+        keys: "<kbd>Space</kbd>, <kbd>\u2191</kbd> or <kbd>W</kbd> jumps (a tap too), <kbd>\u2193</kbd> or <kbd>S</kbd> ducks. Jump the hay bales and fences, duck under the crows. After 700 points the night falls.",
+        script: PIG_PAGE_SCRIPT,
+        consts: () => "var BEST = " + bestScore("pig") + ";\n"
+            + "var NIGHT = " + flagEnabled("clayium-pig-night") + ";\n"
+            + "var SOUND = " + flagEnabled("clayium-pig-sound") + ";"
+    },
+    snake: {
+        title: GAME_TITLES.snake,
+        width: 400,
+        height: 400,
+        hud: '<span class="best">Score <strong id="score">0</strong> &middot; Best <strong id="best">0</strong></span>',
+        keys: "Arrow keys or <kbd>WASD</kbd> steer, <kbd>Space</kbd> starts again; swipe on a touch screen. The walls and your own tail end the game.",
+        script: SNAKE_PAGE_SCRIPT,
+        consts: () => "var BEST = " + bestScore("snake") + ";"
+    },
+    pong: {
+        title: GAME_TITLES.pong,
+        width: 480,
+        height: 320,
+        hud: '<span class="best">You <strong id="you">0</strong> &middot; Clayium <strong id="cpu">0</strong> &middot; Wins <strong id="best">0</strong></span>',
+        keys: "Move the mouse, drag, or use <kbd>W</kbd>/<kbd>S</kbd> or <kbd>\u2191</kbd>/<kbd>\u2193</kbd>. First to 7 points wins the match; your wins are counted.",
+        script: PONG_PAGE_SCRIPT,
+        consts: () => "var BEST = " + bestScore("pong") + ";"
+    }
+};
+
+/* The document of a page drawn by Clayium. */
+
+function internalPageDocument(options) {
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${options.title}</title>
+${options.head || ""}<style>
+${options.css}
+</style>
+</head>
+<body>
+${options.body}
+
+<script>
+const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
+${options.consts || ""}
+(function () {
+    "use strict";
+
+${PAGE_SCRIPT_PRELUDE}
+${options.script || ""}
+
+    send({type: "title", title: document.title});
+})();
+<\/script>
+
+</body>
+</html>`;
+}
+
+function gamePageHTML(game) {
+    const page = GAME_PAGES[game];
+
+    return internalPageDocument({
+        title: page.title,
+        css: GAME_PAGE_CSS,
+        body: `
+<header>
+    <h1>${page.title}</h1>
+    ${page.hud}
+</header>
+
+<div class="board">
+    <canvas id="game" width="${page.width}" height="${page.height}"></canvas>
+</div>
+
+<p class="keys">${page.keys}</p>
+
+<footer>
+    <a href="clayium://games" data-clayium>More games</a>
+</footer>`,
+        consts: page.consts(),
+        script: page.script
+    });
+}
+
+function minesPageHTML() {
+    return internalPageDocument({
+        title: GAME_TITLES.mines,
+        head: '<link rel="stylesheet" href="public/themes/98.css">\n',
+        css: MINES_PAGE_CSS,
+        body: `
+<div class="window">
+    <div class="title-bar">
+        <div class="title-bar-text">Minesweeper</div>
+    </div>
+
+    <div class="window-body">
+        <div class="face-row">
+            <div class="lcd" id="mines">010</div>
+            <button type="button" id="face" title="New game">🙂</button>
+            <div class="lcd" id="time">000</div>
+        </div>
+
+        <div id="board" aria-label="Minesweeper board"></div>
+
+        <div class="tools">
+            <label><input type="checkbox" id="flagmode"> Flag mode (touch)</label>
+            <span id="message"></span>
+        </div>
+    </div>
+</div>
+
+<p class="info">
+    Left-click opens, right-click flags. Best time: <span id="best">-</span>.
+    <a href="clayium://games" data-clayium>More games</a>
+</p>`,
+        consts: "var BEST = " + bestScore("mines") + ";",
+        script: MINES_PAGE_SCRIPT
+    });
+}
+
+function gamesPageHTML() {
+    const games = [
+        {
+            id: "pig",
+            url: "clayium://pig",
+            emoji: "\u{1F437}",
+            name: GAME_TITLES.pig,
+            text: "An endless runner in the spirit of the dinosaur: jump the hay bales and fences, duck the crows, and run into the night.",
+            record: "Best: " + bestScore("pig")
+        },
+        {
+            id: "snake",
+            url: "clayium://snake",
+            emoji: "\u{1F40D}",
+            name: GAME_TITLES.snake,
+            text: "Eat, grow, get faster. The walls and your own tail end the game.",
+            record: "Best: " + bestScore("snake")
+        },
+        {
+            id: "pong",
+            url: "clayium://pong",
+            emoji: "\u{1F3D3}",
+            name: GAME_TITLES.pong,
+            text: "You against Clayium. First to 7 points wins the match.",
+            record: "Wins: " + bestScore("pong")
+        },
+        {
+            id: "mines",
+            url: "clayium://mines",
+            emoji: "\u{1F4A3}",
+            name: GAME_TITLES.mines,
+            text: "9 by 9, 10 mines, a clock, and the 1995 looks to match. The first click never hits a mine.",
+            record: bestScore("mines") ? "Best time: " + bestScore("mines") + " s" : "Best time: -"
+        }
+    ];
+
+    const cards = games.map(game => `
+        <a class="card" href="${game.url}" data-clayium>
+            <span class="emoji">${game.emoji}</span>
+            <h2>${game.name}</h2>
+            <p>${game.text}</p>
+            <p class="record">${game.record}</p>
+            <span class="play">Play</span>
+        </a>`).join("");
+
+    const pages = [
+        ["clayium://newtab", "The New Tab page, with the search box and the site shortcuts"],
+        ["clayium://flags", "Experiments: startup, tabs, privacy, appearance and the games"],
+        ["clayium://themes", "The look of the window: Windows 95, 98, XP, Vista, 7, 8, 10 or 11"],
+        ["clayium://about", "Version, look, engine and what is stored in this browser"],
+        ["clayium://wisp", "A step-by-step report of the Wisp connection"]
+    ];
+
+    const list = pages.map(([url, text]) => `
+        <li><a href="${url}" data-clayium>${url}</a><span>${text}</span></li>`).join("");
+
+    return internalPageDocument({
+        title: "Clayium Games",
+        css: GAMES_PAGE_CSS,
+        body: `
+<header>
+    <div class="container">
+        <h1>Clayium Games</h1>
+        <span>Best results are kept in this browser.</span>
+    </div>
+</header>
+
+<main class="container">
+    <div class="grid">
+${cards}
+    </div>
+
+    <h3>Other Clayium pages</h3>
+
+    <ul class="pages">
+${list}
+    </ul>
+</main>`
+    });
+}
+
+function aboutPageHTML() {
+    const theme = currentTheme();
+
+    const enabled = FLAGS.filter(flag => flagEnabled(flag.id));
+
+    const rows = [
+        ["Version", BROWSER_VERSION],
+        ["Look", theme.name + " (" + (theme.css === "Clayium" ? "drawn by Clayium" : theme.css) + ")"],
+        ["Search engine", ENGINES[settings.engine] ? settings.engine : "Google"],
+        ["Homepage", esc(settings.homepage || DEFAULT_HOMEPAGE)],
+        ["Wisp server", esc(settings.wispURL || DEFAULT_WISP_URL)],
+        ["Experiments on", enabled.length + " of " + FLAGS.length
+            + (enabled.length ? ": " + enabled.map(flag => flag.name).join(", ") : "")],
+        ["Open tabs", String(tabs.length)],
+        ["Bookmarks", String(bookmarks.length)],
+        ["History", historyData.length + " pages"],
+        ["User agent", esc(navigator.userAgent)],
+        ["Screen", screen.width + " \u00d7 " + screen.height],
+        ["Language", esc(navigator.language || "-")]
+    ];
+
+    const list = rows.map(([name, value]) => `
+        <div><dt>${name}</dt><dd>${value}</dd></div>`).join("");
+
+    return internalPageDocument({
+        title: "About Clayium",
+        css: ABOUT_PAGE_CSS,
+        body: `
+<main>
+    <h1><img src="${CLAYIUM_ICON}" alt="">About Clayium</h1>
+
+    <p class="tagline">Clayium is a web browser running in a web browser. Its window is drawn with
+    ${theme.css === "Clayium" ? "Clayium's own modern.css" : theme.css}, and websites are loaded through Scramjet and a Wisp server.</p>
+
+    <dl>
+${list}
+    </dl>
+
+    <h2>Pages</h2>
+
+    <ul>
+        <li><a href="clayium://newtab" data-clayium>clayium://newtab</a> - the New Tab page</li>
+        <li><a href="clayium://flags" data-clayium>clayium://flags</a> - experiments</li>
+        <li><a href="clayium://themes" data-clayium>clayium://themes</a> - the look of the window</li>
+        <li><a href="clayium://games" data-clayium>clayium://games</a> - Clayium Pig, Snake, Pong and Minesweeper</li>
+        <li><a href="clayium://wisp" data-clayium>clayium://wisp</a> - Wisp connection test</li>
+    </ul>
+
+    <h2>Credits</h2>
+
+    <p>98.css by Jordan Scales, XP.css by Adam Hammad and Jordan Scales, 7.css by Khang Nguyen Duy (all MIT).
+    Scramjet by MercuryWorkshop. Wisp is a protocol by MercuryWorkshop; encrypted connections use epoxy-tls (AGPL-3.0).
+    Clayium by <a href="${CLAYIUM_REPOSITORY}" data-clayium>the-creative-master</a> and UserArham.</p>
+</main>`
+    });
 }
 
 /* ERROR PAGES */
@@ -7342,6 +9833,12 @@ window.addEventListener("message", event => {
                 const theme = applyTheme(String(data.theme || ""));
 
                 setStatus("Look: " + theme.name + ".");
+            }
+            break;
+
+        case "score":
+            if (trusted && isInternalURL(tab.url)) {
+                recordScore(String(data.game || ""), data.score);
             }
             break;
 
