@@ -671,3 +671,125 @@ body {
     min-width: 48px;
     text-align: center;
 }
+
+/* ------------------------------------------------------------------ */
+/* CLOSED SCREEN: the shutdown screen of each version of Windows.       */
+/* The layout is in index.html; these are the colours and the moving   */
+/* part each version gets: a blinking cursor (95, 98), the orange      */
+/* blocks (XP) or the ring (Vista and later).                           */
+/* ------------------------------------------------------------------ */
+
+:root {
+    --c-closed-bg: #000000;
+    --c-closed-fg: #ffffff;
+    --c-closed-accent: #4a8fe2;
+    --c-closed-glow: rgba(74, 143, 226, 0.16);
+    --c-closed-font: "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-closed-kicker-size: 12px;
+    --c-closed-title-size: 28px;
+    --c-closed-text-size: 15px;
+}
+
+:root[data-theme="95"],
+:root[data-theme="98"] {
+    --c-closed-fg: #ffb000;
+    --c-closed-accent: #ffb000;
+    --c-closed-glow: transparent;
+    --c-closed-font: "Pixelated MS Sans Serif", "MS Sans Serif", Tahoma, Arial, sans-serif;
+    --c-closed-kicker-size: 11px;
+    --c-closed-text-size: 22px;
+}
+
+:root[data-theme="xp"] {
+    --c-closed-accent: #ff8c00;
+    --c-closed-glow: rgba(255, 140, 0, 0.12);
+    --c-closed-font: "Trebuchet MS", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+:root[data-theme="vista"] {
+    --c-closed-accent: #7db4e8;
+    --c-closed-glow: rgba(125, 180, 232, 0.14);
+}
+
+:root[data-theme="8"] {
+    --c-closed-accent: #ffffff;
+    --c-closed-glow: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme="10"] {
+    --c-closed-accent: #ffffff;
+    --c-closed-glow: rgba(0, 120, 215, 0.22);
+}
+
+:root[data-theme="11"] {
+    --c-closed-accent: #60cdff;
+    --c-closed-glow: rgba(96, 205, 255, 0.16);
+}
+
+.closed-kicker {
+    font-size: var(--c-closed-kicker-size);
+}
+
+.closed-title {
+    font-size: var(--c-closed-title-size);
+}
+
+.closed-text {
+    font-size: var(--c-closed-text-size);
+}
+
+/* Windows 95 and 98: the screen is only the sentence, in amber, with
+   a blinking cursor, as on the real shutdown screen. */
+
+:root[data-theme="95"] .closed-icon,
+:root[data-theme="98"] .closed-icon,
+:root[data-theme="95"] .closed-title,
+:root[data-theme="98"] .closed-title {
+    display: none;
+}
+
+:root[data-theme="95"] .closed-inner,
+:root[data-theme="98"] .closed-inner {
+    background: none;
+}
+
+:root[data-theme="95"] .closed-kicker,
+:root[data-theme="98"] .closed-kicker {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:root[data-theme="95"] .closed-text::after,
+:root[data-theme="98"] .closed-text::after {
+    animation: closed-blink 1s steps(1) infinite;
+}
+
+:root[data-theme="95"] #reopen-browser,
+:root[data-theme="98"] #reopen-browser {
+    margin-top: 28px;
+}
+
+/* Windows XP: the orange blocks of its shutdown screen. */
+
+:root[data-theme="xp"] .closed-progress {
+    display: flex;
+}
+
+/* Windows Vista and later: the ring. */
+
+:root:not([data-theme="95"]):not([data-theme="98"]):not([data-theme="xp"]) .closed-spinner {
+    display: block;
+}
+
+/* Windows 11: the ring is a little larger and softer, like its own. */
+
+:root[data-theme="11"] .closed-spinner {
+    width: 38px;
+    height: 38px;
+    border-width: 5px;
+    border-top-color: var(--c-closed-accent);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(96, 205, 255, 0.6));
+}
