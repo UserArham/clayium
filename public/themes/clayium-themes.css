@@ -338,26 +338,11 @@ body {
     --c-tab-private-bg: #e0ddd2;
 }
 
-:root[data-theme="8"] {
-    --c-tab-bg: transparent;
-    --c-tab-h-bg: #e9e9e9;
-    --c-tab-bg-active: #ffffff;
-    --c-tab-private-bg: #e3e3e3;
-}
 
-:root[data-theme="10"] {
-    --c-tab-bg: transparent;
-    --c-tab-h-bg: #e9e9e9;
-    --c-tab-bg-active: #ffffff;
-    --c-tab-private-bg: #e6e6e6;
-}
 
-:root[data-theme="11"] {
-    --c-tab-bg: transparent;
-    --c-tab-h-bg: rgba(0, 0, 0, 0.05);
-    --c-tab-bg-active: #ffffff;
-    --c-tab-private-bg: rgba(0, 0, 0, 0.09);
-}
+
+
+
 
 /* The close button of a tab lights up in the selection colour of
    that version (red in Aero and later). */
@@ -539,20 +524,11 @@ body {
     --c-closed-glow: rgba(125, 180, 232, 0.14);
 }
 
-:root[data-theme="8"] {
-    --c-closed-accent: #ffffff;
-    --c-closed-glow: rgba(255, 255, 255, 0.06);
-}
 
-:root[data-theme="10"] {
-    --c-closed-accent: #ffffff;
-    --c-closed-glow: rgba(0, 120, 215, 0.22);
-}
 
-:root[data-theme="11"] {
-    --c-closed-accent: #60cdff;
-    --c-closed-glow: rgba(96, 205, 255, 0.16);
-}
+
+
+
 
 .closed-kicker {
     font-size: var(--c-closed-kicker-size);
@@ -627,8 +603,4 @@ body {
    Their distinct OS theme names remain available in Appearance. */
 :root[data-theme="8"],
 :root[data-theme="10"],
-:root[data-theme="11"] {
-    --c-desktop:
-        radial-gradient(ellipse at 15% 0%, #e4f3ff, transparent 48%),
-        linear-gradient(135deg, #b3d5ed, #7298bd);
-}
+
