@@ -487,31 +487,31 @@ textarea:focus-visible {
     --m-win-r: 7px;
     --m-win-shadow: 0 3px 12px rgba(20, 65, 105, 0.28), 0 0 0 1px rgba(255,255,255,.55);
 
-    --m-title-bg: linear-gradient(to bottom, #d9efff 0%, #8fc7f0 12%, #4d98d0 48%, #2469a5 52%, #397fb8 100%);
-    --m-title-fg: #ffffff;
+    --m-title-bg: linear-gradient(to bottom, #fffdf2 0%, #fff1bd 48%, #e8c96f 100%);
+    --m-title-fg: #3f3218;
     --m-title-font: 12px "Segoe UI", "SegoeUI", Tahoma, sans-serif;
     --m-title-h: 31px;
     --m-cap-w: 46px;
-    --m-cap-hover: linear-gradient(to bottom, #e9f7ff, #8fc9ef 48%, #3d83bb);
-    --m-cap-close: linear-gradient(to bottom, #ffb49c, #ee765c 48%, #c92d16);
+    --m-cap-hover: linear-gradient(to bottom, #fff9df, #ffe7a2 48%, #e9c56c);
+    --m-cap-close: linear-gradient(to bottom, #ffd29d 0%, #ffad60 48%, #e97825 100%);
     --m-cap-close-fg: #ffffff;
 
-    --m-btn-bg: linear-gradient(to bottom, #ffffff 0%, #f5faff 45%, #dceaf7 50%, #eaf4fc 100%);
-    --m-btn-bg-h: linear-gradient(to bottom, #ffffff, #d9efff 50%, #b8ddf7);
-    --m-btn-bg-a: linear-gradient(to bottom, #c7e1f5, #edf7ff);
-    --m-btn-bd: #8baac5;
-    --m-btn-bd-h: #4b91c8;
-    --m-btn-bd-a: #356f9f;
+    --m-btn-bg: linear-gradient(to bottom, #fffef8 0%, #fff9e6 45%, #f3e2b6 50%, #fff4d5 100%);
+    --m-btn-bg-h: linear-gradient(to bottom, #ffffff, #fff0c2 50%, #f2d98f);
+    --m-btn-bg-a: linear-gradient(to bottom, #f2d98f, #fff4d5);
+    --m-btn-bd: #c6a45b;
+    --m-btn-bd-h: #b8872d;
+    --m-btn-bd-a: #9c6c1c;
     --m-btn-r: 3px;
 
-    --m-field-bd: 1px solid #9bb6ce;
-    --m-field-bd-focus: 1px solid #4b9bd9;
+    --m-field-bd: 1px solid #c5aa70;
+    --m-field-bd-focus: 1px solid #b8872d;
     --m-field-r: 3px;
 
-    --m-menu-bg: #f4f8fc;
-    --m-menu-bd: #9bb6ce;
-    --m-menu-h: #dcebfc;
-    --m-menu-h-bd: #8bb9df;
+    --m-menu-bg: #fffaf0;
+    --m-menu-bd: #c6a45b;
+    --m-menu-h: #ffedbd;
+    --m-menu-h-bd: #d1ad5c;
 }
 
 :root[data-theme="8"] .window,
@@ -547,4 +547,49 @@ textarea:focus-visible {
 :root[data-theme="11"] button:active {
     background: var(--m-btn-bg-a);
     box-shadow: inset 0 1px 3px rgba(30,70,100,.2);
+}
+
+
+/* Windows 7-style yellow title bar and original bitmap X for 8, 10 and 11. */
+:root[data-theme="8"] .title-bar,
+:root[data-theme="10"] .title-bar,
+:root[data-theme="11"] .title-bar {
+    background: linear-gradient(to bottom, #fffdf2 0%, #fff1bd 48%, #e8c96f 100%) !important;
+    color: #3f3218 !important;
+}
+
+:root[data-theme="8"] .title-bar-controls button[aria-label="Close"],
+:root[data-theme="10"] .title-bar-controls button[aria-label="Close"],
+:root[data-theme="11"] .title-bar-controls button[aria-label="Close"] {
+    width: 48px;
+    min-width: 48px;
+    background: linear-gradient(to bottom, #ffd29d 0%, #ffad60 48%, #e97825 100%) !important;
+    border: 0 !important;
+    color: #ffffff !important;
+}
+
+:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]:hover,
+:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]:hover,
+:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]:hover {
+    background: linear-gradient(to bottom, #ffc184 0%, #ff9744 48%, #d95d16 100%) !important;
+}
+
+:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]::before,
+:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]::before,
+:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC no-repeat center;
+    transform: none;
+    pointer-events: none;
+}
+
+:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]::after,
+:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]::after,
+:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]::after {
+    content: none;
 }
