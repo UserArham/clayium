@@ -470,126 +470,38 @@ textarea:focus-visible {
 }
 
 
-/* WINDOWS 7 AERO VIBE FOR WINDOWS 8, 10 AND 11
-   Keep the three modern theme choices, but give them the same Aero chrome. */
+/* WARM YELLOW/GOLD COLOR VIBE FOR WINDOWS 8, 10 AND 11
+   Color-only treatment: preserve each modern theme's flat controls,
+   original geometry, title-bar buttons and native CSS-drawn X. */
 :root[data-theme="8"],
 :root[data-theme="10"],
 :root[data-theme="11"] {
-    --m-font: 9pt "Segoe UI", "SegoeUI", Tahoma, sans-serif;
-    --m-fg: #294a66;
-    --m-fg-dim: #71879a;
-    --m-surface: #eaf3fb;
-    --m-line: #b8cfe3;
-    --m-accent: #2b79bd;
+    --m-fg: #493d25;
+    --m-fg-dim: #827653;
+    --m-surface: #fffdf6;
+    --m-line: #e8d9ad;
+    --m-accent: #b58a2b;
     --m-accent-fg: #ffffff;
+    --m-win-bd: #d2bd83;
 
-    --m-win-bd: #6f9fc5;
-    --m-win-r: 7px;
-    --m-win-shadow: 0 3px 12px rgba(20, 65, 105, 0.28), 0 0 0 1px rgba(255,255,255,.55);
+    /* Restrained yellow title-bar gradient; no glass or bevel effects. */
+    --m-title-bg: linear-gradient(to bottom, #fff9df 0%, #f4e5b5 100%);
+    --m-title-fg: #493d25;
+    --m-cap-hover: #f2e5bd;
+    --m-cap-close: #e8d28f;
+    --m-cap-close-fg: #493d25;
 
-    --m-title-bg: linear-gradient(to bottom, #fffdf2 0%, #fff1bd 48%, #e8c96f 100%);
-    --m-title-fg: #3f3218;
-    --m-title-font: 12px "Segoe UI", "SegoeUI", Tahoma, sans-serif;
-    --m-title-h: 31px;
-    --m-cap-w: 46px;
-    --m-cap-hover: linear-gradient(to bottom, #fff9df, #ffe7a2 48%, #e9c56c);
-    --m-cap-close: linear-gradient(to bottom, #ffd29d 0%, #ffad60 48%, #e97825 100%);
-    --m-cap-close-fg: #ffffff;
-
-    --m-btn-bg: linear-gradient(to bottom, #fffef8 0%, #fff9e6 45%, #f3e2b6 50%, #fff4d5 100%);
-    --m-btn-bg-h: linear-gradient(to bottom, #ffffff, #fff0c2 50%, #f2d98f);
-    --m-btn-bg-a: linear-gradient(to bottom, #f2d98f, #fff4d5);
-    --m-btn-bd: #c6a45b;
-    --m-btn-bd-h: #b8872d;
-    --m-btn-bd-a: #9c6c1c;
-    --m-btn-r: 3px;
-
-    --m-field-bd: 1px solid #c5aa70;
-    --m-field-bd-focus: 1px solid #b8872d;
-    --m-field-r: 3px;
-
-    --m-menu-bg: #fffaf0;
-    --m-menu-bd: #c6a45b;
-    --m-menu-h: #ffedbd;
-    --m-menu-h-bd: #d1ad5c;
-}
-
-:root[data-theme="8"] .window,
-:root[data-theme="10"] .window,
-:root[data-theme="11"] .window {
-    background: linear-gradient(to bottom, rgba(255,255,255,.96), rgba(225,239,250,.98));
-}
-
-:root[data-theme="8"] .title-bar,
-:root[data-theme="10"] .title-bar,
-:root[data-theme="11"] .title-bar {
-    border-bottom: 1px solid rgba(20, 73, 116, .55);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
-}
-
-:root[data-theme="8"] button,
-:root[data-theme="10"] button,
-:root[data-theme="11"] button {
-    background: var(--m-btn-bg);
-    border-color: var(--m-btn-bd);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 1px rgba(30,70,100,.12);
-}
-
-:root[data-theme="8"] button:hover,
-:root[data-theme="10"] button:hover,
-:root[data-theme="11"] button:hover {
-    background: var(--m-btn-bg-h);
-    border-color: var(--m-btn-bd-h);
-}
-
-:root[data-theme="8"] button:active,
-:root[data-theme="10"] button:active,
-:root[data-theme="11"] button:active {
-    background: var(--m-btn-bg-a);
-    box-shadow: inset 0 1px 3px rgba(30,70,100,.2);
-}
-
-
-/* Windows 7-style yellow title bar and original bitmap X for 8, 10 and 11. */
-:root[data-theme="8"] .title-bar,
-:root[data-theme="10"] .title-bar,
-:root[data-theme="11"] .title-bar {
-    background: linear-gradient(to bottom, #fffdf2 0%, #fff1bd 48%, #e8c96f 100%) !important;
-    color: #3f3218 !important;
-}
-
-:root[data-theme="8"] .title-bar-controls button[aria-label="Close"],
-:root[data-theme="10"] .title-bar-controls button[aria-label="Close"],
-:root[data-theme="11"] .title-bar-controls button[aria-label="Close"] {
-    width: 48px;
-    min-width: 48px;
-    background: linear-gradient(to bottom, #ffd29d 0%, #ffad60 48%, #e97825 100%) !important;
-    border: 0 !important;
-    color: #ffffff !important;
-}
-
-:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]:hover,
-:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]:hover,
-:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]:hover {
-    background: linear-gradient(to bottom, #ffc184 0%, #ff9744 48%, #d95d16 100%) !important;
-}
-
-:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]::before,
-:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]::before,
-:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: auto;
-    height: auto;
-    margin: 0;
-    background: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACUSURBVHgBlZFNCoQwDIVbmRvOMHOAAd0K/uDGlYKiCG4VPICi9yu0oCSQoFUXFtKEl6+voZXvr7sKay1TL690FOexY+Hz87i2decOuDKQsNGVe8AGYTRJIh0Y+orBvxszCPllOymlxN06jNE26Qnwg4zdHQLrMhFaawwAqAadDPE1ijwUxhiMKCmxCZk06OMYTz5lAx3xWDeXkLNAAAAAAElFTkSuQmCC no-repeat center;
-    transform: none;
-    pointer-events: none;
-}
-
-:root[data-theme="8"] .title-bar-controls button[aria-label="Close"]::after,
-:root[data-theme="10"] .title-bar-controls button[aria-label="Close"]::after,
-:root[data-theme="11"] .title-bar-controls button[aria-label="Close"]::after {
-    content: none;
+    /* Flat solid controls; each theme keeps its existing geometry. */
+    --m-btn-bg: #f8f0d9;
+    --m-btn-bg-h: #f2e4b9;
+    --m-btn-bg-a: #e9d69b;
+    --m-btn-bd: #d4c18f;
+    --m-btn-bd-h: #b99b54;
+    --m-btn-bd-a: #a88943;
+    --m-field-bd: 1px solid #cbb985;
+    --m-field-bd-focus: 1px solid #b58a2b;
+    --m-menu-bg: #fffdf6;
+    --m-menu-bd: #d8c797;
+    --m-menu-h: #f5e9c5;
+    --m-menu-h-bd: #e4d3a2;
 }
