@@ -68,6 +68,28 @@ body {
     color: #ffffff !important;
 }
 
+/* KEEP THE CLOSE GLYPH VISIBLE OVER THE ORANGE BUTTON */
+#browser #close-app::before,
+#browser #close-app::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    z-index: 2 !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: 12px !important;
+    height: 2px !important;
+    margin: -1px 0 0 -6px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 1px !important;
+    background: #63320b !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+}
+#browser #close-app::before { transform: rotate(45deg) !important; }
+#browser #close-app::after { transform: rotate(-45deg) !important; }
+
 /* CLAYIUM WINDOW ICON */
 
 .clayium-window-icon {
@@ -229,9 +251,9 @@ body {
     align-items: center;
     gap: 4px;
     padding: 4px 7px;
-    background: linear-gradient(to bottom, #fffdf0 0%, #fff3c4 48%, #f4d98a 100%);
-    border-top: 1px solid #fff8df;
-    border-bottom: 1px solid #d8bd70;
+    background: linear-gradient(to bottom, #fffdf0 0%, #fff3c4 48%, #f4d98a 100%) !important;
+    border-top: 1px solid #fff8df !important;
+    border-bottom: 1px solid #d8bd70 !important;
 }
 
 #toolbar .icon-button {
@@ -384,8 +406,8 @@ body {
     min-height: 34px;
     padding: 3px 9px;
     overflow-x: auto;
-    background: linear-gradient(#eaf3fb, #dce9f5);
-    border-bottom: 1px solid #a9bdce;
+    background: linear-gradient(to bottom, #fffdf0 0%, #fff3c4 48%, #f4d98a 100%) !important;
+    border-bottom: 1px solid #d8bd70 !important;
 }
 
 .site-button {
