@@ -54,14 +54,16 @@ body {
 /* ORANGE CLOSE (X) BUTTON */
 #browser > .title-bar .title-bar-controls button[aria-label="Close"],
 #panel > .title-bar .title-bar-controls button[aria-label="Close"],
-#modal > .title-bar .title-bar-controls button[aria-label="Close"] {
+#modal > .title-bar .title-bar-controls button[aria-label="Close"],
+#close-app {
     background: linear-gradient(to bottom, #ffd09a 0%, #ffad59 48%, #f28a2e 100%) !important;
     color: #63320b !important;
     border-color: #d97722 !important;
 }
 #browser > .title-bar .title-bar-controls button[aria-label="Close"]:hover,
 #panel > .title-bar .title-bar-controls button[aria-label="Close"]:hover,
-#modal > .title-bar .title-bar-controls button[aria-label="Close"]:hover {
+#modal > .title-bar .title-bar-controls button[aria-label="Close"]:hover,
+#close-app:hover {
     background: linear-gradient(to bottom, #ffbd78 0%, #ff963d 52%, #e9781d 100%) !important;
     color: #ffffff !important;
 }
@@ -227,9 +229,9 @@ body {
     align-items: center;
     gap: 4px;
     padding: 4px 7px;
-    background: linear-gradient(#edf6fd, #dceaf7);
-    border-top: 1px solid white;
-    border-bottom: 1px solid var(--line);
+    background: linear-gradient(to bottom, #fffdf0 0%, #fff3c4 48%, #f4d98a 100%);
+    border-top: 1px solid #fff8df;
+    border-bottom: 1px solid #d8bd70;
 }
 
 #toolbar .icon-button {
