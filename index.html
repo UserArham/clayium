@@ -44,11 +44,26 @@ body {
 #modal > .title-bar {
     background: linear-gradient(
         to bottom,
-        #fff9df 0%,
-        #ffedaa 48%,
-        #f5d77a 100%
-    );
-    color: #4b3b12;
+        #fffdf0 0%,
+        #fff3c4 48%,
+        #f4d98a 100%
+    ) !important;
+    color: #51401b !important;
+}
+
+/* ORANGE CLOSE (X) BUTTON */
+#browser > .title-bar .title-bar-controls button[aria-label="Close"],
+#panel > .title-bar .title-bar-controls button[aria-label="Close"],
+#modal > .title-bar .title-bar-controls button[aria-label="Close"] {
+    background: linear-gradient(to bottom, #ffd09a 0%, #ffad59 48%, #f28a2e 100%) !important;
+    color: #63320b !important;
+    border-color: #d97722 !important;
+}
+#browser > .title-bar .title-bar-controls button[aria-label="Close"]:hover,
+#panel > .title-bar .title-bar-controls button[aria-label="Close"]:hover,
+#modal > .title-bar .title-bar-controls button[aria-label="Close"]:hover {
+    background: linear-gradient(to bottom, #ffbd78 0%, #ff963d 52%, #e9781d 100%) !important;
+    color: #ffffff !important;
 }
 
 /* CLAYIUM WINDOW ICON */
@@ -107,7 +122,7 @@ body {
     gap: 3px;
     min-height: 38px;
     padding: 5px 8px 0;
-    background: linear-gradient(#fff9df, #f5d77a);
+    background: linear-gradient(#ecf5fc, #d7e7f5);
     overflow-x: auto;
 }
 
@@ -212,7 +227,7 @@ body {
     align-items: center;
     gap: 4px;
     padding: 4px 7px;
-    background: linear-gradient(#fff9df, #f5d77a);
+    background: linear-gradient(#edf6fd, #dceaf7);
     border-top: 1px solid white;
     border-bottom: 1px solid var(--line);
 }
@@ -367,7 +382,7 @@ body {
     min-height: 34px;
     padding: 3px 9px;
     overflow-x: auto;
-    background: linear-gradient(#fff9df, #f5d77a);
+    background: linear-gradient(#eaf3fb, #dce9f5);
     border-bottom: 1px solid #a9bdce;
 }
 
