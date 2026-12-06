@@ -587,20 +587,5 @@ body {
 
 /* Windows 11: the ring is a little larger and softer, like its own. */
 
-:root[data-theme="11"] .closed-spinner {
-    width: 38px;
-    height: 38px;
-    border-width: 5px;
-    border-top-color: var(--c-closed-accent);
-    border-right-color: transparent;
-    border-bottom-color: transparent;
-    border-left-color: transparent;
-    filter: drop-shadow(0 0 6px rgba(96, 205, 255, 0.6));
-}
 
-
-/* Windows 8, 10 and 11 share the default Windows 7 Aero shell.
-   Their distinct OS theme names remain available in Appearance. */
-:root[data-theme="8"],
-:root[data-theme="10"],
 
