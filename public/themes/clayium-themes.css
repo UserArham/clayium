@@ -217,21 +217,130 @@
     backdrop-filter: blur(8px);
 }
 
-/* WINDOWS 8: flat chrome in a muted blue, white content */
+/* WINDOWS 8 AND 10: flat chrome in a warm yellow, cream content. The
+   look the two share; Windows 11 below has its own. */
 
+:root[data-theme="8"],
+:root[data-theme="10"] {
+    --c-desktop:
+        radial-gradient(ellipse at 15% 0%, #fff8e0, transparent 48%),
+        linear-gradient(135deg, #f1dfae, #d9b86a);
 
+    --c-fg: #493d25;
+    --c-icon: #493d25;
+    --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
 
-/* WINDOWS 10: white title bar, thin borders, blue accents */
+    --c-toolbar-bg: #fffdf6;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #e8d9ad;
 
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #d4c18f;
+    --c-address-r: 0px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 1px solid #b58a2b;
+    --c-address-focus-shadow: 0 0 0 2px rgba(181, 138, 43, 0.25);
 
+    --c-tabbar-bg: #fbf5e2;
 
-/* WINDOWS 11: rounded corners, soft grays, rounded tabs */
+    --c-tab-r: 0px;
+    --c-tab-bd: 1px solid #d4c18f;
+    --c-tab-bd-active: 1px solid #b58a2b;
+    --c-tab-h-bd: 1px solid #b58a2b;
+    --c-tab-shadow: none;
+    --c-tab-pad: 4px 10px;
 
+    --c-x-hover-bg: #b58a2b;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #8f6c1f;
 
+    --c-bookbar-bg: #fbf5e2;
+    --c-bookbar-bd: 1px solid #e8d9ad;
 
+    --c-panel-bg: #fffdf6;
+    --c-panel-bd: #d8c797;
+    --c-panel-r: 0px;
+    --c-panel-heading: #6b5a2a;
 
+    --c-menu-bg: #fffdf6;
+    --c-menu-fg: #493d25;
+    --c-menu-bd: 1px solid #d8c797;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 3px 3px 4px rgba(73, 61, 37, 0.25);
+    --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 26px;
+    --c-menu-gutter-bg: linear-gradient(90deg, #fffdf6, #fbf5e2);
+    --c-menu-gutter-bd: 1px solid #efe6cf;
+    --c-menu-item-pad: 5px 24px 5px 34px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #f5e9c5;
+    --c-menu-h-fg: #493d25;
+    --c-menu-h-bd: 1px solid #e4d3a2;
+    --c-menu-sep: 1px solid #efe6cf;
+    --c-menu-dim: #827653;
+}
 
+/* WINDOWS 11: Mica. Rounded corners, soft cool grays, a blue accent,
+   rounded tabs and fields. */
 
+:root[data-theme="11"] {
+    --c-desktop:
+        radial-gradient(ellipse at 15% 0%, #e6effa, transparent 48%),
+        linear-gradient(135deg, #e9eef5, #cdd8e6);
+
+    --c-fg: #1a1a1a;
+    --c-icon: #1a1a1a;
+    --c-font: "Segoe UI Variable Text", "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #f3f3f3;
+    --c-toolbar-border-top: #fafafa;
+    --c-toolbar-border-bottom: #e5e5e5;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #d1d1d1;
+    --c-address-r: 4px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 1px solid #005fb8;
+    --c-address-focus-shadow: 0 0 0 2px rgba(0, 95, 184, 0.18);
+
+    --c-tabbar-bg: #f3f3f3;
+
+    --c-tab-r: 6px;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #e1e1e1;
+    --c-tab-h-bd: 1px solid #d5d5d5;
+    --c-tab-shadow: none;
+    --c-tab-pad: 4px 12px;
+
+    --c-x-hover-bg: #c42b1c;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #c42b1c;
+
+    --c-bookbar-bg: #f3f3f3;
+    --c-bookbar-bd: 1px solid #e5e5e5;
+
+    --c-panel-bg: #f9f9f9;
+    --c-panel-bd: #e5e5e5;
+    --c-panel-r: 8px;
+    --c-panel-heading: #1a1a1a;
+
+    --c-menu-bg: #f9f9f9;
+    --c-menu-fg: #1a1a1a;
+    --c-menu-bd: 1px solid #e5e5e5;
+    --c-menu-r: 8px;
+    --c-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    --c-menu-font: 12px "Segoe UI Variable Text", "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 26px;
+    --c-menu-gutter-bg: transparent;
+    --c-menu-gutter-bd: 1px solid #eeeeee;
+    --c-menu-item-pad: 5px 24px 5px 34px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #ededed;
+    --c-menu-h-fg: #1a1a1a;
+    --c-menu-h-bd: 1px solid #ededed;
+    --c-menu-sep: 1px solid #eeeeee;
+    --c-menu-dim: #8a8a8a;
+}
 
 /* ------------------------------------------------------------------ */
 /* CLAYIUM'S OWN BARS, IN THE COLOURS OF EACH VERSION                 */
@@ -336,6 +445,21 @@ body {
     --c-tab-h-bg: #f3f2ea;
     --c-tab-bg-active: #ffffff;
     --c-tab-private-bg: #e0ddd2;
+}
+
+:root[data-theme="8"],
+:root[data-theme="10"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: #f5e9c5;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #f3e6c3;
+}
+
+:root[data-theme="11"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: #e9e9e9;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #e4e8f5;
 }
 
 
@@ -522,6 +646,17 @@ body {
 :root[data-theme="vista"] {
     --c-closed-accent: #7db4e8;
     --c-closed-glow: rgba(125, 180, 232, 0.14);
+}
+
+:root[data-theme="8"],
+:root[data-theme="10"] {
+    --c-closed-accent: #d9a93c;
+    --c-closed-glow: rgba(217, 169, 60, 0.16);
+}
+
+:root[data-theme="11"] {
+    --c-closed-accent: #4cc2ff;
+    --c-closed-glow: rgba(76, 194, 255, 0.16);
 }
 
 

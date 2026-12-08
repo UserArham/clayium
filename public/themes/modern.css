@@ -69,15 +69,22 @@
     --m-menu-h-bd: #dedede;
 }
 
+/* WINDOWS 11: Mica. Rounded corners, soft cool grays, a blue accent,
+   and a title bar of soft light rather than a colour. Its own look,
+   apart from the warm yellow of 8 and 10 at the end of this file. */
+
 :root[data-theme="11"] {
     --m-font: 9pt "Segoe UI Variable Text", "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
+    --m-fg: #1a1a1a;
+    --m-fg-dim: #6b6b6b;
     --m-surface: #f3f3f3;
     --m-line: #e5e5e5;
     --m-accent: #005fb8;
+    --m-accent-fg: #ffffff;
     --m-win-bd: #d1d1d1;
     --m-win-r: 8px;
     --m-win-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
-    --m-title-bg: #f3f3f3;
+    --m-title-bg: linear-gradient(180deg, #f4f6fa 0%, #e9edf4 100%);
     --m-title-fg: #1a1a1a;
     --m-title-font: 12px "Segoe UI Variable Text", "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
     --m-title-h: 32px;
@@ -470,12 +477,12 @@ textarea:focus-visible {
 }
 
 
-/* WARM YELLOW/GOLD COLOR VIBE FOR WINDOWS 8, 10 AND 11
+/* WARM YELLOW/GOLD COLOR VIBE FOR WINDOWS 8 AND 10
    Color-only treatment: preserve each modern theme's flat controls,
-   original geometry, title-bar buttons and native CSS-drawn X. */
+   original geometry, title-bar buttons and native CSS-drawn X.
+   Windows 11 keeps its own Mica look (above). */
 :root[data-theme="8"],
-:root[data-theme="10"],
-:root[data-theme="11"] {
+:root[data-theme="10"] {
     --m-fg: #493d25;
     --m-fg-dim: #827653;
     --m-surface: #fffdf6;

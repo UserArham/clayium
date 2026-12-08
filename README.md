@@ -25,14 +25,15 @@ Clayium inspires multiple products, including:
 ## Features
 
 - **Incognito Windows** - Includes Incognito mode for browsing privately
-- **Eight Windows looks** - Settings → Appearance, the Themes entry in the menu or `clayium://themes` switch the whole window between Windows 95, 98, XP, Vista, 7, 8, 10 and 11. The choice is applied at once, without a relaunch, and remembered. 95/98 use [98.css](https://github.com/jdan/98.css), XP uses [XP.css](https://github.com/botoxparty/XP.css), Vista and 7 use [7.css](https://github.com/khang-nd/7.css), and 8/10/11 are drawn by Clayium's own `public/themes/modern.css`; all of them are shipped in `public/themes/`
+- **Eight Windows looks** - Settings → Appearance, the Themes entry in the menu or `clayium://themes` switch the whole window between Windows 95, 98, XP, Vista, 7, 8, 10 and 11. The choice is applied at once, without a relaunch, and remembered. 95/98 use [98.css](https://github.com/jdan/98.css), XP uses [XP.css](https://github.com/botoxparty/XP.css), Vista and 7 use [7.css](https://github.com/khang-nd/7.css), and 8/10/11 are drawn by Clayium's own `public/themes/modern.css` (8 and 10 flat in a warm yellow, 11 in its own Mica look with rounded corners); all of them are shipped in `public/themes/`
 - **Tabbed browsing** - Includes tabs for tabbed browsing, pinned tabs, a right-click menu on tabs (New tab, Reload, Duplicate, Pin, Reopen closed tab, Close tab, Close other tabs, Close tabs to the right), Ctrl+Shift+T to reopen the last closed tab, Ctrl+1 to Ctrl+9 and Ctrl+Shift+PageUp/PageDown to pick and move tabs, a double-click on the tab strip for a new tab, and a middle-click on a bookmark to open it in a new tab
 - **Zoom** - The status bar has zoom out, the zoom level (click to reset) and zoom in; Ctrl and +/−/0 work too. Each tab has its own zoom, and an experiment can remember the zoom per website
-- **Search engines** - Bing, Brave, DuckDuckGo, Ecosia, Google and Startpage can be chosen under Settings → Search
-- **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection
-- **Split view** - The split view button in the toolbar shows two pages side by side
+- **Search engine switcher** - Chrome (the default: Google's results), Bing, DuckDuckGo (at duckduckgo.com), Yahoo, Brave and Yandex. The switcher is under Settings → Search and at the left of the search box on the New Tab page; choosing one takes effect at once
+- **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed and tested under Settings → Network, and `clayium://wisp` shows a step-by-step report of the Wisp connection. A page whose request fails on its first try (the worker just replaced, the connection not open yet) is tried again instead of showing an error until reloaded
+- **Split Tabs** - Settings → Tabs → Split Tabs, then click one tab and another: both are active side by side and the address bar follows the first one. The split button in the toolbar splits the current tab with the next one just as before
 - **Closed screen** - Closing Clayium shows the shutdown screen of the chosen look (the amber "It's now safe to turn off your computer." of Windows 95 and 98, the orange blocks of XP, the ring of Vista and later) with a Reopen Clayium button, instead of a small dialog
 - **Clayium Pig** - `clayium://pig` is the one game, the way Chrome has the dinosaur: an endless runner in the spirit of the dinosaur (jump the hay bales and fences, duck under the crows, night falls after 700 points) with pixel-art sprites, drawn in the colours of the chosen Windows look (the teal desktop and silver of 95 and 98, the Luna blue of XP, the Aero sky of Vista and 7, the flat blue of 8 and 10, the light of 11) and redrawn at once when the look changes; the best result is kept in the browser
+- **Clayium URLs** - `clayium://clayium-urls` is a directory of good websites (search, video, code, learning, tools, science, games), filterable, each one click to open and one click to bookmark
 - **More clayium:// pages** - `clayium://about` (version, look, engine, user agent, what is stored), `clayium://themes`, `clayium://newtab`, `clayium://flags`, `clayium://wisp`
 - **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off (21 of them): startup, tabs, privacy and appearance, then relaunch Clayium to apply them. Among them: a clock in the status bar, hiding the zoom buttons, tabs below the page, and opening address bar searches in a new tab
 
@@ -48,7 +49,7 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 150.0.1205.0002
+Version: 151.0.1208.0001
 
 
 ## HTTP/2 proxy backend
