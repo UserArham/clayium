@@ -7,6 +7,7 @@ Features:
 - Clean display of the webpage only
 - Keeps browser open - NO auto-close
 - Uses app.exec() to stay open indefinitely
+- Uses Pyside 6 Required To run on python Without The compiled
 """
 
 import sys
