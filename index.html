@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 151.5.1209.0002</title>
+<title>Clayium 151.5.1209.0003</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -727,10 +727,6 @@ body {
 
 /* SETTINGS */
 
-#homepage-setting[aria-invalid="true"] {
-    border-color: #c5221f;
-}
-
 .settings-section {
     padding: 13px;
     margin: 12px 0;
@@ -1195,7 +1191,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            <span id="window-version">Clayium 151.5.1209.0002</span>
+            <span id="window-version">Clayium 151.5.1209.0003</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1459,7 +1455,7 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0002</p>
+        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0003</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
@@ -1482,7 +1478,7 @@ body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0002</p>
+        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0003</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -1509,7 +1505,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "151.5.1209.0002";
+const BROWSER_VERSION = "151.5.1209.0003";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -1528,12 +1524,6 @@ document.title = BROWSER_NAME;
 
     if (element) element.textContent = BROWSER_NAME;
 });
-
-/* There is no fixed home page. Without one of the user's own, the
-   Home button and a new tab open the page of the current search
-   engine (homepageURL below). */
-
-const DEFAULT_HOMEPAGE = "";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1599,59 +1589,12 @@ function currentEngine() {
     return engineById(settings.engine);
 }
 
-/* The page the Home button and a new tab open: the homepage the user
-   set, or else the page of the current search engine. */
+/* The page the Home button and a new tab open: the page of the
+   current search engine. The engine is chosen on
+   clayium://search-engine, and there is no other homepage. */
 
 function homepageURL() {
-    return validWebURL(settings.homepage) || currentEngine().home;
-}
-
-/* What a user types as a homepage: an address with its scheme, or a
-   plain one such as search.yahoo.com, which is given https://. Anything
-   else is refused. */
-
-function normalizeHomepage(value) {
-    const text = String(value || "").trim();
-
-    if (!text) return "";
-
-    const withScheme = validWebURL(text);
-
-    if (withScheme) return withScheme;
-
-    if (/^(localhost|[\w-]+(?:\.[\w-]+)+)(?::\d+)?(?:[/?#].*)?$/i.test(text)) {
-        return validWebURL("https://" + text);
-    }
-
-    return null;
-}
-
-/* The engine whose page an address is, if it is one: search.yahoo.com
-   is Yahoo's, google.com is Chrome's, and so on. The address of the
-   homepage names the engine that way. */
-
-const EXTRA_ENGINE_HOSTS = {"yandex.ru": "Yandex", "ya.ru": "Yandex"};
-
-function engineForURL(url) {
-    let host;
-
-    try {
-        host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-    } catch {
-        return null;
-    }
-
-    if (EXTRA_ENGINE_HOSTS[host]) return EXTRA_ENGINE_HOSTS[host];
-
-    /* search.yahoo.com is Yahoo's page, and so is yahoo.com. */
-
-    const engine = ENGINES.find(item => {
-        const home = new URL(item.home).hostname.toLowerCase().replace(/^www\./, "");
-
-        return host === home || host.endsWith("." + home) || home.endsWith("." + host);
-    });
-
-    return engine ? engine.id : null;
+    return currentEngine().home;
 }
 
 const DEFAULT_SITES = [
@@ -1801,34 +1744,10 @@ function recordScore(game, value) {
 
 let settings = {
     engine: DEFAULT_ENGINE,
-    homepage: DEFAULT_HOMEPAGE,
     wispURL: DEFAULT_WISP_URL,
     ...load("clayium_settings", {})
 };
 
-/* Upgrade older saved defaults to Google while preserving custom choices. */
-
-function isBingHome(url) {
-    try {
-        const target = new URL(url);
-        return (
-            (target.hostname === "bing.com" || target.hostname === "www.bing.com") &&
-            (target.pathname === "/" || target.pathname === "")
-        );
-    } catch {
-        return false;
-    }
-}
-
-/* Earlier versions wrote Google's address into the settings as the
-   homepage. It is let go, so that the engine chosen decides; a
-   homepage of the user's own is kept. */
-
-const LEGACY_DEFAULT_HOMEPAGE = "https://www.google.com/";
-
-if (isBingHome(settings.homepage) || settings.homepage === LEGACY_DEFAULT_HOMEPAGE) {
-    settings.homepage = "";
-}
 /* An engine an older version stored (Bing as its default, Google,
    Ecosia, Startpage) becomes the engine it maps to, Chrome by default. */
 
@@ -4414,27 +4333,13 @@ function showSettings() {
             <h4>Search</h4>
 
             <p class="settings-help">
-                Searches go through the engine chosen in the box at the
-                left of the search box on the New Tab page
-                (now ${currentEngine().name}). That engine's own page is
-                what the Home button and a new tab open, unless a
-                homepage is set below.
+                Searches go through ${currentEngine().name}, and its page
+                (${esc(homepageURL())}) is what the Home button and a new
+                tab open. The engine is chosen on a page with a button for
+                each one.
             </p>
 
-            <label for="homepage-setting">Homepage URL</label>
-
-            <input type="text"
-                   id="homepage-setting"
-                   value="${esc(settings.homepage)}"
-                   placeholder="Leave empty for the search engine's page"
-                   autocomplete="off"
-                   spellcheck="false">
-
-            <p class="settings-help">
-                A page of your own, such as example.org. A search engine's
-                page, such as search.yahoo.com or duckduckgo.com, also makes
-                that engine the one searches go through.
-            </p>
+            <button type="button" id="settings-engine">Choose the search engine</button>
          </section>
 
          <section class="settings-section">
@@ -4552,6 +4457,11 @@ function showSettings() {
         openClayiumPage("clayium://themes");
     };
 
+    $("settings-engine").onclick = () => {
+        closePanel();
+        openClayiumPage("clayium://search-engine");
+    };
+
     $("settings-import-bookmarks").onclick =
         () => $("bookmark-file").click();
 
@@ -4604,19 +4514,6 @@ function showSettings() {
     };
 
     function saveSettings() {
-        const homepageInput = $("homepage-setting").value.trim();
-
-        const homepage = normalizeHomepage(homepageInput);
-
-        $("homepage-setting").removeAttribute("aria-invalid");
-
-        if (homepage === null) {
-            $("homepage-setting").setAttribute("aria-invalid", "true");
-
-            setStatus("That is not an address. Type a page such as example.org, or leave the homepage empty.");
-            return;
-        }
-
         const wispURL = validWispURL($("wisp-url-setting").value);
 
         if (!wispURL) {
@@ -4624,29 +4521,13 @@ function showSettings() {
             return;
         }
 
-        settings.homepage = homepage;
         settings.wispURL = wispURL;
-
-        /* A homepage that is a search engine's page makes that engine
-           the one searches go through. */
-
-        const engineId = homepage ? engineForURL(homepage) : null;
-
-        const matched = engineId ? engineById(engineId) : null;
-
-        if (matched && matched.id !== settings.engine) {
-            settings.engine = matched.id;
-
-            tellEngineChanged(matched);
-        }
 
         save("clayium_settings", settings);
 
         closePanel();
 
-        setStatus(matched
-            ? "Settings saved. Homepage and search engine: " + matched.name + "."
-            : "Settings saved.");
+        setStatus("Settings saved.");
     }
 
     /* Enter in any field saves, as does the Save button. The buttons
@@ -4662,7 +4543,6 @@ function showSettings() {
 
     $("reset-settings").onclick = () => {
         settings.engine = DEFAULT_ENGINE;
-        settings.homepage = DEFAULT_HOMEPAGE;
         settings.wispURL = DEFAULT_WISP_URL;
 
         save("clayium_settings", settings);
@@ -4699,14 +4579,9 @@ function setEngine(id) {
 
     settings.engine = engine.id;
 
-    /* The homepage follows the engine, unless it is a page of the
-       user's own rather than an engine's. */
-
-    if (engineForURL(settings.homepage)) settings.homepage = "";
-
     save("clayium_settings", settings);
 
-    setStatus("Search engine: " + engine.name + ".");
+    setStatus("Search engine: " + engine.name + ". Its page is the homepage.");
 
     tellEngineChanged(engine);
 
@@ -5311,6 +5186,7 @@ const INTERNAL_PAGES = {
     todo: ["To-do", todoPageHTML],
     calculator: ["Calculator", calculatorPageHTML],
     password: ["Password", passwordPageHTML],
+    "search-engine": ["Search engine", searchEnginePageHTML],
     shortcuts: ["Keyboard shortcuts", shortcutsPageHTML],
     "whats-new": ["What's new", whatsNewPageHTML]
 };
@@ -5458,101 +5334,33 @@ input:focus {
 
 .go:hover { background: linear-gradient(#6db1e6, #4389c2); }
 
-/* The search engine switcher, at the left of the box. */
+/* The engine searches go through, shown at the left of the box. It is
+   chosen on clayium://search-engine, not here. */
 
 .engine-box {
-    position: relative;
-    flex: 0 0 auto;
-}
-
-.engine {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 6px;
     height: 36px;
-    padding: 0 8px 0 10px;
+    padding: 0 10px;
     border: 1px solid #a7bed1;
     border-radius: 4px;
     background: #ffffff;
     color: #294a66;
     font: 14px "Segoe UI", Tahoma, Arial, sans-serif;
-    cursor: pointer;
-}
-
-.engine:hover,
-.engine[aria-expanded="true"] {
-    border-color: #387fb9;
-}
-
-.engine img {
-    width: 16px;
-    height: 16px;
-}
-
-.engine svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    opacity: 0.7;
-}
-
-.engine-list {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 4px);
-    z-index: 5;
-    min-width: 100%;
-    padding: 4px;
-    border: 1px solid #a7bed1;
-    border-radius: 4px;
-    background: #ffffff;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-    text-align: left;
-}
-
-.engine-list button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 6px 10px;
-    border: 0;
-    border-radius: 3px;
-    background: none;
-    color: #294a66;
-    font: 13px "Segoe UI", Tahoma, Arial, sans-serif;
-    cursor: pointer;
     white-space: nowrap;
 }
 
-.engine-list button:hover {
-    background: #eaf3fb;
-}
-
-.engine-list button[aria-selected="true"] {
-    font-weight: 600;
-}
-
-.engine-list img {
+.engine-box img {
     width: 16px;
     height: 16px;
 }
 
-body.private .engine,
-body.private .engine-list {
+body.private .engine-box {
     border-color: #56637d;
     background: #2b3547;
     color: #e8edf5;
-}
-
-body.private .engine-list button {
-    color: #e8edf5;
-}
-
-body.private .engine-list button:hover {
-    background: #3a4660;
 }
 
 .sites {
@@ -5628,14 +5436,10 @@ const NEW_TAB_PAGE_SCRIPT = `
         if (value.trim()) send({type: "navigate", url: value});
     });
 
-    /* The search engine switcher: the engines Clayium lists, the one
-       in use marked. Choosing one tells Clayium at once. */
+    /* The engine shown at the left of the box is the one Clayium uses;
+       it is chosen on clayium://search-engine. */
 
     var engine = ENGINES.filter(function (item) { return item.id === ENGINE; })[0] || ENGINES[0];
-
-    var engineButton = document.getElementById("engine");
-
-    var engineList = document.getElementById("engine-list");
 
     function drawEngine() {
         document.getElementById("engine-icon").src = engine.icon;
@@ -5645,70 +5449,6 @@ const NEW_TAB_PAGE_SCRIPT = `
         query.placeholder = "Search with " + engine.name + " or enter address";
     }
 
-    function renderEngines() {
-        engineList.textContent = "";
-
-        ENGINES.forEach(function (item) {
-            var option = document.createElement("button");
-
-            option.type = "button";
-
-            option.setAttribute("role", "option");
-
-            option.setAttribute("aria-selected", String(item.id === engine.id));
-
-            option.title = item.home;
-
-            var image = document.createElement("img");
-
-            image.src = item.icon;
-
-            image.alt = "";
-
-            option.appendChild(image);
-
-            option.appendChild(document.createTextNode(item.name));
-
-            option.onclick = function () {
-                engine = item;
-
-                send({type: "engine", engine: item.id});
-
-                drawEngine();
-
-                renderEngines();
-
-                closeEngines();
-
-                query.focus();
-            };
-
-            engineList.appendChild(option);
-        });
-    }
-
-    function closeEngines() {
-        engineList.hidden = true;
-
-        engineButton.setAttribute("aria-expanded", "false");
-    }
-
-    engineButton.onclick = function (event) {
-        event.preventDefault();
-
-        engineList.hidden = !engineList.hidden;
-
-        engineButton.setAttribute("aria-expanded", String(!engineList.hidden));
-    };
-
-    document.addEventListener("click", function (event) {
-        if (engineList.hidden) return;
-
-        if (event.target.closest && event.target.closest(".engine-box")) return;
-
-        closeEngines();
-    });
-
     window.addEventListener("message", function (event) {
         var data = event.data;
 
@@ -5717,13 +5457,9 @@ const NEW_TAB_PAGE_SCRIPT = `
         engine = ENGINES.filter(function (item) { return item.id === data.engine; })[0] || engine;
 
         drawEngine();
-
-        renderEngines();
     });
 
     drawEngine();
-
-    renderEngines();
 
     document.querySelectorAll(".sites img").forEach(function (img) {
         img.addEventListener("error", function () {
@@ -5752,8 +5488,8 @@ function newTabPageHTML(tab) {
 
     const hint = privateMode
         ? "Incognito: Clayium does not save visits from this tab to its browsing history."
-        : "Search with " + currentEngine().name
-            + " (the button at the left of the box switches engines), or type an address. Ctrl+T opens another tab.";
+        : "Searches go through " + currentEngine().name
+            + "; clayium://search-engine changes the engine. Type a search or an address. Ctrl+T opens another tab.";
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -5771,13 +5507,9 @@ ${NEW_TAB_PAGE_CSS}
     <h1>Clayium</h1>
 
     <form id="search">
-        <div class="engine-box">
-            <button type="button" id="engine" class="engine" aria-haspopup="listbox" aria-expanded="false" title="Search engine">
-                <img id="engine-icon" src="${esc(iconForURL(currentEngine().home))}" alt="">
-                <span id="engine-name">${esc(currentEngine().name)}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
-            </button>
-            <div class="engine-list" id="engine-list" role="listbox" aria-label="Search engine" hidden></div>
+        <div class="engine-box" title="Search engine: ${esc(currentEngine().name)}. Chosen on clayium://search-engine">
+            <img id="engine-icon" src="${esc(iconForURL(currentEngine().home))}" alt="">
+            <span id="engine-name">${esc(currentEngine().name)}</span>
         </div>
         <input id="q" type="text" placeholder="Search or enter address" autocomplete="off" autofocus>
         <button type="submit" class="go">Go</button>
@@ -7698,7 +7430,7 @@ function aboutPageHTML() {
         ["Version", BROWSER_VERSION],
         ["Look", theme.name + " (" + (theme.css === "Clayium" ? "drawn by Clayium" : theme.css) + ")"],
         ["Search engine", currentEngine().name],
-        ["Homepage", esc(homepageURL()) + (validWebURL(settings.homepage) ? "" : " (the search engine's page)")],
+        ["Homepage", esc(homepageURL()) + " (the search engine's page, chosen on clayium://search-engine)"],
         ["Wisp server", esc(settings.wispURL || DEFAULT_WISP_URL)],
         ["Experiments on", enabled.length + " of " + FLAGS.length
             + (enabled.length ? ": " + enabled.map(flag => flag.name).join(", ") : "")],
@@ -7752,6 +7484,7 @@ ${CLAYIUM_URLS.flatMap(([group, pages]) => pages).map(([name, url, note]) =>
 const CLAYIUM_URLS = [
     ["Every day", [
         ["New Tab", "clayium://newtab", "The search box and the site shortcuts"],
+        ["Search engine", "clayium://search-engine", "Choose the engine searches use; its page is the homepage"],
         ["Bookmarks", "clayium://bookmarks", "Every bookmark, with a search box"],
         ["History", "clayium://history", "Where you have been, and a way to clear it"],
         ["Notes", "clayium://notes", "A page of notes, saved as you type"],
@@ -8280,6 +8013,74 @@ kbd {
 .release li::marker {
     color: #1a73e8;
 }
+
+/* The search engine page: a card for each engine. */
+
+.engines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.engines button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #202124;
+    text-align: left;
+}
+
+.engines button:hover {
+    border-color: #1a73e8;
+    background: #f1f6fd;
+}
+
+.engines button.in-use {
+    border-color: #1a73e8;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    cursor: default;
+}
+
+.engines img {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+}
+
+.engines .main {
+    flex: 1;
+    min-width: 0;
+}
+
+.engines strong {
+    display: block;
+    font-size: 15px;
+}
+
+.engines small {
+    display: block;
+    overflow: hidden;
+    color: #5f6368;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.engines .state {
+    flex: 0 0 auto;
+    color: #1a73e8;
+    font-size: 12px;
+    font-weight: 600;
+}
 `;
 
 /* A list of rows with a filter box, a count and, when the list says
@@ -8388,6 +8189,47 @@ ${sections}
         var li = event.target.closest ? event.target.closest("li[data-url]") : null;
 
         if (li) send({type: "navigate", url: li.getAttribute("data-url")});
+    });
+`
+    });
+}
+
+/* SEARCH ENGINE (clayium://search-engine): a button for each engine
+   Clayium knows, the one in use marked. Choosing one here is the only
+   way the engine changes, and the engine's page is the homepage. */
+
+function searchEnginePageHTML() {
+    const current = currentEngine();
+
+    const cards = ENGINES.map(engine => `
+        <li>
+            <button type="button" class="engine-card${engine.id === current.id ? " in-use" : ""}" data-engine="${engine.id}" aria-pressed="${engine.id === current.id}">
+                <img src="${esc(iconForURL(engine.home))}" alt="">
+                <span class="main"><strong>${esc(engine.name)}</strong><small>${esc(engine.home)}</small></span>
+                <span class="state">${engine.id === current.id ? "In use" : "Use"}</span>
+            </button>
+        </li>`).join("");
+
+    return internalPageDocument({
+        title: "Search engine",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Search engine</h1>
+
+    <p class="intro">Searches from the address box and from the New Tab page go through the engine in use, and that engine's own page is what the Home button and a new tab open. Click an engine to use it; the choice is saved at once.</p>
+
+    <ul class="engines" id="list">
+${cards}
+    </ul>
+</main>`,
+        script: `
+    document.getElementById("list").addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("button[data-engine]") : null;
+
+        if (!button || button.getAttribute("aria-pressed") === "true") return;
+
+        send({type: "engine", engine: button.getAttribute("data-engine")});
     });
 `
     });
@@ -9061,6 +8903,13 @@ ${rows}
    newest first. */
 
 const RELEASE_NOTES = [
+    {
+        version: "151.5.1209.0003",
+        date: "December 2026",
+        changes: [
+            "The search engine is chosen on clayium://search-engine, a page with a button for each engine. The switcher on the New Tab page and the homepage setting are gone: the engine's own page is the homepage."
+        ]
+    },
     {
         version: "151.5.1209.0002",
         date: "December 2026",
@@ -10557,6 +10406,14 @@ window.addEventListener("message", event => {
         case "engine":
             if (trusted && String(data.engine) === engineById(data.engine).id) {
                 setEngine(String(data.engine));
+
+                /* The pages that choose the engine show the new one. */
+
+                tabs.forEach(item => {
+                    if (item.url === "clayium://search-engine" && item.frame) {
+                        openInternalPage(item, item.url);
+                    }
+                });
             }
             break;
 
