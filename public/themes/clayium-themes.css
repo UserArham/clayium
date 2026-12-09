@@ -40,6 +40,7 @@
     --c-tab-bd-active: 1px solid #8e8f8f;
     --c-tab-h-bd: 1px solid #3c7fb1;
     --c-tab-shadow: inset 0 0 0 1px #fffc;
+    --c-tab-shadow-active: none;
     --c-tab-pad: 3px 10px;
 
     --c-x-hover-bg: #d52c3e;
@@ -217,67 +218,130 @@
     backdrop-filter: blur(8px);
 }
 
-/* WINDOWS 8 AND 10: flat chrome in a warm yellow, cream content. The
-   look the two share; Windows 11 below has its own. */
+/* WINDOWS 8: a white title bar inside a frame the colour of the sky
+   behind it, the grey tab strip of its browser, and square corners. */
 
-:root[data-theme="8"],
-:root[data-theme="10"] {
+:root[data-theme="8"] {
     --c-desktop:
-        radial-gradient(ellipse at 15% 0%, #fff8e0, transparent 48%),
-        linear-gradient(135deg, #f1dfae, #d9b86a);
+        radial-gradient(ellipse at 20% 0%, #d7ebfb, transparent 55%),
+        linear-gradient(160deg, #9cc3e8, #5f8dc4);
 
-    --c-fg: #493d25;
-    --c-icon: #493d25;
+    --c-fg: #1a1a1a;
+    --c-icon: #1a1a1a;
     --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
 
-    --c-toolbar-bg: #fffdf6;
+    --c-toolbar-bg: #ffffff;
     --c-toolbar-border-top: #ffffff;
-    --c-toolbar-border-bottom: #e8d9ad;
+    --c-toolbar-border-bottom: #c9d9ea;
 
     --c-address-bg: #ffffff;
-    --c-address-bd: 1px solid #d4c18f;
+    --c-address-bd: 1px solid #8e8f8f;
     --c-address-r: 0px;
-    --c-address-shadow: none;
-    --c-address-focus-bd: 1px solid #b58a2b;
-    --c-address-focus-shadow: 0 0 0 2px rgba(181, 138, 43, 0.25);
+    --c-address-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    --c-address-focus-bd: 1px solid #2a6a99;
+    --c-address-focus-shadow: none;
 
-    --c-tabbar-bg: #fbf5e2;
+    --c-tabbar-bg: #f1f1f1;
 
     --c-tab-r: 0px;
-    --c-tab-bd: 1px solid #d4c18f;
-    --c-tab-bd-active: 1px solid #b58a2b;
-    --c-tab-h-bd: 1px solid #b58a2b;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #ababab;
+    --c-tab-h-bd: 1px solid #ababab;
     --c-tab-shadow: none;
     --c-tab-pad: 4px 10px;
 
-    --c-x-hover-bg: #b58a2b;
+    --c-x-hover-bg: #e81123;
     --c-x-hover-fg: #ffffff;
-    --c-x-hover-bd: #8f6c1f;
+    --c-x-hover-bd: #e81123;
 
-    --c-bookbar-bg: #fbf5e2;
-    --c-bookbar-bd: 1px solid #e8d9ad;
+    --c-bookbar-bg: #f1f1f1;
+    --c-bookbar-bd: 1px solid #d5d5d5;
 
-    --c-panel-bg: #fffdf6;
-    --c-panel-bd: #d8c797;
+    --c-panel-bg: #ffffff;
+    --c-panel-bd: #ababab;
     --c-panel-r: 0px;
-    --c-panel-heading: #6b5a2a;
+    --c-panel-heading: #1a1a1a;
 
-    --c-menu-bg: #fffdf6;
-    --c-menu-fg: #493d25;
-    --c-menu-bd: 1px solid #d8c797;
+    --c-menu-bg: #f0f0f0;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #979797;
     --c-menu-r: 0px;
-    --c-menu-shadow: 3px 3px 4px rgba(73, 61, 37, 0.25);
+    --c-menu-shadow: 3px 3px 4px rgba(0, 0, 0, 0.25);
     --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
     --c-menu-gutter: 26px;
-    --c-menu-gutter-bg: linear-gradient(90deg, #fffdf6, #fbf5e2);
-    --c-menu-gutter-bd: 1px solid #efe6cf;
+    --c-menu-gutter-bg: linear-gradient(90deg, #f6f9fc, #e9eef4);
+    --c-menu-gutter-bd: 1px solid #e0e0e0;
     --c-menu-item-pad: 5px 24px 5px 34px;
     --c-menu-item-bd: 1px solid transparent;
-    --c-menu-h: #f5e9c5;
-    --c-menu-h-fg: #493d25;
-    --c-menu-h-bd: 1px solid #e4d3a2;
-    --c-menu-sep: 1px solid #efe6cf;
-    --c-menu-dim: #827653;
+    --c-menu-h: #dcebfc;
+    --c-menu-h-fg: #000000;
+    --c-menu-h-bd: 1px solid #aecff7;
+    --c-menu-sep: 1px solid #e2e3e3;
+    --c-menu-dim: #838383;
+}
+
+/* WINDOWS 10: white chrome over the deep blue of its desktop, flat
+   controls, a blue edge on the active tab and a blue ring on the
+   focused address box, as its own browser drew them. */
+
+:root[data-theme="10"] {
+    --c-desktop:
+        radial-gradient(ellipse at 50% 35%, #2a6db5, transparent 55%),
+        linear-gradient(160deg, #0f3a6b, #06182f);
+
+    --c-fg: #000000;
+    --c-icon: #1a1a1a;
+    --c-font: "Segoe UI", Tahoma, Arial, sans-serif;
+
+    --c-toolbar-bg: #ffffff;
+    --c-toolbar-border-top: #ffffff;
+    --c-toolbar-border-bottom: #cccccc;
+
+    --c-address-bg: #ffffff;
+    --c-address-bd: 1px solid #ababab;
+    --c-address-r: 0px;
+    --c-address-shadow: none;
+    --c-address-focus-bd: 1px solid #0078d7;
+    --c-address-focus-shadow: 0 0 0 1px #0078d7;
+
+    --c-tabbar-bg: #f1f1f1;
+
+    --c-tab-r: 0px;
+    --c-tab-bd: 1px solid transparent;
+    --c-tab-bd-active: 1px solid #ababab;
+    --c-tab-h-bd: 1px solid #ababab;
+    --c-tab-shadow: none;
+    --c-tab-shadow-active: inset 0 2px 0 #0078d7;
+    --c-tab-pad: 4px 12px;
+
+    --c-x-hover-bg: #e81123;
+    --c-x-hover-fg: #ffffff;
+    --c-x-hover-bd: #e81123;
+
+    --c-bookbar-bg: #f1f1f1;
+    --c-bookbar-bd: 1px solid #d5d5d5;
+
+    --c-panel-bg: #ffffff;
+    --c-panel-bd: #ababab;
+    --c-panel-r: 0px;
+    --c-panel-heading: #000000;
+
+    --c-menu-bg: #f2f2f2;
+    --c-menu-fg: #000000;
+    --c-menu-bd: 1px solid #a0a0a0;
+    --c-menu-r: 0px;
+    --c-menu-shadow: 3px 3px 4px rgba(0, 0, 0, 0.3);
+    --c-menu-font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
+    --c-menu-gutter: 26px;
+    --c-menu-gutter-bg: linear-gradient(90deg, #f6f9fc, #e9eef4);
+    --c-menu-gutter-bd: 1px solid #e0e0e0;
+    --c-menu-item-pad: 5px 24px 5px 34px;
+    --c-menu-item-bd: 1px solid transparent;
+    --c-menu-h: #cfe5fc;
+    --c-menu-h-fg: #000000;
+    --c-menu-h-bd: 1px solid #68b2e8;
+    --c-menu-sep: 1px solid #e2e3e3;
+    --c-menu-dim: #838383;
 }
 
 /* WINDOWS 11: Mica. Rounded corners, soft cool grays, a blue accent,
@@ -417,6 +481,7 @@ body {
 :root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"].active {
     border: var(--c-tab-bd-active);
     background: var(--c-tab-bg-active);
+    box-shadow: var(--c-tab-shadow-active);
 }
 
 :root:not([data-theme="7"]):not([data-theme="vista"]) #tab-menu button[role="tab"].private-tab {
@@ -447,12 +512,18 @@ body {
     --c-tab-private-bg: #e0ddd2;
 }
 
-:root[data-theme="8"],
+:root[data-theme="8"] {
+    --c-tab-bg: transparent;
+    --c-tab-h-bg: #e5e5e5;
+    --c-tab-bg-active: #ffffff;
+    --c-tab-private-bg: #dbe5f1;
+}
+
 :root[data-theme="10"] {
     --c-tab-bg: transparent;
-    --c-tab-h-bg: #f5e9c5;
+    --c-tab-h-bg: #e5e5e5;
     --c-tab-bg-active: #ffffff;
-    --c-tab-private-bg: #f3e6c3;
+    --c-tab-private-bg: #dbe5f1;
 }
 
 :root[data-theme="11"] {
@@ -461,11 +532,6 @@ body {
     --c-tab-bg-active: #ffffff;
     --c-tab-private-bg: #e4e8f5;
 }
-
-
-
-
-
 
 
 /* The close button of a tab lights up in the selection colour of
@@ -648,21 +714,20 @@ body {
     --c-closed-glow: rgba(125, 180, 232, 0.14);
 }
 
-:root[data-theme="8"],
+:root[data-theme="8"] {
+    --c-closed-accent: #1ba1e2;
+    --c-closed-glow: rgba(27, 161, 226, 0.16);
+}
+
 :root[data-theme="10"] {
-    --c-closed-accent: #d9a93c;
-    --c-closed-glow: rgba(217, 169, 60, 0.16);
+    --c-closed-accent: #0078d7;
+    --c-closed-glow: rgba(0, 120, 215, 0.16);
 }
 
 :root[data-theme="11"] {
     --c-closed-accent: #4cc2ff;
     --c-closed-glow: rgba(76, 194, 255, 0.16);
 }
-
-
-
-
-
 
 
 .closed-kicker {

@@ -717,42 +717,6 @@ body {
     text-align: center;
 }
 
-/* The search engine switcher of the Settings panel. */
-
-.engine-switcher {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 6px 0 12px;
-}
-
-.engine-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border: 1px solid var(--c-panel-bd, #c4d5e4);
-    border-radius: var(--c-address-r, 5px);
-    background: var(--c-panel-bg, #f4f8fc);
-    color: inherit;
-    cursor: pointer;
-}
-
-.engine-option:hover {
-    border-color: var(--c-address-focus-bd, #4b9bd9);
-}
-
-.engine-option.active {
-    border-color: var(--c-address-focus-bd, #4b9bd9);
-    box-shadow: 0 0 0 2px var(--c-address-focus-shadow, #65a9e34a);
-    font-weight: 600;
-}
-
-.engine-option img {
-    width: 16px;
-    height: 16px;
-}
-
 /* SETTINGS */
 
 .settings-section {
@@ -1533,7 +1497,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "151.0.1208.0001";
+const BROWSER_VERSION = "151.5.1209.0001";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -1541,9 +1505,11 @@ const BROWSER_VERSION = "151.0.1208.0001";
 const CODENAME = "Bifrost";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
 
-/* Google is the default home page and search engine. */
+/* There is no fixed home page. Without one of the user's own, the
+   Home button and a new tab open the page of the current search
+   engine (homepageURL below). */
 
-const DEFAULT_HOMEPAGE = "https://www.google.com/";
+const DEFAULT_HOMEPAGE = "";
 
 const GITHUB_ICON =
 "https://cdn-icons-png.flaticon.com/512/2111/2111432.png";
@@ -1609,8 +1575,15 @@ function currentEngine() {
     return engineById(settings.engine);
 }
 
+/* The page the Home button and a new tab open: the homepage the user
+   set, or else the page of the current search engine. */
+
+function homepageURL() {
+    return validWebURL(settings.homepage) || currentEngine().home;
+}
+
 const DEFAULT_SITES = [
-    ["Google", DEFAULT_HOMEPAGE],
+    ["Google", "https://www.google.com/"],
     ["YouTube", "https://www.youtube.com"],
     ["GitHub", "https://github.com"],
     ["Wikipedia", "https://www.wikipedia.org"],
@@ -1755,7 +1728,7 @@ function recordScore(game, value) {
 }
 
 let settings = {
-    engine: "Google",
+    engine: DEFAULT_ENGINE,
     homepage: DEFAULT_HOMEPAGE,
     wispURL: DEFAULT_WISP_URL,
     ...load("clayium_settings", {})
@@ -1775,8 +1748,14 @@ function isBingHome(url) {
     }
 }
 
-if (isBingHome(settings.homepage)) {
-    settings.homepage = DEFAULT_HOMEPAGE;
+/* Earlier versions wrote Google's address into the settings as the
+   homepage. It is let go, so that the engine chosen decides; a
+   homepage of the user's own is kept. */
+
+const LEGACY_DEFAULT_HOMEPAGE = "https://www.google.com/";
+
+if (isBingHome(settings.homepage) || settings.homepage === LEGACY_DEFAULT_HOMEPAGE) {
+    settings.homepage = "";
 }
 /* An engine an older version stored (Bing as its default, Google,
    Ecosia, Startpage) becomes the engine it maps to, Chrome by default. */
@@ -1854,10 +1833,10 @@ const THEMES = [
         name: "Windows 8",
         base: "public/themes/modern.css",
         css: "Clayium",
-        title: "linear-gradient(180deg, #fff9df, #f4e5b5)",
-        text: "#493d25",
-        body: "#fffdf6",
-        frame: "#d2bd83",
+        title: "#ffffff",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#7fa3cf",
         radius: "0px"
     },
     {
@@ -1865,10 +1844,10 @@ const THEMES = [
         name: "Windows 10",
         base: "public/themes/modern.css",
         css: "Clayium",
-        title: "linear-gradient(180deg, #fff9df, #f4e5b5)",
-        text: "#493d25",
-        body: "#fffdf6",
-        frame: "#d2bd83",
+        title: "#ffffff",
+        text: "#000000",
+        body: "#ffffff",
+        frame: "#7a7a7a",
         radius: "0px"
     },
     {
@@ -2822,7 +2801,10 @@ function googleFrameURL(url) {
 
 function fallbackTitle(url) {
     if (isInternalURL(url)) {
-        const names = {flags: "Experiments", wisp: "Wisp", "clayium-urls": "Clayium URLs"};
+        const names = Object.assign(
+            {flags: "Experiments", wisp: "Wisp", "clayium-urls": "Clayium URLs"},
+            Object.fromEntries(Object.entries(INTERNAL_PAGES).map(([id, page]) => [id, page[0]]))
+        );
 
         return names[internalPageName(url)] || "Clayium";
     }
@@ -2918,7 +2900,7 @@ function createFrame(tab) {
 function newTabStart() {
     return flagEnabled("clayium-blank-new-tab")
         ? "clayium://newtab"
-        : (settings.homepage || DEFAULT_HOMEPAGE);
+        : homepageURL();
 }
 
 function createTab(
@@ -3668,7 +3650,7 @@ function moveHistory(direction) {
 }
 
 function goHome() {
-    navigate(settings.homepage || DEFAULT_HOMEPAGE);
+    navigate(homepageURL());
 }
 
 function reloadPage() {
@@ -4359,29 +4341,21 @@ function showSettings() {
             <h4>Search</h4>
 
             <p class="settings-help">
-                Searches from the address bar and from the New Tab page
-                go through this engine. The same switcher is on the New
-                Tab page, at the left of its search box.
+                Searches go through the engine chosen in the box at the
+                left of the search box on the New Tab page
+                (now ${currentEngine().name}). That engine's own page is
+                what the Home button and a new tab open, unless a
+                homepage is set below.
             </p>
-
-            <div class="engine-switcher" id="engine-switcher" role="radiogroup" aria-label="Search engine">
-                ${ENGINES.map(engine => `
-                    <button type="button"
-                            class="engine-option${engine.id === currentEngine().id ? " active" : ""}"
-                            role="radio"
-                            aria-checked="${engine.id === currentEngine().id}"
-                            data-engine="${engine.id}"
-                            title="Search with ${engine.name}">
-                        <img src="${esc(iconForURL(engine.home))}" alt="">
-                        <span>${engine.name}</span>
-                    </button>`).join("")}
-            </div>
 
             <label for="homepage-setting">Homepage URL</label>
 
             <input type="text"
                    id="homepage-setting"
-                   value="${esc(settings.homepage)}">
+                   value="${esc(settings.homepage)}"
+                   placeholder="Leave empty for the search engine's page"
+                   autocomplete="off"
+                   spellcheck="false">
          </section>
 
          <section class="settings-section">
@@ -4431,7 +4405,7 @@ function showSettings() {
                 Type <strong>clayium://flags</strong> in the address bar to
                 turn experiments on or off, then relaunch Clayium.
                 clayium://themes changes the look; clayium://clayium-urls
-                lists good websites; clayium://about lists every page.
+                lists every page of Clayium; clayium://about shows the settings.
             </p>
          </section>
 
@@ -4472,21 +4446,6 @@ function showSettings() {
             <button id="reset-settings">Reset Defaults</button>
          </div>`
     );
-
-    $("engine-switcher").addEventListener("click", event => {
-        const option = event.target.closest(".engine-option");
-
-        if (!option) return;
-
-        setEngine(option.dataset.engine);
-
-        $("engine-switcher").querySelectorAll(".engine-option").forEach(other => {
-            const on = other === option;
-
-            other.classList.toggle("active", on);
-            other.setAttribute("aria-checked", String(on));
-        });
-    });
 
     $("settings-split").onclick = startSplitPick;
 
@@ -4565,12 +4524,12 @@ function showSettings() {
     };
 
     $("save-settings").onclick = () => {
-        const homepage = validWebURL(
-            $("homepage-setting").value.trim()
-        );
+        const homepageInput = $("homepage-setting").value.trim();
 
-        if (!homepage) {
-            setStatus("Enter a valid HTTP or HTTPS homepage.");
+        const homepage = homepageInput ? validWebURL(homepageInput) : "";
+
+        if (homepageInput && !homepage) {
+            setStatus("Enter a valid HTTP or HTTPS homepage, or leave it empty.");
             return;
         }
 
@@ -5221,8 +5180,26 @@ function renderDocument(tab, html) {
     tab.frame.srcdoc = html;
 }
 
+/* The tool pages, by the name after clayium://: the title of the tab
+   and the function that draws the page. The pages of the window itself
+   (New Tab, Themes, Experiments, About, the game, the Wisp test) are
+   drawn further down in openInternalPage. */
+
+const INTERNAL_PAGES = {
+    bookmarks: ["Bookmarks", bookmarksPageHTML],
+    history: ["History", historyPageHTML],
+    notes: ["Notes", notesPageHTML],
+    todo: ["To-do", todoPageHTML],
+    calculator: ["Calculator", calculatorPageHTML],
+    password: ["Password", passwordPageHTML],
+    shortcuts: ["Keyboard shortcuts", shortcutsPageHTML],
+    "whats-new": ["What's new", whatsNewPageHTML]
+};
+
 function openInternalPage(tab, url) {
     const page = internalPageName(url);
+
+    const tool = INTERNAL_PAGES[page];
 
     tab.favicon = CLAYIUM_ICON;
     tab.iconStatus = "Clayium";
@@ -5253,6 +5230,10 @@ function openInternalPage(tab, url) {
         tab.title = "Clayium URLs";
 
         renderDocument(tab, clayiumUrlsPageHTML());
+    } else if (tool) {
+        tab.title = tool[0];
+
+        renderDocument(tab, tool[1]());
     } else if (page === "about") {
         tab.title = "About Clayium";
 
@@ -6856,20 +6837,20 @@ const PIG_PAGE_SCRIPT = `
             hay: "#e9c46a", hayDark: "#b5892b", fence: "#b5713c", crow: "#1f1f1f", beak: "#ffb000", crowEye: "#ffffff"
         },
         "8": {
-            sky: "#fbf1d9", skyNight: "#241c0f", hill: "#e6cf8f", hillNight: "#3a2f1c",
-            ground: "#b58a2b", groundNight: "#4a3a1c", groundLine: "#8f6c1f", groundLineNight: "#5a4624",
-            pebble: "#d4c18f", pebbleNight: "#6a5630", sun: "#e8963c", moon: "#fff3d6", cloud: "#ffffff",
-            text: "#493d25", textNight: "#fff3d6", textDim: "#827653", textDimNight: "#c9bb98",
-            pig: "#f4a0b5", pigShade: "#d97c95", snout: "#e58aa3", dark: "#3a2f1c",
-            hay: "#e9c46a", hayDark: "#a88943", fence: "#b5713c", crow: "#3a3222", beak: "#e8963c", crowEye: "#ffffff"
+            sky: "#9fd1f0", skyNight: "#0f2238", hill: "#7fbce3", hillNight: "#1e3a58",
+            ground: "#5a9fd0", groundNight: "#1e3a58", groundLine: "#3f7fb5", groundLineNight: "#2a4a6a",
+            pebble: "#6fa8d0", pebbleNight: "#3a5a7a", sun: "#ffe27a", moon: "#ffffff", cloud: "#ffffff",
+            text: "#1a1a1a", textNight: "#ffffff", textDim: "#4a6a8a", textDimNight: "#a0b4c8",
+            pig: "#f4a0b5", pigShade: "#d97c95", snout: "#e58aa3", dark: "#1f1f1f",
+            hay: "#e9c46a", hayDark: "#a88943", fence: "#a0693c", crow: "#2b2b2b", beak: "#e2b13c", crowEye: "#ffffff"
         },
         "10": {
-            sky: "#f6ead2", skyNight: "#241c0f", hill: "#e2c98a", hillNight: "#3a2f1c",
-            ground: "#b58a2b", groundNight: "#4a3a1c", groundLine: "#8f6c1f", groundLineNight: "#5a4624",
-            pebble: "#d4c18f", pebbleNight: "#6a5630", sun: "#e8963c", moon: "#fff3d6", cloud: "#ffffff",
-            text: "#493d25", textNight: "#fff3d6", textDim: "#827653", textDimNight: "#c9bb98",
-            pig: "#f4a0b5", pigShade: "#d97c95", snout: "#e58aa3", dark: "#3a2f1c",
-            hay: "#e9c46a", hayDark: "#a88943", fence: "#b5713c", crow: "#3a3222", beak: "#e8963c", crowEye: "#ffffff"
+            sky: "#1b4f8a", skyNight: "#0a1a30", hill: "#2e78c6", hillNight: "#16365c",
+            ground: "#0f3a6b", groundNight: "#0a1e3a", groundLine: "#3f7fb5", groundLineNight: "#1e3a58",
+            pebble: "#5a8fc4", pebbleNight: "#2a4a6a", sun: "#dbe9f7", moon: "#ffffff", cloud: "#c9ddf2",
+            text: "#ffffff", textNight: "#ffffff", textDim: "#a8c4e4", textDimNight: "#8aa8c8",
+            pig: "#f4a0b5", pigShade: "#d97c95", snout: "#e58aa3", dark: "#1f1f1f",
+            hay: "#e9c46a", hayDark: "#a88943", fence: "#a0693c", crow: "#e8eef5", beak: "#f0b429", crowEye: "#0a1a30"
         },
         "11": {
             sky: "#eef2f8", skyNight: "#1a1f2b", hill: "#cdd8e8", hillNight: "#2b3342",
@@ -7598,7 +7579,7 @@ function aboutPageHTML() {
         ["Version", BROWSER_VERSION],
         ["Look", theme.name + " (" + (theme.css === "Clayium" ? "drawn by Clayium" : theme.css) + ")"],
         ["Search engine", currentEngine().name],
-        ["Homepage", esc(settings.homepage || DEFAULT_HOMEPAGE)],
+        ["Homepage", esc(homepageURL()) + (validWebURL(settings.homepage) ? "" : " (the search engine's page)")],
         ["Wisp server", esc(settings.wispURL || DEFAULT_WISP_URL)],
         ["Experiments on", enabled.length + " of " + FLAGS.length
             + (enabled.length ? ": " + enabled.map(flag => flag.name).join(", ") : "")],
@@ -7630,12 +7611,8 @@ ${list}
     <h2>Pages</h2>
 
     <ul>
-        <li><a href="clayium://newtab" data-clayium>clayium://newtab</a> - the New Tab page</li>
-        <li><a href="clayium://flags" data-clayium>clayium://flags</a> - experiments</li>
-        <li><a href="clayium://themes" data-clayium>clayium://themes</a> - the look of the window</li>
-        <li><a href="clayium://pig" data-clayium>clayium://pig</a> - the game, Clayium Pig, in the colours of the look</li>
-        <li><a href="clayium://clayium-urls" data-clayium>clayium://clayium-urls</a> - a directory of good websites, one click to open or to bookmark</li>
-        <li><a href="clayium://wisp" data-clayium>clayium://wisp</a> - Wisp connection test</li>
+${CLAYIUM_URLS.flatMap(([group, pages]) => pages).map(([name, url, note]) =>
+        `        <li><a href="${url}" data-clayium>${url}</a> - ${esc(note)}</li>`).join("\n")}
     </ul>
 
     <h2>Credits</h2>
@@ -7647,146 +7624,43 @@ ${list}
     });
 }
 
-/* CLAYIUM URLS (clayium://clayium-urls): a directory of good websites,
-   grouped, each one click away and one click to bookmark. The list is
-   Clayium's own; nothing is fetched until a link is followed. A site
-   that refuses to be shown is loaded through Scramjet like any other. */
+/* CLAYIUM URLS (clayium://clayium-urls): every page Clayium draws
+   itself, in groups. Nothing on the page is a website: each address is
+   one of Clayium's own, one click away. A page added to
+   openInternalPage belongs here too, and so in the list of the about
+   page, which is drawn from this one. */
 
 const CLAYIUM_URLS = [
-    ["Search", [
-        ["Google", "https://www.google.com/", "The search the default engine uses"],
-        ["Bing", "https://www.bing.com/", "Microsoft's search"],
-        ["DuckDuckGo", "https://duckduckgo.com/", "Private search, at duckduckgo.com"],
-        ["Yahoo", "https://search.yahoo.com/", "Yahoo search, back again"],
-        ["Brave Search", "https://search.brave.com/", "An independent index"],
-        ["Yandex", "https://yandex.com/", "Search with images and translation"],
-        ["Startpage", "https://www.startpage.com/", "Google's results without the tracking"],
-        ["Ecosia", "https://www.ecosia.org/", "Search that plants trees"],
-        ["Wikipedia", "https://www.wikipedia.org/", "The free encyclopedia"]
-    ]],
-    ["Video", [
-        ["YouTube", "https://www.youtube.com/", "Videos, music and channels"],
-        ["Vimeo", "https://vimeo.com/", "Films and creative work"],
-        ["Internet Archive", "https://archive.org/", "Films, music, books and old software"],
-        ["TED", "https://www.ted.com/", "Talks worth watching"],
-        ["Twitch", "https://www.twitch.tv/", "Live streams"],
-        ["Dailymotion", "https://www.dailymotion.com/", "Videos"]
-    ]],
-    ["Code", [
-        ["GitHub", "https://github.com/", "Code, issues and releases"],
-        ["GitLab", "https://gitlab.com/", "Repositories and pipelines"],
-        ["Stack Overflow", "https://stackoverflow.com/", "Questions and answers"],
-        ["MDN Web Docs", "https://developer.mozilla.org/", "The web platform, documented"],
-        ["DevDocs", "https://devdocs.io/", "Documentation for everything in one place"],
-        ["npm", "https://www.npmjs.com/", "JavaScript packages"],
-        ["PyPI", "https://pypi.org/", "Python packages"],
-        ["CodePen", "https://codepen.io/", "Front-end snippets to try"],
-        ["JSFiddle", "https://jsfiddle.net/", "A scratch pad for HTML, CSS and JavaScript"],
-        ["Replit", "https://replit.com/", "An IDE in the browser"],
-        ["VS Code for the Web", "https://vscode.dev/", "Visual Studio Code in a tab"],
-        ["Can I use", "https://caniuse.com/", "Which browsers support what"],
-        ["regex101", "https://regex101.com/", "Build and explain regular expressions"],
-        ["LeetCode", "https://leetcode.com/", "Coding practice"],
-        ["freeCodeCamp", "https://www.freecodecamp.org/", "Free courses with projects"],
-        ["The Odin Project", "https://www.theodinproject.com/", "A free full-stack curriculum"],
-        ["W3Schools", "https://www.w3schools.com/", "Tutorials with a try-it editor"]
-    ]],
-    ["Learning and reference", [
-        ["Khan Academy", "https://www.khanacademy.org/", "Maths, science and more, free"],
-        ["Coursera", "https://www.coursera.org/", "University courses"],
-        ["edX", "https://www.edx.org/", "Courses from universities"],
-        ["MIT OpenCourseWare", "https://ocw.mit.edu/", "MIT courses, open"],
-        ["Google Scholar", "https://scholar.google.com/", "Academic search"],
-        ["Project Gutenberg", "https://www.gutenberg.org/", "Free ebooks"],
-        ["Wiktionary", "https://www.wiktionary.org/", "The dictionary"],
-        ["Britannica", "https://www.britannica.com/", "The encyclopedia"],
-        ["Duolingo", "https://www.duolingo.com/", "Languages, a little every day"],
-        ["OpenStax", "https://openstax.org/", "Free textbooks"]
+    ["Every day", [
+        ["New Tab", "clayium://newtab", "The search box and the site shortcuts"],
+        ["Bookmarks", "clayium://bookmarks", "Every bookmark, with a search box"],
+        ["History", "clayium://history", "Where you have been, and a way to clear it"],
+        ["Notes", "clayium://notes", "A page of notes, saved as you type"],
+        ["To-do", "clayium://todo", "A short list of things to do"]
     ]],
     ["Tools", [
-        ["Google Translate", "https://translate.google.com/", "Translate text and pages"],
-        ["DeepL", "https://www.deepl.com/translator", "Translation that reads well"],
-        ["WolframAlpha", "https://www.wolframalpha.com/", "Answers to calculations and questions"],
-        ["Photopea", "https://www.photopea.com/", "A Photoshop-like editor in the browser"],
-        ["Excalidraw", "https://excalidraw.com/", "Hand-drawn diagrams"],
-        ["Squoosh", "https://squoosh.app/", "Shrink images in the browser"],
-        ["CyberChef", "https://gchq.github.io/CyberChef/", "Decode, convert and analyse data"],
-        ["JSONLint", "https://jsonlint.com/", "Check JSON"],
-        ["Google Maps", "https://maps.google.com/", "Maps and routes"],
-        ["OpenStreetMap", "https://www.openstreetmap.org/", "The free map of the world"],
-        ["Time.is", "https://time.is/", "The time, anywhere"],
-        ["Speedtest", "https://www.speedtest.net/", "Test the connection"],
-        ["Wayback Machine", "https://web.archive.org/", "Old versions of any page"],
-        ["Is It Down Right Now", "https://www.isitdownrightnow.com/", "Whether a site is down for everyone"]
+        ["Calculator", "clayium://calculator", "With the keyboard or the mouse"],
+        ["Password", "clayium://password", "A long random password, made on the spot"],
+        ["Keyboard shortcuts", "clayium://shortcuts", "Every key combination Clayium knows"],
+        ["Wisp test", "clayium://wisp", "Is the connection working"]
     ]],
-    ["News and reading", [
-        ["BBC News", "https://www.bbc.com/news", "News from the BBC"],
-        ["Reuters", "https://www.reuters.com/", "Agency journalism"],
-        ["AP News", "https://apnews.com/", "The Associated Press"],
-        ["The Guardian", "https://www.theguardian.com/", "News and comment"],
-        ["Hacker News", "https://news.ycombinator.com/", "What programmers are reading"],
-        ["The Verge", "https://www.theverge.com/", "Technology, reviewed"],
-        ["Ars Technica", "https://arstechnica.com/", "Technology, in depth"],
-        ["NPR", "https://www.npr.org/", "Public radio, in text and audio"]
-    ]],
-    ["Music", [
-        ["SoundCloud", "https://soundcloud.com/", "Music and podcasts"],
-        ["Bandcamp", "https://bandcamp.com/", "Music straight from the artists"],
-        ["YouTube Music", "https://music.youtube.com/", "Streams and albums"],
-        ["Spotify Web Player", "https://open.spotify.com/", "The web player"],
-        ["Discogs", "https://www.discogs.com/", "Every release, catalogued"]
-    ]],
-    ["Art and design", [
-        ["Unsplash", "https://unsplash.com/", "Free photographs"],
-        ["Pexels", "https://www.pexels.com/", "Free photos and videos"],
-        ["Behance", "https://www.behance.net/", "Portfolio work"],
-        ["Dribbble", "https://dribbble.com/", "Design shots"],
-        ["Awwwards", "https://www.awwwards.com/", "The best of web design"],
-        ["Openclipart", "https://openclipart.org/", "Free clip art"]
-    ]],
-    ["Security and privacy", [
-        ["Have I Been Pwned", "https://haveibeenpwned.com/", "Whether an account was in a breach"],
-        ["VirusTotal", "https://www.virustotal.com/", "Scan a file or an address"],
-        ["Privacy Guides", "https://www.privacyguides.org/", "Tools that respect you"],
-        ["Mozilla Monitor", "https://monitor.mozilla.org/", "Breach alerts from Mozilla"]
-    ]],
-    ["Everyday", [
-        ["Google Docs", "https://docs.google.com/", "Documents in the browser"],
-        ["Google Sheets", "https://sheets.google.com/", "Spreadsheets in the browser"],
-        ["Notion", "https://www.notion.so/", "Notes and plans"],
-        ["Trello", "https://trello.com/", "Boards and cards"],
-        ["Google Calendar", "https://calendar.google.com/", "The calendar"],
-        ["DeepL Write", "https://www.deepl.com/write", "Improve your writing"]
-    ]],
-    ["Science and space", [
-        ["NASA", "https://www.nasa.gov/", "Missions and images"],
-        ["Astronomy Picture of the Day", "https://apod.nasa.gov/apod/", "One picture a day since 1995"],
-        ["Stellarium Web", "https://stellarium-web.org/", "The night sky in the browser"],
-        ["Earth Nullschool", "https://earth.nullschool.net/", "Wind, waves and weather, live"],
-        ["Instructables", "https://www.instructables.com/", "Things to make"]
-    ]],
-    ["Games", [
-        ["Neal.fun", "https://neal.fun/", "Small playful experiments"],
-        ["CrazyGames", "https://www.crazygames.com/", "Browser games"],
-        ["Poki", "https://poki.com/", "Browser games"],
-        ["itch.io", "https://itch.io/", "Indie games, many in the browser"],
-        ["Chess.com", "https://www.chess.com/", "Chess online"],
-        ["Lichess", "https://lichess.org/", "Free chess, no account needed"],
-        ["GeoGuessr", "https://www.geoguessr.com/", "Guess where in the world you are"],
-        ["2048", "https://play2048.co/", "Join the numbers"],
-        ["Human Benchmark", "https://humanbenchmark.com/", "Reaction time and memory tests"],
-        ["The Useless Web", "https://theuselessweb.com/", "One pointless site at a time"]
-    ]],
-    ["Clayium", [
-        ["Clayium Pig", "clayium://pig", "The game"],
+    ["The browser", [
         ["Themes", "clayium://themes", "The look of the window"],
         ["Experiments", "clayium://flags", "Turn experiments on or off"],
-        ["Wisp test", "clayium://wisp", "Is the connection working"],
-        ["About", "clayium://about", "Version and the other pages"]
+        ["What's new", "clayium://whats-new", "The changes of each version"],
+        ["About", "clayium://about", "Version, settings and credits"],
+        ["Clayium URLs", "clayium://clayium-urls", "This page"]
+    ]],
+    ["Fun", [
+        ["Clayium Pig", "clayium://pig", "The game, in the colours of the look"]
     ]]
 ];
 
-const URLS_PAGE_CSS = `
+/* One look for the pages that are tools rather than parts of the
+   window: a light page, a centered column, cards with soft corners.
+   Written without template literals so it can live inside one. */
+
+const TOOL_PAGE_CSS = `
 html, body { margin: 0; min-height: 100%; }
 
 [hidden] { display: none !important; }
@@ -7814,6 +7688,16 @@ h1 {
     font-weight: 500;
 }
 
+h2 {
+    margin: 22px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+p {
+    line-height: 1.5;
+}
+
 .intro {
     margin: 0 0 14px;
     color: #5f6368;
@@ -7824,7 +7708,7 @@ h1 {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 6px;
+    margin-bottom: 10px;
 }
 
 .toolbar input {
@@ -7845,54 +7729,102 @@ h1 {
     box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
 }
 
-.toolbar .count {
+.count {
     color: #5f6368;
     font-size: 12px;
     white-space: nowrap;
 }
 
-.urls h2 {
-    margin: 22px 0 8px;
-    font-size: 14px;
-    font-weight: 600;
+button {
+    padding: 6px 12px;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1a73e8;
+    font: 13px "Segoe UI", Roboto, Arial, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
 }
 
-.urls ul {
+button:hover {
+    background: #f1f6fd;
+}
+
+button.danger {
+    color: #c5221f;
+}
+
+button.danger:hover {
+    background: #fce8e6;
+}
+
+button.primary {
+    border-color: #1a73e8;
+    background: #1a73e8;
+    color: #ffffff;
+}
+
+button.primary:hover {
+    background: #1765cc;
+}
+
+.empty {
+    margin: 18px 0;
+    color: #5f6368;
+}
+
+/* Cards in columns (Clayium URLs) and rows (bookmarks, history). */
+
+.urls ul,
+.list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.urls li {
+.urls li,
+.list li {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
+    padding: 8px 12px;
     border: 1px solid #dadce0;
     border-radius: 8px;
     background: #ffffff;
 }
 
-.urls li:hover {
+.urls li:hover,
+.list li:hover {
     border-color: #b8c6d6;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-.urls img {
+.urls li {
+    cursor: pointer;
+}
+
+.list.rows {
+    grid-template-columns: 1fr;
+}
+
+.urls img,
+.list img {
     flex: 0 0 auto;
     width: 16px;
     height: 16px;
 }
 
-.urls .main {
+.urls .main,
+.list .main {
     flex: 1;
     min-width: 0;
 }
 
-.urls a {
+.urls a,
+.list a {
     display: block;
     overflow: hidden;
     color: #1a73e8;
@@ -7902,11 +7834,13 @@ h1 {
     white-space: nowrap;
 }
 
-.urls a:hover {
+.urls a:hover,
+.list a:hover {
     text-decoration: underline;
 }
 
-.urls small {
+.urls small,
+.list small {
     display: block;
     overflow: hidden;
     color: #5f6368;
@@ -7915,43 +7849,334 @@ h1 {
     white-space: nowrap;
 }
 
-.urls button {
+.urls code {
     flex: 0 0 auto;
-    padding: 4px 10px;
-    border: 1px solid #dadce0;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #1a73e8;
-    font: 12px "Segoe UI", Roboto, Arial, sans-serif;
-    cursor: pointer;
+    color: #5f6368;
+    font: 11px Consolas, "Courier New", monospace;
+}
+
+.list .date {
+    flex: 0 0 auto;
+    color: #5f6368;
+    font-size: 12px;
     white-space: nowrap;
 }
 
-.urls button:hover {
+/* Notes */
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 60vh;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #202124;
+    font: 14px/1.6 "Segoe UI", Roboto, Arial, sans-serif;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+}
+
+.status {
+    margin: 6px 0 0;
+    color: #5f6368;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* To-do */
+
+.todo-form {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+.todo-form input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #202124;
+    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.todo-form input:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+.todo {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.todo li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.todo li:hover {
+    border-color: #b8c6d6;
+}
+
+.todo input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1a73e8;
+}
+
+.todo .text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.todo li.done .text {
+    color: #9aa0a6;
+    text-decoration: line-through;
+}
+
+.todo .remove {
+    padding: 2px 8px;
+    border-color: transparent;
+    background: transparent;
+    color: #5f6368;
+}
+
+.todo .remove:hover {
+    background: #fce8e6;
+    color: #c5221f;
+}
+
+.todo-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* Calculator */
+
+.calc {
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 14px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.calc-screen {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 10px;
+    padding: 14px 12px 10px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #202124;
+    font: 28px "Segoe UI", Roboto, Arial, sans-serif;
+    text-align: right;
+}
+
+.calc-screen small {
+    display: block;
+    min-height: 16px;
+    color: #5f6368;
+    font: 12px "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.calc-keys button {
+    height: 44px;
+    padding: 0;
+    font-size: 16px;
+}
+
+.calc-keys .op {
     background: #f1f6fd;
 }
 
-.urls button:disabled {
-    border-color: #ceead6;
-    background: #e6f4ea;
-    color: #188038;
-    cursor: default;
+.calc-keys .equals {
+    border-color: #1a73e8;
+    background: #1a73e8;
+    color: #ffffff;
 }
 
-.empty {
-    margin: 18px 0;
+/* Password */
+
+.card {
+    padding: 14px 16px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.card label {
+    display: block;
+    margin: 10px 0 4px;
     color: #5f6368;
+    font-size: 13px;
+}
+
+.card input[type="range"] {
+    width: 100%;
+    margin: 4px 0 8px;
+    accent-color: #1a73e8;
+}
+
+.card .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 10px 0;
+}
+
+.card .checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: #202124;
+    font-size: 14px;
+}
+
+.card input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1a73e8;
+}
+
+.out {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.out input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #202124;
+    font: 15px Consolas, "Courier New", monospace;
+}
+
+.out button {
+    height: 40px;
+}
+
+/* Keyboard shortcuts and What's new */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e8eaed;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    color: #5f6368;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 2px 7px;
+    border: 1px solid #c6cad1;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #f8f9fa;
+    color: #202124;
+    font: 12px "Segoe UI", Roboto, Arial, sans-serif;
+    text-align: center;
+}
+
+.keys {
+    white-space: nowrap;
+}
+
+.release {
+    margin: 0 0 18px;
+    padding: 12px 16px 14px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.release h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.release .date {
+    color: #5f6368;
+    font-size: 12px;
+}
+
+.release ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    line-height: 1.55;
+}
+
+.release li::marker {
+    color: #1a73e8;
 }
 `;
 
-/* Written without template literals so it can live inside one. */
+/* A list of rows with a filter box, a count and, when the list says
+   so, a Remove button on each row that tells Clayium. Written without
+   template literals so it can live inside one. */
 
-const URLS_PAGE_SCRIPT = `
+const TOOL_LIST_SCRIPT = `
     var query = document.getElementById("q");
 
     var count = document.getElementById("count");
 
-    var items = Array.prototype.slice.call(document.querySelectorAll(".urls li[data-url]"));
+    var list = document.getElementById("list");
+
+    var items = Array.prototype.slice.call(list.querySelectorAll("li"));
+
+    var noun = list.getAttribute("data-noun") || "item";
 
     function render() {
         var text = query.value.trim().toLowerCase();
@@ -7966,86 +8191,824 @@ const URLS_PAGE_SCRIPT = `
             if (hit) shown++;
         });
 
-        Array.prototype.forEach.call(document.querySelectorAll(".urls section"), function (section) {
-            section.hidden = !section.querySelector("li:not([hidden])");
-        });
+        count.textContent = shown + " " + (shown === 1 ? noun : noun + "s");
 
-        count.textContent = shown + (shown === 1 ? " site" : " sites");
-
-        document.getElementById("empty").hidden = shown > 0;
+        document.getElementById("empty").hidden = !(items.length > 0 && shown === 0);
     }
 
     query.addEventListener("input", render);
 
-    /* Bookmarking goes through Clayium, which keeps the bookmarks. */
-
-    document.getElementById("list").addEventListener("click", function (event) {
-        var button = event.target.closest ? event.target.closest("button[data-bookmark]") : null;
-
-        if (!button) return;
-
-        var li = button.closest("li");
-
-        send({type: "bookmark-add", url: li.getAttribute("data-url"), title: li.getAttribute("data-title")});
-
-        button.textContent = "Bookmarked";
-
-        button.disabled = true;
-    });
-
     render();
+
+    var removeMessage = list.getAttribute("data-remove-message");
+
+    list.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("button[data-remove]") : null;
+
+        if (!button || !removeMessage) return;
+
+        send({type: removeMessage, url: button.closest("li").getAttribute("data-url")});
+    });
 `;
 
+/* Clayium URLs: a card for every page; the whole card opens it. */
+
 function clayiumUrlsPageHTML() {
-    const total = CLAYIUM_URLS.reduce((sum, [, entries]) => sum + entries.length, 0);
+    const pages = CLAYIUM_URLS.flatMap(([group, list]) => list);
 
-    const sections = CLAYIUM_URLS.map(([group, entries]) => {
-        const items = entries.map(([name, url, note]) => {
-            const internal = url.startsWith("clayium://");
-
-            return `
-            <li data-url="${esc(url)}" data-title="${esc(name)}">
-                <img src="${internal ? CLAYIUM_ICON : esc(iconForURL(url))}" alt="">
-                <div class="main">
-                    <a href="${esc(url)}" data-clayium>${esc(name)}</a>
-                    <small>${esc(note)} \u00b7 ${esc(url)}</small>
-                </div>
-                ${internal ? "" : '<button type="button" data-bookmark title="Add to the bookmarks">Bookmark</button>'}
-            </li>`;
-        }).join("");
-
-        return `
+    const sections = CLAYIUM_URLS.map(([group, list]) => `
         <section>
             <h2>${esc(group)}</h2>
             <ul>
-${items}
+${list.map(([name, url, note]) => `                <li data-url="${esc(url)}">
+                    <div class="main"><a href="${esc(url)}" data-clayium>${esc(name)}</a><small>${esc(note)}</small></div>
+                    <code>${esc(url)}</code>
+                </li>`).join("\n")}
             </ul>
-        </section>`;
-    }).join("");
+        </section>`).join("\n");
 
     return internalPageDocument({
         title: "Clayium URLs",
-        css: URLS_PAGE_CSS,
+        css: TOOL_PAGE_CSS,
         body: `
 <main>
     <h1>Clayium URLs</h1>
 
-    <p class="intro">${total} good websites, in groups. Click one to open it here; Bookmark adds it to the bookmarks bar of Clayium.</p>
+    <p class="intro">${pages.length} pages that Clayium draws itself. Every address here starts with
+    clayium://; type one in the address box or click a card.</p>
 
     <div class="toolbar">
-        <input id="q" type="text" placeholder="Filter the list" autocomplete="off">
+        <input id="q" type="text" placeholder="Filter the list" autocomplete="off" aria-label="Filter the list">
         <span class="count" id="count"></span>
     </div>
 
-    <div class="urls" id="list">
+    <div class="urls" id="list" data-noun="page">
 ${sections}
     </div>
 
     <p class="empty" id="empty" hidden>Nothing matches.</p>
 </main>`,
-        script: URLS_PAGE_SCRIPT
+        script: TOOL_LIST_SCRIPT + `
+    list.setAttribute("data-remove-message", "");
+
+    function tidy() {
+        Array.prototype.forEach.call(document.querySelectorAll(".urls section"), function (section) {
+            section.hidden = !section.querySelector("li:not([hidden])");
+        });
+    }
+
+    query.addEventListener("input", tidy);
+
+    tidy();
+
+    list.addEventListener("click", function (event) {
+        var anchor = event.target.closest ? event.target.closest("a[data-clayium]") : null;
+
+        if (anchor) return;
+
+        var li = event.target.closest ? event.target.closest("li[data-url]") : null;
+
+        if (li) send({type: "navigate", url: li.getAttribute("data-url")});
+    });
+`
     });
 }
+
+/* BOOKMARKS (clayium://bookmarks) */
+
+function bookmarksPageHTML() {
+    const rows = bookmarks.map(item => {
+        const url = esc(item.url);
+
+        return `
+        <li data-url="${url}">
+            <img src="${esc(iconForURL(item.url))}" alt="">
+            <div class="main"><a href="${url}" data-clayium>${esc(item.title || fallbackTitle(item.url))}</a><small>${url}</small></div>
+            <button type="button" data-remove>Remove</button>
+        </li>`;
+    }).join("");
+
+    return internalPageDocument({
+        title: "Bookmarks",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Bookmarks</h1>
+
+    <p class="intro">${bookmarks.length
+        ? "Click a bookmark to open it. Remove takes it off the bookmarks bar."
+        : "No bookmarks yet. Click the star at the right of the address box on any website."}</p>
+
+    <div class="toolbar"${bookmarks.length ? "" : " hidden"}>
+        <input id="q" type="text" placeholder="Filter the bookmarks" autocomplete="off" aria-label="Filter the bookmarks">
+        <span class="count" id="count"></span>
+    </div>
+
+    <ul class="list rows" id="list" data-remove-message="bookmark-remove">
+${rows}
+    </ul>
+
+    <p class="empty" id="empty" ${bookmarks.length ? "hidden" : ""}>No bookmark matches.</p>
+</main>`,
+        script: TOOL_LIST_SCRIPT
+    });
+}
+
+/* HISTORY (clayium://history). The list is what Clayium has recorded;
+   clearing it goes through Clayium, which keeps the record. */
+
+function historyPageHTML() {
+    const rows = historyData.map(item => {
+        const url = esc(item.url || "");
+
+        if (!url) return "";
+
+        return `
+        <li data-url="${url}">
+            <img src="${esc(iconForURL(item.url))}" alt="">
+            <div class="main"><a href="${url}" data-clayium>${esc(item.title || fallbackTitle(item.url))}</a><small>${url}</small></div>
+            <span class="date">${esc(item.date || "")}</span>
+        </li>`;
+    }).join("");
+
+    return internalPageDocument({
+        title: "History",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>History</h1>
+
+    <p class="intro">${historyData.length
+        ? "The pages Clayium has opened, newest first. Incognito pages are never recorded."
+        : "Nothing recorded yet. Pages you open are listed here; incognito pages never are."}</p>
+
+    <div class="toolbar"${historyData.length ? "" : " hidden"}>
+        <input id="q" type="text" placeholder="Filter the history" autocomplete="off" aria-label="Filter the history">
+        <span class="count" id="count"></span>
+        <button type="button" id="clear">Clear history</button>
+    </div>
+
+    <ul class="list rows" id="list">
+${rows}
+    </ul>
+
+    <p class="empty" id="empty" ${historyData.length ? "hidden" : ""}>No page matches.</p>
+</main>`,
+        script: TOOL_LIST_SCRIPT + `
+    var clearButton = document.getElementById("clear");
+
+    var armed = false;
+
+    clearButton.onclick = function () {
+        if (!armed) {
+            armed = true;
+
+            clearButton.textContent = "Click again to clear everything";
+
+            clearButton.classList.add("danger");
+
+            setTimeout(function () {
+                armed = false;
+
+                clearButton.textContent = "Clear history";
+
+                clearButton.classList.remove("danger");
+            }, 4000);
+
+            return;
+        }
+
+        send({type: "history-clear"});
+    };
+`
+    });
+}
+
+/* NOTES (clayium://notes): one page of text, kept by Clayium. */
+
+function notesPageHTML() {
+    const text = String(load("clayium_notes", "") || "");
+
+    return internalPageDocument({
+        title: "Notes",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Notes</h1>
+
+    <p class="intro">One page, saved on this computer a moment after you stop typing.</p>
+
+    <textarea id="notes" aria-label="Notes" placeholder="Write something..." spellcheck="false">${esc(text)}</textarea>
+
+    <p class="status" id="status"></p>
+</main>`,
+        script: `
+    var area = document.getElementById("notes");
+
+    var status = document.getElementById("status");
+
+    var timer = null;
+
+    area.addEventListener("input", function () {
+        if (timer) clearTimeout(timer);
+
+        timer = setTimeout(function () {
+            send({type: "notes-save", text: area.value});
+
+            status.textContent = area.value ? "Saved " + new Date().toLocaleTimeString() : "Empty";
+        }, 400);
+    });
+`
+    });
+}
+
+/* TO-DO (clayium://todo): a short list, kept by Clayium. */
+
+function todoItems() {
+    const stored = load("clayium_todo", []);
+
+    if (!Array.isArray(stored)) return [];
+
+    return stored
+        .filter(item => item && typeof item.text === "string")
+        .map(item => ({text: item.text.slice(0, 200), done: item.done === true}))
+        .slice(0, 500);
+}
+
+function todoPageHTML() {
+    const items = todoItems();
+
+    return internalPageDocument({
+        title: "To-do",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>To-do</h1>
+
+    <p class="intro">A short list of things to do, kept on this computer.</p>
+
+    <form class="todo-form" id="todo-form">
+        <input id="todo-input" type="text" placeholder="Something to do" autocomplete="off" maxlength="200" aria-label="Something to do">
+        <button type="submit" class="primary">Add</button>
+    </form>
+
+    <ul class="todo" id="list"></ul>
+
+    <p class="empty" id="empty">Nothing to do yet.</p>
+
+    <div class="todo-actions">
+        <span class="count" id="count"></span>
+        <button type="button" id="clear-done" hidden>Clear the done ones</button>
+    </div>
+</main>`,
+        consts: "const ITEMS = " + JSON.stringify(items) + ";",
+        script: `
+    var form = document.getElementById("todo-form");
+
+    var input = document.getElementById("todo-input");
+
+    var list = document.getElementById("list");
+
+    var clearDone = document.getElementById("clear-done");
+
+    var count = document.getElementById("count");
+
+    function save() {
+        send({type: "todo-save", items: ITEMS});
+
+        render();
+    }
+
+    function render() {
+        list.textContent = "";
+
+        ITEMS.forEach(function (item, index) {
+            var li = document.createElement("li");
+
+            li.className = item.done ? "done" : "";
+
+            var box = document.createElement("input");
+
+            box.type = "checkbox";
+
+            box.checked = item.done;
+
+            box.setAttribute("aria-label", "Done");
+
+            box.onchange = function () {
+                ITEMS[index].done = box.checked;
+
+                save();
+            };
+
+            var text = document.createElement("span");
+
+            text.className = "text";
+
+            text.textContent = item.text;
+
+            var remove = document.createElement("button");
+
+            remove.type = "button";
+
+            remove.className = "remove";
+
+            remove.textContent = "✕";
+
+            remove.title = "Remove";
+
+            remove.setAttribute("aria-label", "Remove");
+
+            remove.onclick = function () {
+                ITEMS.splice(index, 1);
+
+                save();
+            };
+
+            li.appendChild(box);
+
+            li.appendChild(text);
+
+            li.appendChild(remove);
+
+            list.appendChild(li);
+        });
+
+        var open = ITEMS.filter(function (item) { return !item.done; }).length;
+
+        count.textContent = ITEMS.length ? open + " of " + ITEMS.length + " to do" : "";
+
+        clearDone.hidden = !ITEMS.some(function (item) { return item.done; });
+
+        document.getElementById("empty").hidden = ITEMS.length > 0;
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        var text = input.value.trim();
+
+        if (!text) return;
+
+        ITEMS.push({text: text, done: false});
+
+        input.value = "";
+
+        save();
+
+        input.focus();
+    });
+
+    clearDone.onclick = function () {
+        for (var index = ITEMS.length - 1; index >= 0; index--) {
+            if (ITEMS[index].done) ITEMS.splice(index, 1);
+        }
+
+        save();
+    };
+
+    render();
+`
+    });
+}
+
+/* CALCULATOR (clayium://calculator): keys like those of the Windows
+   calculator, with the keyboard doing the same as the buttons. */
+
+const CALCULATOR_KEYS = [
+    ["C", "clear"], ["⌫", "back"], ["%", "percent"], ["÷", "/"],
+    ["7", "7"], ["8", "8"], ["9", "9"], ["×", "*"],
+    ["4", "4"], ["5", "5"], ["6", "6"], ["−", "-"],
+    ["1", "1"], ["2", "2"], ["3", "3"], ["+", "+"],
+    ["±", "neg"], ["0", "0"], [".", "."], ["=", "equals"]
+];
+
+function calculatorPageHTML() {
+    const keys = CALCULATOR_KEYS.map(([label, key]) => {
+        const kind = key === "equals" ? "equals" : ["/", "*", "-", "+", "percent"].includes(key) ? "op" : "";
+
+        return `                <button type="button" data-key="${key}"${kind ? ` class="${kind}"` : ""}>${label}</button>`;
+    }).join("\n");
+
+    return internalPageDocument({
+        title: "Calculator",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Calculator</h1>
+
+    <p class="intro">Type, or click. Enter works as =, Esc clears and Backspace removes a digit.</p>
+
+    <div class="calc">
+        <div class="calc-screen" id="screen" aria-live="polite">0<small id="tape"></small></div>
+
+        <div class="calc-keys" id="keys">
+${keys}
+        </div>
+    </div>
+</main>`,
+        script: `
+    var screen = document.getElementById("screen");
+
+    var tape = document.getElementById("tape");
+
+    var current = "0";
+
+    var previous = null;
+
+    var op = null;
+
+    var fresh = true;
+
+    var failed = false;
+
+    function trim(value) {
+        var text = String(value);
+
+        if (text.indexOf("e") !== -1) return text;
+
+        if (text.length > 14) text = String(Number(value).toPrecision(12));
+
+        return text.replace(/([.][0-9]*?)0+$/, "$1").replace(/[.]$/, "");
+    }
+
+    function show() {
+        screen.firstChild.nodeValue = failed ? "Cannot divide by zero" : current;
+
+        tape.textContent = previous !== null && op ? previous + " " + op : "";
+    }
+
+    function calculate() {
+        if (previous === null || op === null) return;
+
+        var a = Number(previous);
+
+        var b = Number(current);
+
+        var result = b;
+
+        if (op === "+") result = a + b;
+        else if (op === "-") result = a - b;
+        else if (op === "*") result = a * b;
+        else if (b === 0) {
+            /* Shown until the next key, which starts over. */
+
+            failed = true; current = "0"; previous = null; op = null; fresh = true;
+        } else result = a / b;
+
+        current = trim(result);
+
+        previous = null;
+
+        op = null;
+    }
+
+    function press(key) {
+        if (failed) {
+            failed = false;
+
+            current = "0"; fresh = true;
+        }
+
+        if (key >= "0" && key <= "9") {
+            if (fresh || current === "0") current = key;
+            else if (current.replace("-", "").replace(".", "").length < 14) current += key;
+
+            fresh = false;
+        } else if (key === ".") {
+            if (fresh) { current = "0."; fresh = false; }
+            else if (current.indexOf(".") === -1) current += ".";
+        } else if (key === "clear") {
+            current = "0"; previous = null; op = null; fresh = true;
+        } else if (key === "back") {
+            if (fresh) return;
+
+            current = current.length > 1 && current !== "-0" ? current.slice(0, -1) : "0";
+
+            if (current === "-") current = "0";
+        } else if (key === "percent") {
+            current = trim(Number(current) / 100);
+        } else if (key === "neg") {
+            if (current !== "0") current = current.charAt(0) === "-" ? current.slice(1) : "-" + current;
+        } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+            if (previous !== null && op && !fresh) calculate();
+
+            previous = current; op = key; fresh = true;
+        } else if (key === "equals") {
+            calculate(); fresh = true;
+        }
+
+        show();
+    }
+
+    document.getElementById("keys").addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("button[data-key]") : null;
+
+        if (button) press(button.getAttribute("data-key"));
+    });
+
+    document.addEventListener("keydown", function (event) {
+        var key = event.key;
+
+        if ((key >= "0" && key <= "9") || key === "." || key === "+" || key === "-" || key === "/" || key === "*" || key === "%") {
+            press(key);
+        } else if (key === "Enter" || key === "=") {
+            press("equals");
+        } else if (key === "Backspace") {
+            press("back");
+        } else if (key === "Escape") {
+            press("clear");
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+    });
+`
+    });
+}
+
+/* PASSWORD (clayium://password): a random password made in the page,
+   with the characters of the kinds chosen. Nothing leaves the page. */
+
+function passwordPageHTML() {
+    return internalPageDocument({
+        title: "Password",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Password</h1>
+
+    <p class="intro">A password made here, from random numbers of this computer. Nothing is sent anywhere.</p>
+
+    <div class="card">
+        <label for="length">Length: <span id="length-value">20 characters</span></label>
+        <input id="length" type="range" min="8" max="64" value="20">
+
+        <div class="checks">
+            <label><input type="checkbox" id="upper" checked> ABC</label>
+            <label><input type="checkbox" id="lower" checked> abc</label>
+            <label><input type="checkbox" id="numbers" checked> 123</label>
+            <label><input type="checkbox" id="symbols" checked> #$&amp;</label>
+        </div>
+
+        <div class="out">
+            <input id="password" type="text" readonly aria-label="The password">
+            <button type="button" id="copy">Copy</button>
+            <button type="button" id="generate" class="primary">Again</button>
+        </div>
+
+        <p class="status" id="status"></p>
+    </div>
+</main>`,
+        script: `
+    var lengthInput = document.getElementById("length");
+
+    var lengthLabel = document.getElementById("length-value");
+
+    var output = document.getElementById("password");
+
+    var status = document.getElementById("status");
+
+    var checks = ["upper", "lower", "numbers", "symbols"].map(function (id) {
+        return document.getElementById(id);
+    });
+
+    var SETS = {
+        upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        lower: "abcdefghijklmnopqrstuvwxyz",
+        numbers: "0123456789",
+        symbols: "!#$%&*+-?@^_~"
+    };
+
+    /* A random whole number below max, every value as likely as the
+       next: numbers at or above the last whole multiple of max are
+       drawn again. */
+
+    function randomBelow(max) {
+        var buffer = new Uint32Array(1);
+
+        var limit = Math.floor(4294967296 / max) * max;
+
+        var value;
+
+        do {
+            crypto.getRandomValues(buffer);
+
+            value = buffer[0];
+        } while (value >= limit);
+
+        return value % max;
+    }
+
+    function generate() {
+        var chosen = checks.filter(function (box) { return box.checked; }).map(function (box) { return box.id; });
+
+        if (!chosen.length) {
+            output.value = "";
+
+            status.textContent = "Choose at least one kind of character.";
+
+            return;
+        }
+
+        var length = Number(lengthInput.value);
+
+        var all = chosen.map(function (id) { return SETS[id]; }).join("");
+
+        var chars = chosen.map(function (id) { return SETS[id].charAt(randomBelow(SETS[id].length)); });
+
+        while (chars.length < length) chars.push(all.charAt(randomBelow(all.length)));
+
+        /* The certain characters are shuffled in with the rest. */
+
+        for (var i = chars.length - 1; i > 0; i--) {
+            var j = randomBelow(i + 1);
+
+            var swap = chars[i]; chars[i] = chars[j]; chars[j] = swap;
+        }
+
+        output.value = chars.slice(0, length).join("");
+
+        status.textContent = length + " characters";
+    }
+
+    function copied() {
+        status.textContent = "Copied";
+    }
+
+    function copy() {
+        var text = output.value;
+
+        if (!text) return;
+
+        function fallback() {
+            output.select();
+
+            try {
+                document.execCommand("copy");
+
+                copied();
+            } catch (error) {
+                status.textContent = "Select the password and copy it.";
+            }
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(copied, fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    lengthInput.addEventListener("input", function () {
+        lengthLabel.textContent = lengthInput.value + " characters";
+
+        generate();
+    });
+
+    checks.forEach(function (box) { box.addEventListener("change", generate); });
+
+    document.getElementById("generate").onclick = generate;
+
+    document.getElementById("copy").onclick = copy;
+
+    generate();
+`
+    });
+}
+
+/* KEYBOARD SHORTCUTS (clayium://shortcuts): what the keys do, kept
+   next to the key handler they describe. Each entry is the keys (a
+   list of alternatives, each a list of key names) and what they do. */
+
+const SHORTCUTS = [
+    [[["Ctrl", "T"]], "Open a new tab"],
+    [[["Ctrl", "W"]], "Close the tab"],
+    [[["Ctrl", "Shift", "T"]], "Reopen the tab that was closed last"],
+    [[["Ctrl", "Shift", "N"]], "Open an Incognito tab"],
+    [[["Ctrl", "Tab"], ["Ctrl", "Shift", "Tab"]], "Next tab, previous tab"],
+    [[["Ctrl", "1"], ["Ctrl", "8"]], "Go to that tab"],
+    [[["Ctrl", "9"]], "Go to the last tab"],
+    [[["Ctrl", "Shift", "PageUp"], ["Ctrl", "Shift", "PageDown"]], "Move the tab left, right"],
+    [[["Ctrl", "Shift", "S"]], "Split view on or off"],
+    [[["Ctrl", "L"]], "Type an address"],
+    [[["Alt", "Home"]], "The homepage"],
+    [[["Alt", "←"], ["Alt", "→"]], "Back, forward"],
+    [[["F5"], ["Ctrl", "R"]], "Reload the page"],
+    [[["Ctrl", "D"]], "Bookmark the page, or take the bookmark off"],
+    [[["Ctrl", "H"]], "History"],
+    [[["Ctrl", "J"]], "Downloads"],
+    [[["Ctrl", "+"], ["Ctrl", "-"]], "Zoom in, zoom out"],
+    [[["Ctrl", "0"]], "Zoom back to 100%"],
+    [[["Esc"]], "Close the menu, the panel or the dialog"]
+];
+
+function keysHTML(alternatives) {
+    return alternatives
+        .map(keys => keys.map(key => `<kbd>${esc(key)}</kbd>`).join("+"))
+        .join(" / ");
+}
+
+function shortcutsPageHTML() {
+    const rows = SHORTCUTS.map(([alternatives, action]) => `
+        <tr>
+            <td class="keys">${keysHTML(alternatives)}</td>
+            <td>${esc(action)}</td>
+        </tr>`).join("\n");
+
+    return internalPageDocument({
+        title: "Keyboard shortcuts",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>Keyboard shortcuts</h1>
+
+    <p class="intro">What the keys do while Clayium has the focus, as the address box does not.</p>
+
+    <table>
+        <thead>
+            <tr><th>Keys</th><th>Does</th></tr>
+        </thead>
+        <tbody>
+${rows}
+        </tbody>
+    </table>
+</main>`
+    });
+}
+
+/* WHAT'S NEW (clayium://whats-new): the changes of each version, the
+   newest first. */
+
+const RELEASE_NOTES = [
+    {
+        version: "151.5.1209.0001",
+        date: "December 2026",
+        changes: [
+            "The Search engine switcher is the one on the New Tab page; Settings no longer has a second one.",
+            "The engine chosen is also the page the Home button and a new tab open, unless a homepage of your own is set.",
+            "Windows 8, 10 and 11 are drawn again, each with its own frame, tab strip, controls and desktop.",
+            "clayium://clayium-urls lists only the pages of Clayium, and there are eight more: Bookmarks, History, Notes, To-do, Calculator, Password, Keyboard shortcuts and What's new."
+        ]
+    },
+    {
+        version: "151.0.1208.0001",
+        date: "December 2026",
+        changes: [
+            "The Search engine switcher: Chrome (the default), Bing, DuckDuckGo, Yahoo, Brave and Yandex.",
+            "Split Tabs from Settings, with two tabs active side by side.",
+            "Windows 11 got its own Mica look; Extensions were removed; a failed route is retried before a site is called down."
+        ]
+    },
+    {
+        version: "150.0.1205.0002",
+        date: "December 2026",
+        changes: [
+            "clayium://pig stays as the one game, with sprites drawn anew as pixel art and a palette for every look.",
+            "Snake, Pong and Minesweeper, the games list and the Games menu entry were removed."
+        ]
+    },
+    {
+        version: "149.0.1205.0001",
+        date: "December 2026",
+        changes: [
+            "Closing Clayium shows the shutdown screen of the chosen look, with a Reopen button.",
+            "clayium://about, the games and the pages that went with them, and more experiments."
+        ]
+    },
+    {
+        version: "143.072.1204.0001",
+        date: "December 2026",
+        changes: [
+            "The looks of Windows 95, 98, XP, Vista, 7, 8, 10 and 11, with the zoom buttons and more shortcuts."
+        ]
+    }
+];
+
+function whatsNewPageHTML() {
+    const releases = RELEASE_NOTES.map(release => `
+    <section class="release">
+        <h2>Clayium ${esc(release.version)}</h2>
+        <div class="date">${esc(release.date)}</div>
+        <ul>
+${release.changes.map(change => `            <li>${esc(change)}</li>`).join("\n")}
+        </ul>
+    </section>`).join("\n");
+
+    return internalPageDocument({
+        title: "What's new",
+        css: TOOL_PAGE_CSS,
+        body: `
+<main>
+    <h1>What's new</h1>
+
+    <p class="intro">The changes of each version of Clayium, the newest first.</p>
+${releases}
+</main>`
+    });
+}
+
 /* ERROR PAGES */
 
 const ERROR_PAGE_CSS = `
@@ -9477,6 +10440,43 @@ window.addEventListener("message", event => {
             }
             break;
 
+        case "bookmark-remove":
+            if (trusted && tab.url === "clayium://bookmarks") {
+                removeBookmark(String(data.url || ""));
+
+                openInternalPage(tab, tab.url);
+
+                setStatus("Bookmark removed.");
+            }
+            break;
+
+        case "history-clear":
+            if (trusted && tab.url === "clayium://history") {
+                historyData = [];
+
+                save("clayium_history", historyData);
+
+                openInternalPage(tab, tab.url);
+
+                setStatus("History cleared.");
+            }
+            break;
+
+        case "notes-save":
+            if (trusted && tab.url === "clayium://notes" && typeof data.text === "string") {
+                save("clayium_notes", data.text.slice(0, 200000));
+            }
+            break;
+
+        case "todo-save":
+            if (trusted && tab.url === "clayium://todo" && Array.isArray(data.items)) {
+                save("clayium_todo", data.items
+                    .filter(item => item && typeof item.text === "string")
+                    .map(item => ({text: String(item.text).slice(0, 200), done: item.done === true}))
+                    .slice(0, 500));
+            }
+            break;
+
         case "score":
             if (trusted && isInternalURL(tab.url)) {
                 recordScore(String(data.game || ""), data.score);
@@ -9572,7 +10572,7 @@ function openInitialTabs() {
         : null;
 
     if (!session || !session.tabs.length) {
-        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        createTab(homepageURL());
         return;
     }
 
@@ -9589,7 +10589,7 @@ function openInitialTabs() {
     });
 
     if (!tabs.length) {
-        createTab(settings.homepage || DEFAULT_HOMEPAGE);
+        createTab(homepageURL());
         return;
     }
 
