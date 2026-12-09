@@ -1,24 +1,32 @@
 /* Clayium modern themes: Windows 8, 10 and 11.
 
    Loaded instead of 7.css when <html data-theme> is "8", "10" or
-   "11". It covers the parts of a window that Clayium uses, with the
-   same class names as 7.css, so the page itself does not change:
-   .window, .title-bar, .title-bar-text, .title-bar-controls,
-   .window-body, .status-bar, .status-bar-field, button, input,
-   select and fieldset. */
+   "11". It draws the parts of a window that Clayium uses with the
+   class names of 7.css, so the page itself does not change: .window,
+   .title-bar, .title-bar-text, .title-bar-controls, .window-body,
+   .status-bar, .status-bar-field, button, input and select.
+
+   Everything is a custom property. The :root block is Windows 10; the
+   two blocks after it say only what Windows 8 and Windows 11 do
+   differently. No rule below knows which version is on screen. */
 
 :root {
+    /* WINDOWS 10: white chrome inside a thin grey frame, flat
+       controls with a blue accent, square corners. */
+
     --m-font: 9pt "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
     --m-fg: #000000;
     --m-fg-dim: #767676;
-    --m-surface: #f0f0f0;
+
+    --m-surface: #ffffff;
     --m-line: #e5e5e5;
+
     --m-accent: #0078d7;
     --m-accent-fg: #ffffff;
 
-    --m-win-bd: #aaaaaa;
+    --m-win-bd: #7a7a7a;
     --m-win-r: 0px;
-    --m-win-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+    --m-win-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 
     --m-title-bg: #ffffff;
     --m-title-fg: #000000;
@@ -32,9 +40,9 @@
     --m-btn-bg: #e1e1e1;
     --m-btn-bg-h: #e5f1fb;
     --m-btn-bg-a: #cce8ff;
-    --m-btn-bd: #adadad;
-    --m-btn-bd-h: #0078d7;
-    --m-btn-bd-a: #005499;
+    --m-btn-bd: 1px solid #adadad;
+    --m-btn-bd-h: 1px solid #0078d7;
+    --m-btn-bd-a: 1px solid #005499;
     --m-btn-r: 0px;
 
     --m-field-bd: 2px solid #999999;
@@ -48,60 +56,67 @@
 }
 
 :root[data-theme="8"] {
-    --m-win-bd: #7a7a7a;
-    --m-title-bg: #5a7da0;
-    --m-title-fg: #ffffff;
+    /* WINDOWS 8: a white title bar inside a frame in the colour of
+       the desktop, lower caption buttons, and the softly shaded
+       controls of its desktop. */
+
+    --m-win-bd: #7fa3cf;
+    --m-win-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
     --m-title-h: 30px;
     --m-cap-w: 45px;
-    --m-cap-hover: rgba(255, 255, 255, 0.18);
-    --m-cap-close: #e81123;
-    --m-btn-bg: #e1e1e1;
-    --m-btn-bg-h: #e8e8e8;
-    --m-btn-bg-a: #d0d0d0;
-    --m-btn-bd: #adadad;
-    --m-btn-bd-h: #0078d7;
-    --m-btn-bd-a: #005499;
-    --m-field-bd: 2px solid #999999;
-    --m-field-bd-focus: 2px solid #0078d7;
-    --m-menu-bg: #f2f2f2;
-    --m-menu-bd: #9a9a9a;
-    --m-menu-h: #dedede;
-    --m-menu-h-bd: #dedede;
+
+    --m-btn-bg: linear-gradient(#f9f9f9, #e1e1e1);
+    --m-btn-bg-h: linear-gradient(#eef6fd, #d4e8f8);
+    --m-btn-bg-a: linear-gradient(#e4eef8, #c9def2);
+    --m-btn-bd: 1px solid #8e8f8f;
+    --m-btn-bd-h: 1px solid #3c7fb1;
+    --m-btn-bd-a: 1px solid #2a6a99;
+
+    --m-field-bd: 1px solid #8e8f8f;
+    --m-field-bd-focus: 1px solid #2a6a99;
+
+    --m-menu-bg: #f0f0f0;
+    --m-menu-bd: #979797;
+    --m-menu-h: #dcebfc;
+    --m-menu-h-bd: #aecff7;
 }
 
-/* WINDOWS 11: Mica. Rounded corners, soft cool grays, a blue accent,
-   and a title bar of soft light rather than a colour. Its own look,
-   apart from the warm yellow of 8 and 10 at the end of this file. */
-
 :root[data-theme="11"] {
+    /* WINDOWS 11: Mica. Rounded corners, soft cool greys, a title bar
+       of light rather than a colour, and a lighter red for Close. */
+
     --m-font: 9pt "Segoe UI Variable Text", "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
     --m-fg: #1a1a1a;
     --m-fg-dim: #6b6b6b;
+
     --m-surface: #f3f3f3;
     --m-line: #e5e5e5;
+
     --m-accent: #005fb8;
-    --m-accent-fg: #ffffff;
+
     --m-win-bd: #d1d1d1;
     --m-win-r: 8px;
     --m-win-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
+
     --m-title-bg: linear-gradient(180deg, #f4f6fa 0%, #e9edf4 100%);
     --m-title-fg: #1a1a1a;
     --m-title-font: 12px "Segoe UI Variable Text", "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
-    --m-title-h: 32px;
-    --m-cap-w: 46px;
     --m-cap-hover: rgba(0, 0, 0, 0.06);
     --m-cap-close: #c42b1c;
-    --m-cap-close-fg: #ffffff;
+
     --m-btn-bg: #fbfbfb;
     --m-btn-bg-h: #f5f5f5;
     --m-btn-bg-a: #e9e9e9;
-    --m-btn-bd: #d1d1d1;
-    --m-btn-bd-h: #c5c5c5;
-    --m-btn-bd-a: #b8b8b8;
+    --m-btn-bd: 1px solid #d1d1d1;
+    --m-btn-bd-h: 1px solid #c5c5c5;
+    --m-btn-bd-a: 1px solid #b8b8b8;
     --m-btn-r: 4px;
+
     --m-field-bd: 1px solid #8a8a8a;
     --m-field-bd-focus: 1px solid #005fb8;
     --m-field-r: 4px;
+
     --m-menu-bg: #f9f9f9;
     --m-menu-bd: #e5e5e5;
     --m-menu-h: #ededed;
@@ -110,9 +125,17 @@
 
 /* WINDOW */
 
+.window,
+.window *,
+.window *::before,
+.window *::after {
+    box-sizing: border-box;
+}
+
 .window {
     position: relative;
     z-index: 0;
+    min-width: 0;
     padding: 0;
     border: 1px solid var(--m-win-bd);
     border-radius: var(--m-win-r);
@@ -127,6 +150,7 @@
 }
 
 .window-body {
+    min-width: 0;
     margin: 0;
     padding: 0;
     background: var(--m-surface);
@@ -142,6 +166,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
     height: var(--m-title-h);
     padding: 0 0 0 12px;
     border-radius: var(--m-win-r) var(--m-win-r) 0 0;
@@ -152,8 +177,10 @@
 
 .title-bar-text {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -161,8 +188,8 @@
 
 .title-bar-controls {
     display: flex;
+    flex: 0 0 auto;
     align-self: stretch;
-    flex-shrink: 0;
 }
 
 .title-bar-controls button {
@@ -180,16 +207,19 @@
     box-shadow: none;
 }
 
-.title-bar-controls button:hover {
-    background: var(--m-cap-hover);
+.title-bar-controls button:hover,
+.title-bar-controls button:active {
     border: 0;
+    background: var(--m-cap-hover);
     box-shadow: none;
 }
 
 .title-bar-controls button:active {
-    background: var(--m-cap-hover);
     filter: brightness(0.92);
 }
+
+/* The glyphs of the three caption buttons, drawn like those of the
+   window: a line, a square and a cross. */
 
 .title-bar-controls button::before,
 .title-bar-controls button::after {
@@ -230,7 +260,8 @@
     transform: rotate(-45deg);
 }
 
-.title-bar-controls button[aria-label="Close"]:hover {
+.title-bar-controls button[aria-label="Close"]:hover,
+.title-bar-controls button[aria-label="Close"]:active {
     background: var(--m-cap-close);
     color: var(--m-cap-close-fg);
 }
@@ -239,6 +270,8 @@
 
 .status-bar {
     display: flex;
+    align-items: stretch;
+    min-width: 0;
     margin: 0;
     padding: 0;
     background: var(--m-surface);
@@ -246,8 +279,10 @@
 
 .status-bar-field {
     flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
     padding: 3px 8px;
+    overflow-wrap: anywhere;
     border: 0;
     border-top: 1px solid var(--m-line);
     border-right: 1px solid var(--m-line);
@@ -264,9 +299,10 @@
 button {
     min-width: 75px;
     min-height: 26px;
+    max-width: 100%;
     margin: 0;
     padding: 3px 12px;
-    border: 2px solid var(--m-btn-bd);
+    border: var(--m-btn-bd);
     border-radius: var(--m-btn-r);
     background: var(--m-btn-bg);
     color: var(--m-fg);
@@ -276,32 +312,33 @@ button {
 }
 
 button:hover {
+    border: var(--m-btn-bd-h);
     background: var(--m-btn-bg-h);
-    border-color: var(--m-btn-bd-h);
 }
 
 button:active {
+    border: var(--m-btn-bd-a);
     background: var(--m-btn-bg-a);
-    border-color: var(--m-btn-bd-a);
 }
 
 button:disabled {
-    color: var(--m-fg-dim);
+    border: var(--m-btn-bd);
     background: var(--m-btn-bg);
-    border-color: var(--m-btn-bd);
+    color: var(--m-fg-dim);
 }
 
 button.default {
-    border-color: var(--m-accent);
+    border: var(--m-btn-bd-h);
 }
 
 button:focus-visible {
     outline: 1px dotted var(--m-fg);
-    outline-offset: -5px;
+    outline-offset: -4px;
 }
 
-/* Clayium's own toolbar and tab buttons are flat icons, not push
-   buttons, as in the browsers of the time. */
+/* Clayium's toolbar buttons, the New Tab button, the bookmark star,
+   the zoom buttons and the like are flat icons, not push buttons,
+   as in the browsers of the time. */
 
 .icon-button,
 #new-tab,
@@ -328,8 +365,8 @@ button:focus-visible {
 #zoom-out:hover,
 #zoom-in:hover,
 #zoom-level:hover {
-    background: var(--m-cap-hover);
     border-color: transparent;
+    background: var(--m-cap-hover);
 }
 
 .icon-button:active,
@@ -341,174 +378,44 @@ button:focus-visible {
 #zoom-out:active,
 #zoom-in:active,
 #zoom-level:active {
-    background: var(--m-btn-bg-a);
     border-color: transparent;
+    background: var(--m-btn-bg-a);
+    filter: none;
 }
 
-/* TEXT FIELDS, SELECTS, CHECKBOXES */
+/* TEXT FIELDS AND SELECTS */
 
 input[type="text"],
 input[type="search"],
-input[type="password"],
-textarea {
+select {
+    min-width: 0;
+    max-width: 100%;
     min-height: 26px;
-    padding: 3px 6px;
     border: var(--m-field-bd);
     border-radius: var(--m-field-r);
-    background: #ffffff;
+    background-color: #ffffff;
     color: var(--m-fg);
     font: var(--m-font);
     box-shadow: none;
+}
+
+input[type="text"],
+input[type="search"] {
+    padding: 3px 6px;
+}
+
+select {
+    padding: 2px 28px 2px 8px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 input[type="text"]:focus,
 input[type="search"]:focus,
-input[type="password"]:focus,
-textarea:focus {
-    outline: none;
-    border: var(--m-field-bd-focus);
-}
-
-select {
-    min-height: 26px;
-    padding: 2px 28px 2px 8px;
-    border: var(--m-field-bd);
-    border-radius: var(--m-field-r);
-    background: #ffffff
-        url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E")
-        no-repeat right 8px center;
-    color: var(--m-fg);
-    font: var(--m-font);
-    -webkit-appearance: none;
-    appearance: none;
-    box-shadow: none;
-}
-
 select:focus {
     outline: none;
     border: var(--m-field-bd-focus);
-}
-
-input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    margin: 0 6px 0 0;
-    accent-color: var(--m-accent);
-    vertical-align: middle;
-}
-
-fieldset {
-    margin: 0;
-    padding: 8px 10px 10px;
-    border: 1px solid var(--m-line);
-    border-radius: 4px;
-}
-
-hr {
-    border: 0;
-    border-top: 1px solid var(--m-line);
-}
-
-
-/* Layout and control sizing fixes. Keep flex children from forcing the
-   window wider than its viewport, and make declared control dimensions
-   include padding and borders. */
-.window,
-.window *,
-.window *::before,
-.window *::after {
-    box-sizing: border-box;
-}
-
-.window {
-    min-width: 0;
-}
-
-.title-bar {
-    min-width: 0;
-    box-sizing: border-box;
-}
-
-.title-bar-text {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.title-bar-controls {
-    flex: 0 0 auto;
-}
-
-.window-body {
-    min-width: 0;
-}
-
-.status-bar {
-    min-width: 0;
-    align-items: stretch;
-}
-
-.status-bar-field {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-button,
-input,
-select,
-textarea {
-    box-sizing: border-box;
-    max-width: 100%;
-}
-
-input:not([type="checkbox"]):not([type="radio"]),
-textarea {
-    min-width: 0;
-}
-
-fieldset {
-    min-width: 0;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline-offset: 2px;
-}
-
-
-/* WARM YELLOW/GOLD COLOR VIBE FOR WINDOWS 8 AND 10
-   Color-only treatment: preserve each modern theme's flat controls,
-   original geometry, title-bar buttons and native CSS-drawn X.
-   Windows 11 keeps its own Mica look (above). */
-:root[data-theme="8"],
-:root[data-theme="10"] {
-    --m-fg: #493d25;
-    --m-fg-dim: #827653;
-    --m-surface: #fffdf6;
-    --m-line: #e8d9ad;
-    --m-accent: #b58a2b;
-    --m-accent-fg: #ffffff;
-    --m-win-bd: #d2bd83;
-
-    /* Restrained yellow title-bar gradient; no glass or bevel effects. */
-    --m-title-bg: linear-gradient(to bottom, #fff9df 0%, #f4e5b5 100%);
-    --m-title-fg: #493d25;
-    --m-cap-hover: #f2e5bd;
-    --m-cap-close: #e8d28f;
-    --m-cap-close-fg: #493d25;
-
-    /* Flat solid controls; each theme keeps its existing geometry. */
-    --m-btn-bg: #f8f0d9;
-    --m-btn-bg-h: #f2e4b9;
-    --m-btn-bg-a: #e9d69b;
-    --m-btn-bd: #d4c18f;
-    --m-btn-bd-h: #b99b54;
-    --m-btn-bd-a: #a88943;
-    --m-field-bd: 1px solid #cbb985;
-    --m-field-bd-focus: 1px solid #b58a2b;
-    --m-menu-bg: #fffdf6;
-    --m-menu-bd: #d8c797;
-    --m-menu-h: #f5e9c5;
-    --m-menu-h-bd: #e4d3a2;
 }
