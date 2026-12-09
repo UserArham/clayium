@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 151.0.1208.0001</title>
+<title>Clayium 151.5.1209.0001</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -1183,7 +1183,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            Clayium 151.0.1208.0001
+            <span id="window-version">Clayium 151.5.1209.0001</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1447,7 +1447,7 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field">Clayium 151.0.1208.0001</p>
+        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0001</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
@@ -1470,7 +1470,7 @@ body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker">Clayium 151.0.1208.0001</p>
+        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0001</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -1504,6 +1504,18 @@ const BROWSER_VERSION = "151.5.1209.0001";
 
 const CODENAME = "Bifrost";
 const BROWSER_NAME = "Clayium " + BROWSER_VERSION;
+
+/* The places in the page that name the version are written from here
+   when Clayium starts, so none of them can fall behind it. The page
+   carries the current version too, for the first paint. */
+
+document.title = BROWSER_NAME;
+
+["window-version", "status-version", "closed-version"].forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) element.textContent = BROWSER_NAME;
+});
 
 /* There is no fixed home page. Without one of the user's own, the
    Home button and a new tab open the page of the current search
