@@ -1,4 +1,4 @@
-# Clayium - An web browser running in a web browser
+# Clayium - A web browser running in a web browser
 
 <img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/61c5a36e-e002-40a4-a037-518590cde8ad" />
 
