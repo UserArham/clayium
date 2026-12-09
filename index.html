@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 151.5.1209.0001</title>
+<title>Clayium 151.5.1209.0002</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -606,12 +606,20 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* The actions stay in view at the bottom of a panel while the rest
+   of it scrolls above them. */
+
 .panel-actions {
+    position: sticky;
+    bottom: -15px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 7px;
-    margin: 12px 0;
+    margin: 12px -15px -15px;
+    padding: 10px 15px;
+    border-top: 1px solid var(--c-panel-bd, #c4d5e4);
+    background: var(--c-panel-bg, #f4f8fc);
 }
 
 .panel-search {
@@ -718,6 +726,10 @@ body {
 }
 
 /* SETTINGS */
+
+#homepage-setting[aria-invalid="true"] {
+    border-color: #c5221f;
+}
 
 .settings-section {
     padding: 13px;
@@ -1183,7 +1195,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            <span id="window-version">Clayium 151.5.1209.0001</span>
+            <span id="window-version">Clayium 151.5.1209.0002</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1447,7 +1459,7 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0001</p>
+        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0002</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
@@ -1470,7 +1482,7 @@ body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0001</p>
+        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0002</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -1497,7 +1509,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "151.5.1209.0001";
+const BROWSER_VERSION = "151.5.1209.0002";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -1592,6 +1604,54 @@ function currentEngine() {
 
 function homepageURL() {
     return validWebURL(settings.homepage) || currentEngine().home;
+}
+
+/* What a user types as a homepage: an address with its scheme, or a
+   plain one such as search.yahoo.com, which is given https://. Anything
+   else is refused. */
+
+function normalizeHomepage(value) {
+    const text = String(value || "").trim();
+
+    if (!text) return "";
+
+    const withScheme = validWebURL(text);
+
+    if (withScheme) return withScheme;
+
+    if (/^(localhost|[\w-]+(?:\.[\w-]+)+)(?::\d+)?(?:[/?#].*)?$/i.test(text)) {
+        return validWebURL("https://" + text);
+    }
+
+    return null;
+}
+
+/* The engine whose page an address is, if it is one: search.yahoo.com
+   is Yahoo's, google.com is Chrome's, and so on. The address of the
+   homepage names the engine that way. */
+
+const EXTRA_ENGINE_HOSTS = {"yandex.ru": "Yandex", "ya.ru": "Yandex"};
+
+function engineForURL(url) {
+    let host;
+
+    try {
+        host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+        return null;
+    }
+
+    if (EXTRA_ENGINE_HOSTS[host]) return EXTRA_ENGINE_HOSTS[host];
+
+    /* search.yahoo.com is Yahoo's page, and so is yahoo.com. */
+
+    const engine = ENGINES.find(item => {
+        const home = new URL(item.home).hostname.toLowerCase().replace(/^www\./, "");
+
+        return host === home || host.endsWith("." + home) || home.endsWith("." + host);
+    });
+
+    return engine ? engine.id : null;
 }
 
 const DEFAULT_SITES = [
@@ -4343,7 +4403,8 @@ $("downloads-button").onclick = () => {
 function showSettings() {
     openPanel(
         "Clayium - Settings",
-        `<h3 class="panel-heading">Settings</h3>
+        `<form id="settings-form" autocomplete="off">
+         <h3 class="panel-heading">Settings</h3>
 
          <p class="panel-description">
             Configure your Clayium browser.
@@ -4368,6 +4429,12 @@ function showSettings() {
                    placeholder="Leave empty for the search engine's page"
                    autocomplete="off"
                    spellcheck="false">
+
+            <p class="settings-help">
+                A page of your own, such as example.org. A search engine's
+                page, such as search.yahoo.com or duckduckgo.com, also makes
+                that engine the one searches go through.
+            </p>
          </section>
 
          <section class="settings-section">
@@ -4387,8 +4454,8 @@ function showSettings() {
             </p>
 
             <div class="panel-actions">
-                <button id="wisp-test">Test Wisp server</button>
-                <button id="wisp-details">Details</button>
+                <button type="button" id="wisp-test">Test Wisp server</button>
+                <button type="button" id="wisp-details">Details</button>
             </div>
 
             <p class="settings-help" id="wisp-test-result" hidden></p>
@@ -4405,8 +4472,8 @@ function showSettings() {
             </p>
 
             <div class="panel-actions">
-                <button id="settings-split">Split Tabs</button>
-                <button id="settings-split-off"${splitTabId === null ? " hidden" : ""}>Turn split off</button>
+                <button type="button" id="settings-split">Split Tabs</button>
+                <button type="button" id="settings-split-off"${splitTabId === null ? " hidden" : ""}>Turn split off</button>
             </div>
          </section>
 
@@ -4436,7 +4503,7 @@ function showSettings() {
             </p>
 
             <div class="panel-actions">
-                <button id="settings-themes">Open clayium://themes</button>
+                <button type="button" id="settings-themes">Open clayium://themes</button>
             </div>
 
             <p>Version: ${BROWSER_VERSION}</p>
@@ -4446,17 +4513,18 @@ function showSettings() {
             <h4>Data Management</h4>
 
             <div class="panel-actions">
-                <button id="settings-import-bookmarks">Import Bookmarks</button>
-                <button id="settings-import-history">Import History</button>
-                <button id="settings-export-bookmarks">Export Bookmarks</button>
-                <button id="settings-export-history">Export History</button>
+                <button type="button" id="settings-import-bookmarks">Import Bookmarks</button>
+                <button type="button" id="settings-import-history">Import History</button>
+                <button type="button" id="settings-export-bookmarks">Export Bookmarks</button>
+                <button type="button" id="settings-export-history">Export History</button>
             </div>
          </section>
 
          <div class="panel-actions">
-            <button id="save-settings" class="default">Save Settings</button>
-            <button id="reset-settings">Reset Defaults</button>
-         </div>`
+            <button type="button" id="save-settings" class="default">Save Settings</button>
+            <button type="button" id="reset-settings">Reset Defaults</button>
+         </div>
+         </form>`
     );
 
     $("settings-split").onclick = startSplitPick;
@@ -4535,13 +4603,17 @@ function showSettings() {
         setStatus(report.ok ? "Wisp server is working." : "Wisp test failed (" + report.code + ").");
     };
 
-    $("save-settings").onclick = () => {
+    function saveSettings() {
         const homepageInput = $("homepage-setting").value.trim();
 
-        const homepage = homepageInput ? validWebURL(homepageInput) : "";
+        const homepage = normalizeHomepage(homepageInput);
 
-        if (homepageInput && !homepage) {
-            setStatus("Enter a valid HTTP or HTTPS homepage, or leave it empty.");
+        $("homepage-setting").removeAttribute("aria-invalid");
+
+        if (homepage === null) {
+            $("homepage-setting").setAttribute("aria-invalid", "true");
+
+            setStatus("That is not an address. Type a page such as example.org, or leave the homepage empty.");
             return;
         }
 
@@ -4555,12 +4627,38 @@ function showSettings() {
         settings.homepage = homepage;
         settings.wispURL = wispURL;
 
+        /* A homepage that is a search engine's page makes that engine
+           the one searches go through. */
+
+        const engineId = homepage ? engineForURL(homepage) : null;
+
+        const matched = engineId ? engineById(engineId) : null;
+
+        if (matched && matched.id !== settings.engine) {
+            settings.engine = matched.id;
+
+            tellEngineChanged(matched);
+        }
+
         save("clayium_settings", settings);
 
         closePanel();
 
-        setStatus("Settings saved.");
-    };
+        setStatus(matched
+            ? "Settings saved. Homepage and search engine: " + matched.name + "."
+            : "Settings saved.");
+    }
+
+    /* Enter in any field saves, as does the Save button. The buttons
+       of the form are plain buttons, so only Enter submits it. */
+
+    $("save-settings").onclick = saveSettings;
+
+    $("settings-form").addEventListener("submit", event => {
+        event.preventDefault();
+
+        saveSettings();
+    });
 
     $("reset-settings").onclick = () => {
         settings.engine = DEFAULT_ENGINE;
@@ -4584,15 +4682,7 @@ $("settings-button").onclick = showSettings;
 /* Switching the search engine takes effect at once, as the look does.
    The New Tab pages that are open hear of it and change their box. */
 
-function setEngine(id) {
-    const engine = engineById(id);
-
-    settings.engine = engine.id;
-
-    save("clayium_settings", settings);
-
-    setStatus("Search engine: " + engine.name + ".");
-
+function tellEngineChanged(engine) {
     tabs.forEach(tab => {
         if (tab.url === "clayium://newtab" && tab.frame) {
             tab.frame.contentWindow.postMessage({
@@ -4602,6 +4692,23 @@ function setEngine(id) {
             }, "*");
         }
     });
+}
+
+function setEngine(id) {
+    const engine = engineById(id);
+
+    settings.engine = engine.id;
+
+    /* The homepage follows the engine, unless it is a page of the
+       user's own rather than an engine's. */
+
+    if (engineForURL(settings.homepage)) settings.homepage = "";
+
+    save("clayium_settings", settings);
+
+    setStatus("Search engine: " + engine.name + ".");
+
+    tellEngineChanged(engine);
 
     return engine;
 }
@@ -8954,6 +9061,15 @@ ${rows}
    newest first. */
 
 const RELEASE_NOTES = [
+    {
+        version: "151.5.1209.0002",
+        date: "December 2026",
+        changes: [
+            "The homepage takes a plain address such as search.yahoo.com, and a homepage that is a search engine's page makes that engine the one searches go through.",
+            "A homepage that cannot be read is marked on its field instead of only a line in the status bar.",
+            "Settings is a form: Enter in any field saves, and the Save button stays in view at the bottom of the panel."
+        ]
+    },
     {
         version: "151.5.1209.0001",
         date: "December 2026",
