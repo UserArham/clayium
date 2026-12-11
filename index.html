@@ -1172,7 +1172,7 @@ body {
     color: #172b3d;
 }
 
-/* Circular magnifying-glass Go button — Windows 7 theme only. */
+/* Flat circular magnifying-glass Go button — Windows 7 theme only. */
 :root[data-theme="7"] #go-button {
     display: inline-flex;
     align-items: center;
@@ -1183,11 +1183,12 @@ body {
     height: 36px;
     min-height: 36px;
     padding: 0;
-    border: 1px solid #9eb8cf;
+    border: 0;
+    outline: none;
     border-radius: 50%;
-    background: linear-gradient(180deg, #ffffff, #e7f1fb);
+    background: #e8f0f8;
     color: #315b7e;
-    box-shadow: 0 1px 2px #18334d24;
+    box-shadow: none;
     cursor: pointer;
 }
 :root[data-theme="7"] #go-button::before,
@@ -1195,11 +1196,20 @@ body {
     content: none;
 }
 :root[data-theme="7"] #go-button:hover {
-    border-color: #6ba5d6;
-    background: linear-gradient(180deg, #ffffff, #dceeff);
+    border: 0;
+    outline: none;
+    background: #dce8f3;
+    box-shadow: none;
+}
+:root[data-theme="7"] #go-button:focus,
+:root[data-theme="7"] #go-button:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
 }
 :root[data-theme="7"] #go-button:active {
-    background: linear-gradient(180deg, #dceaf7, #f7fbff);
+    background: #cfdeec;
+    box-shadow: none;
 }
 :root[data-theme="7"] #go-button svg {
     display: block;
