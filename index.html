@@ -1309,7 +1309,12 @@ body {
 
                 </button>
 
-                <button type="submit" id="go-button">Go</button>
+                <button type="submit" id="go-button" title="Go" aria-label="Go">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.3"></circle>
+                        <path d="m15.5 15.5 4.2 4.2"></path>
+                    </svg>
+                </button>
 
             </form>
 
@@ -10684,3 +10689,54 @@ window.addEventListener("pagehide", () => {
 </script>
 </body>
 </html>
+
+
+/* Circular magnifying-glass Go button — Windows 7 theme only. */
+:root[data-theme="7"] #go-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #9eb8cf;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff, #e7f1fb);
+    color: #315b7e;
+    box-shadow: 0 1px 2px #18334d24;
+    cursor: pointer;
+}
+:root[data-theme="7"] #go-button::before,
+:root[data-theme="7"] #go-button::after {
+    content: none;
+}
+:root[data-theme="7"] #go-button:hover {
+    border-color: #6ba5d6;
+    background: linear-gradient(180deg, #ffffff, #dceeff);
+}
+:root[data-theme="7"] #go-button:active {
+    background: linear-gradient(180deg, #dceaf7, #f7fbff);
+}
+:root[data-theme="7"] #go-button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+@media (max-width: 600px) {
+    :root[data-theme="7"] #go-button {
+        flex-basis: 32px;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        min-height: 32px;
+    }
+}
