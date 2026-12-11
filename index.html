@@ -1143,6 +1143,32 @@ body {
 :root[data-theme="7"] #browser > .title-bar .title-bar-controls button#close-app:hover {
     background: linear-gradient(to bottom, #ffc184 0%, #ff9744 48%, #d95d16 100%) !important;
 }
+
+/* CHROME 152–158-INSPIRED WINDOWS 7 BROWSER CHROME.
+   Keep the native Windows 7 titlebar and its original _ O X controls intact. */
+:root[data-theme="7"] #tab-menu {
+    background: linear-gradient(180deg, #f8fbff, #eaf2fa 55%, #dce8f4);
+    border-bottom: 1px solid #b7c9da;
+}
+:root[data-theme="7"] #toolbar {
+    background: linear-gradient(180deg, #f8fbff, #e8f0f8);
+    border-bottom: 1px solid #c4d3e1;
+}
+:root[data-theme="7"] #address-form {
+    border-radius: 20px;
+    background: #fff;
+    border-color: #b8c9d9;
+}
+:root[data-theme="7"] #bookmark-bar {
+    background: #f1f6fb;
+    border-bottom-color: #cbd8e4 !important;
+}
+:root[data-theme="7"] #tab-menu button[role="tab"].active,
+:root[data-theme="7"] #tab-menu button[role="tab"][aria-selected="true"] {
+    background: #fff;
+    border-color: #c8d5e2;
+    color: #172b3d;
+}
 </style>
 
 <link rel="stylesheet" href="public/themes/clayium-themes.css">
