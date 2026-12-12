@@ -1231,6 +1231,258 @@ body {
         min-height: 32px;
     }
 }
+/* Circular magnifying-glass Go button — Windows 7 theme only. */
+:root[data-theme="7"] #go-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #9eb8cf;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff, #e7f1fb);
+    color: #315b7e;
+    box-shadow: 0 1px 2px #18334d24;
+    cursor: pointer;
+}
+:root[data-theme="7"] #go-button::before,
+:root[data-theme="7"] #go-button::after {
+    content: none;
+}
+:root[data-theme="7"] #go-button:hover {
+    border-color: #6ba5d6;
+    background: linear-gradient(180deg, #ffffff, #dceeff);
+}
+:root[data-theme="7"] #go-button:active {
+    background: linear-gradient(180deg, #dceaf7, #f7fbff);
+}
+:root[data-theme="7"] #go-button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+@media (max-width: 600px) {
+    :root[data-theme="7"] #go-button {
+        flex-basis: 32px;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        min-height: 32px;
+    }
+}
+
+
+/* Chrome-inspired flat interface. Window caption controls (_ O X) retain
+   their existing native/theme styling; the rest of the browser UI is flat. */
+:root {
+    --blue: #1a73e8;
+    --line: #dadce0;
+    --text: #202124;
+    --chrome-bg: #f1f3f4;
+    --chrome-hover: #e8eaed;
+    --chrome-muted: #5f6368;
+}
+body {
+    background: #f1f3f4 !important;
+    color: #202124;
+}
+#tab-menu {
+    gap: 0;
+    min-height: 38px;
+    padding: 4px 8px 0;
+    background: #dee1e6 !important;
+    border: 0 !important;
+}
+#tab-menu button[role="tab"] {
+    min-height: 32px;
+    margin-right: 2px;
+    padding: 6px 10px !important;
+    border: 0 !important;
+    border-radius: 8px 8px 0 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #5f6368 !important;
+}
+#tab-menu button[role="tab"].active,
+#tab-menu button[role="tab"][aria-selected="true"] {
+    background: #fff !important;
+    color: #202124 !important;
+}
+#tab-menu button[role="tab"]:hover:not(.active) {
+    background: #e8eaed !important;
+}
+#tab-menu button.private-tab {
+    background: #e8eaed !important;
+}
+.tab-x {
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+}
+.tab-x:hover {
+    background: #dadce0 !important;
+    color: #202124 !important;
+    border: 0 !important;
+}
+#toolbar, #bookmark-bar {
+    background: #f1f3f4 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#toolbar {
+    gap: 6px;
+    padding: 7px 10px;
+}
+#toolbar .icon-button {
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #5f6368 !important;
+}
+#toolbar .icon-button:hover,
+#bookmark-star:hover,
+#bookmark-list-button:hover {
+    background: #e8eaed !important;
+    border: 0 !important;
+}
+#toolbar .icon-button:active {
+    background: #dadce0 !important;
+}
+#address-form {
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid transparent !important;
+    border-radius: 22px !important;
+    background: #e8eaed !important;
+    box-shadow: none !important;
+}
+#address-form:focus-within {
+    background: #fff !important;
+    border-color: #1a73e8 !important;
+    box-shadow: 0 0 0 1px #1a73e8 !important;
+}
+#address { color: #202124; }
+#bookmark-star, #bookmark-list-button {
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+}
+#bookmark-list-button { border-left: 0 !important; }
+#bookmark-bar {
+    min-height: 34px;
+    padding: 3px 12px;
+}
+.site-button {
+    border: 0 !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.site-button:hover { background: #e8eaed !important; }
+#incognito-indicator {
+    background: #303134 !important;
+    border: 0 !important;
+}
+#panel, #modal {
+    border: 0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 28px #20212430 !important;
+    background: #fff !important;
+}
+#panel > .window-body, #modal > .window-body {
+    background: #fff !important;
+}
+.panel-heading, .panel-section h4, .menu-section h4 {
+    color: #202124 !important;
+}
+.panel-description, .panel-info small {
+    color: #5f6368 !important;
+}
+.panel-item, .menu-section h4, .menu-version {
+    border-color: #dadce0 !important;
+}
+.menu-section {
+    margin: 14px 0 18px;
+}
+.menu-section h4 {
+    margin-bottom: 4px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid #dadce0;
+    font-size: 12px;
+    font-weight: 600;
+}
+.menu-button-list { gap: 0; }
+.menu-button-list button {
+    min-height: 42px;
+    padding: 8px 12px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #202124 !important;
+    box-shadow: none !important;
+    font: 13px "Segoe UI", Arial, sans-serif;
+    transition: background .12s ease;
+}
+.menu-button-list button:hover,
+.menu-button-list button:focus-visible {
+    background: #f1f3f4 !important;
+    border: 0 !important;
+}
+.menu-button-list button:active { background: #e8eaed !important; }
+.menu-button-icon {
+    width: 22px;
+    height: 22px;
+    color: #5f6368;
+}
+.menu-button-icon svg { width: 18px; height: 18px; }
+.menu-button-arrow { color: #80868b; }
+.menu-version {
+    margin-top: 12px;
+    padding-top: 10px;
+    color: #80868b;
+}
+.settings-section, .extension-card, .ua-check-client-hints,
+.ua-check-row {
+    border: 1px solid #dadce0 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+.settings-section { padding: 14px; }
+.settings-section h4 { color: #202124 !important; }
+.settings-section input, .settings-section select,
+.panel-search, input, select, textarea {
+    border-radius: 6px;
+    box-shadow: none !important;
+}
+button:not(.title-bar-controls button):focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+}
+#browser > .status-bar {
+    border-top: 1px solid #dadce0 !important;
+    box-shadow: none !important;
+}
+#go-button {
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    color: #5f6368 !important;
+    box-shadow: none !important;
+}
+#go-button:hover { background: #e8eaed !important; }
+
 </style>
 
 <link rel="stylesheet" href="public/themes/clayium-themes.css">
@@ -10751,54 +11003,3 @@ window.addEventListener("pagehide", () => {
 </script>
 </body>
 </html>
-
-
-/* Circular magnifying-glass Go button — Windows 7 theme only. */
-:root[data-theme="7"] #go-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 36px;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0;
-    border: 1px solid #9eb8cf;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #ffffff, #e7f1fb);
-    color: #315b7e;
-    box-shadow: 0 1px 2px #18334d24;
-    cursor: pointer;
-}
-:root[data-theme="7"] #go-button::before,
-:root[data-theme="7"] #go-button::after {
-    content: none;
-}
-:root[data-theme="7"] #go-button:hover {
-    border-color: #6ba5d6;
-    background: linear-gradient(180deg, #ffffff, #dceeff);
-}
-:root[data-theme="7"] #go-button:active {
-    background: linear-gradient(180deg, #dceaf7, #f7fbff);
-}
-:root[data-theme="7"] #go-button svg {
-    display: block;
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-}
-@media (max-width: 600px) {
-    :root[data-theme="7"] #go-button {
-        flex-basis: 32px;
-        width: 32px;
-        min-width: 32px;
-        height: 32px;
-        min-height: 32px;
-    }
-}
