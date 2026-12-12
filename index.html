@@ -31,8 +31,13 @@ html, body {
     overflow: hidden;
 }
 
+/* Use Segoe UI consistently across every Clayium theme and control. */
+html, body, body * {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+}
+
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     background:
         radial-gradient(ellipse at 15% 0%, #e4f3ff, transparent 48%),
         linear-gradient(135deg, #b3d5ed, #7298bd);
@@ -5614,6 +5619,17 @@ document.addEventListener("keydown", event => {
 
 function renderDocument(tab, html) {
     tab.usesSrcdoc = true;
+
+    /* Clayium's own tool pages use the same Segoe UI typography as the
+       browser chrome, without changing the appearance of visited sites. */
+    if (isInternalURL(tab.url)) {
+        const fontStyle = '<style id="clayium-font-family">html,body,body *{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}</style>';
+        if (/<head[^>]*>/i.test(html)) {
+            html = html.replace(/<head[^>]*>/i, match => match + fontStyle);
+        } else {
+            html = fontStyle + html;
+        }
+    }
 
     tab.frame.setAttribute(
         "sandbox",
