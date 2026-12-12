@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 151.5.1209.0003</title>
+<title>Clayium 160.0.1212.0001</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -1067,7 +1067,117 @@ body {
     font-size: 10px;
 }
 
+/* TABS IN A COLUMN (clayium://flags): the strip stands down the left
+   of the window and the rest of the body moves aside for it. The
+   strip is placed against the body, so the toolbar, the bookmarks bar
+   and the page keep their order beside it. */
+
+:root.vertical-tabs #browser > .window-body {
+    position: relative !important;
+    padding-left: 220px !important;
+}
+
+:root.vertical-tabs #browser #tab-menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 220px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 6px 6px 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+:root.vertical-tabs #browser #tab-menu button[role="tab"] {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+
+/* A pinned tab keeps to its icon, as a small square at the top. */
+
+:root.vertical-tabs #browser #tab-menu button[role="tab"].pinned {
+    flex: 0 0 auto;
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    align-self: flex-start;
+}
+
+:root.vertical-tabs #browser #new-tab {
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+/* RAINBOW TABS (clayium://flags): a line of changing colour under the
+   tab shown. A tab shown side by side keeps its own marker. */
+
+@keyframes rainbow-slide {
+    from { background-position: 0% 50%; }
+    to { background-position: 200% 50%; }
+}
+
+:root.rainbow-tabs #browser #tab-menu button[role="tab"].active {
+    position: relative;
+}
+
+:root.rainbow-tabs #browser #tab-menu button[role="tab"].active::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 3px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ff5f5f, #ffb35f, #f6f36a, #7bd66d, #5fc8ff, #b48cff, #ff5f5f);
+    background-size: 200% 100%;
+    animation: rainbow-slide 3s linear infinite;
+    pointer-events: none;
+}
+
+:root.rainbow-tabs #browser #tab-menu button[role="tab"].active.split-tab::after {
+    height: 2px;
+    background: var(--c-tab-h-bd, #3c7fb1);
+    animation: none;
+}
+
+/* THE FUN: the window rolls, confetti falls over it. */
+
+@keyframes barrel-roll {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+#browser.rolling {
+    animation: barrel-roll 1.2s ease-in-out;
+    transform-origin: 50% 50%;
+}
+
+#confetti {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+}
+
 @media(max-width:760px) {
+    :root.vertical-tabs #browser > .window-body {
+        padding-left: 160px !important;
+    }
+
+    :root.vertical-tabs #browser #tab-menu {
+        width: 160px;
+    }
+
     #toolbar {
         gap: 2px;
         padding: 3px;
@@ -1191,7 +1301,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            <span id="window-version">Clayium 151.5.1209.0003</span>
+            <span id="window-version">Clayium 160.0.1212.0001</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1455,12 +1565,14 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field" id="status-version">Clayium 151.5.1209.0003</p>
+        <p class="status-bar-field" id="status-version">Clayium 160.0.1212.0001</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
 
 </div>
+
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
 
 <button id="minimized" hidden>◈ Restore Clayium</button>
 
@@ -1478,7 +1590,7 @@ body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker" id="closed-version">Clayium 151.5.1209.0003</p>
+        <p class="closed-kicker" id="closed-version">Clayium 160.0.1212.0001</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -1505,7 +1617,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "151.5.1209.0003";
+const BROWSER_VERSION = "160.0.1212.0001";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -1868,7 +1980,7 @@ function currentTheme() {
 /* Switching the stylesheet is all it takes: everything is drawn by
    CSS, so the look changes at once, without a relaunch. */
 
-function applyTheme(id) {
+function applyTheme(id, persist = true) {
     const theme = themeById(id);
     const link = $("theme-base");
 
@@ -1878,7 +1990,7 @@ function applyTheme(id) {
 
     document.documentElement.setAttribute("data-theme", theme.id);
 
-    save(THEME_KEY, theme.id);
+    if (persist) save(THEME_KEY, theme.id);
 
     tabs.forEach(tab => {
         if (tab.url === "clayium://themes" && tab.frame) {
@@ -1929,12 +2041,15 @@ const FLAG_CATEGORIES = [
     ["tabs", "Tabs"],
     ["privacy", "Privacy"],
     ["appearance", "Appearance"],
-    ["desktop", "Desktop"]
+    ["desktop", "Desktop"],
+    ["fun", "Fun"]
 ];
 
 /* Every experiment below works in this build. Each one is wired to a
    real behaviour somewhere in this script; nothing here is a
-   placeholder. */
+   placeholder. A choice takes effect at once; the few marked restart
+   are read when Clayium starts, so they wait for the next refresh or
+   relaunch. */
 
 const FLAGS = [
     {
@@ -1944,7 +2059,8 @@ const FLAGS = [
         description:
             "Reopen the tabs that were open when Clayium was " +
             "relaunched, for example after changing experiments.",
-        enabled: true
+        enabled: true,
+        restart: true
     },
     {
         id: "clayium-persistent-session",
@@ -1955,7 +2071,8 @@ const FLAGS = [
             "and reopen them the next time Clayium starts in the same " +
             "browser tab, not only after a relaunch from the " +
             "experiments page.",
-        enabled: false
+        enabled: false,
+        restart: true
     },
     {
         id: "clayium-blank-new-tab",
@@ -2128,6 +2245,86 @@ const FLAGS = [
             "The tab strip moves under the webpage, right above the " +
             "status bar, as in the classic Opera browsers.",
         enabled: false
+    },
+    {
+        id: "clayium-vertical-tabs",
+        category: "appearance",
+        name: "Show the tabs in a column on the left",
+        description:
+            "The tab strip becomes a column down the left side of the " +
+            "window, with the toolbar and the webpage beside it, so " +
+            "every tab shows its whole title.",
+        enabled: false
+    },
+    {
+        id: "clayium-clock-seconds",
+        category: "appearance",
+        name: "Show seconds in the clock",
+        description:
+            "The clock in the status bar counts the seconds as well as " +
+            "the minutes.",
+        enabled: false
+    },
+    {
+        id: "clayium-rainbow-tabs",
+        category: "fun",
+        name: "Rainbow line under the active tab",
+        description:
+            "A line of shifting colour marks the tab shown, whatever " +
+            "the look.",
+        enabled: false
+    },
+    {
+        id: "clayium-party-mode",
+        category: "fun",
+        name: "Confetti when a tab opens",
+        description:
+            "A small burst of confetti falls whenever a tab opens.",
+        enabled: false
+    },
+    {
+        id: "clayium-sounds",
+        category: "fun",
+        name: "Play sounds",
+        description:
+            "A short note when a tab opens or closes and a chime when " +
+            "something is exported, made by the browser itself.",
+        enabled: false
+    },
+    {
+        id: "clayium-random-look",
+        category: "fun",
+        name: "A different look every time Clayium starts",
+        description:
+            "One of the looks is picked at random at startup. The look " +
+            "saved in Settings is left as it was.",
+        enabled: false
+    },
+    {
+        id: "clayium-newtab-greeting",
+        category: "fun",
+        name: "Greet you on the New Tab page",
+        description:
+            "The New Tab page says good morning, afternoon or evening, " +
+            "with a line that changes from tab to tab.",
+        enabled: true
+    },
+    {
+        id: "clayium-newtab-clock",
+        category: "fun",
+        name: "Show the time on the New Tab page",
+        description:
+            "A large clock above the search box on the New Tab page.",
+        enabled: false
+    },
+    {
+        id: "clayium-focus-address",
+        category: "tabs",
+        name: "Put the cursor in the address bar of a new tab",
+        description:
+            "A new tab that opens a website starts with the address " +
+            "bar ready for typing, as in other browsers.",
+        enabled: false
     }
 ];
 
@@ -2137,18 +2334,33 @@ if (!flagOverrides || typeof flagOverrides !== "object") {
     flagOverrides = {};
 }
 
-/* Flags take effect on the next relaunch, so the browser keeps the
-   state it started with until then. */
+/* A choice takes effect at once: the set of experiments in use is
+   worked out again whenever a choice changes, and the interface
+   follows. The few marked restart are read when Clayium starts, so
+   they wait for the next refresh or relaunch. flagsPendingRestart
+   says that one of them has changed since Clayium started, and the
+   experiments page shows its notice while it does. It lives in this
+   script only: a refresh or a relaunch starts the script again, the
+   choice is applied by that start, and the notice is gone. That is
+   how Clayium knows it was refreshed. */
 
-const activeFlags = new Set(
-    FLAGS.filter(flag => {
-        const override = flagOverrides[flag.id];
+let flagsPendingRestart = false;
 
-        return override === "enabled"
-            ? true
-            : override === "disabled" ? false : flag.enabled;
-    }).map(flag => flag.id)
-);
+let activeFlags = new Set();
+
+function refreshActiveFlags() {
+    activeFlags = new Set(
+        FLAGS.filter(flag => {
+            const override = flagOverrides[flag.id];
+
+            return override === "enabled"
+                ? true
+                : override === "disabled" ? false : flag.enabled;
+        }).map(flag => flag.id)
+    );
+}
+
+refreshActiveFlags();
 
 function flagEnabled(id) {
     return activeFlags.has(id);
@@ -2166,11 +2378,39 @@ function setFlagOverride(id, value) {
     }
 
     save("clayium_flags", flagOverrides);
+
+    if (flag.restart) noteFlagsRestart();
+
+    applyFlags();
 }
 
 function resetFlagOverrides() {
+    if (FLAGS.some(flag => flag.restart && flagOverrides[flag.id])) {
+        noteFlagsRestart();
+    }
+
     flagOverrides = {};
+
     save("clayium_flags", flagOverrides);
+
+    applyFlags();
+}
+
+function noteFlagsRestart() {
+    flagsPendingRestart = true;
+}
+
+/* Everything that follows a choice is done again: the classes on the
+   document, and the strips that read the experiments. */
+
+function applyFlags() {
+    refreshActiveFlags();
+
+    applyFlagUI();
+
+    renderBookmarks();
+
+    renderTabs();
 }
 
 /* Experiments that change the interface itself are applied here; the
@@ -2197,6 +2437,16 @@ function applyFlagUI() {
         flagEnabled("clayium-tabs-below")
     );
 
+    document.documentElement.classList.toggle(
+        "vertical-tabs",
+        flagEnabled("clayium-vertical-tabs")
+    );
+
+    document.documentElement.classList.toggle(
+        "rainbow-tabs",
+        flagEnabled("clayium-rainbow-tabs")
+    );
+
     applyClockFlag();
 
     if (flagEnabled("clayium-address-suggestions")) {
@@ -2211,13 +2461,17 @@ function applyFlagUI() {
 /* The clock in the status bar (clayium://flags). */
 
 let clockTimer = null;
+let clockInterval = 0;
 
 function updateClock() {
     const now = new Date();
 
     $("status-clock").textContent =
         String(now.getHours()).padStart(2, "0") + ":"
-        + String(now.getMinutes()).padStart(2, "0");
+        + String(now.getMinutes()).padStart(2, "0")
+        + (flagEnabled("clayium-clock-seconds")
+            ? ":" + String(now.getSeconds()).padStart(2, "0")
+            : "");
 
     $("status-clock").title =
         now.toLocaleDateString() + " " + now.toLocaleTimeString();
@@ -2228,10 +2482,16 @@ function applyClockFlag() {
 
     $("status-clock").hidden = !on;
 
-    if (on && clockTimer === null) {
+    const interval = flagEnabled("clayium-clock-seconds") ? 1000 : 10000;
+
+    if (on && (clockTimer === null || clockInterval !== interval)) {
+        if (clockTimer !== null) clearInterval(clockTimer);
+
         updateClock();
 
-        clockTimer = setInterval(updateClock, 10000);
+        clockTimer = setInterval(updateClock, interval);
+
+        clockInterval = interval;
     } else if (!on && clockTimer !== null) {
         clearInterval(clockTimer);
 
@@ -2938,6 +3198,17 @@ function createTab(
 
     updateTabCount();
 
+    playSound(SOUND_TAB_OPEN);
+
+    if (flagEnabled("clayium-party-mode")) burstConfetti(60);
+
+    /* The address bar takes the cursor unless the New Tab page has
+       its own box for typing. */
+
+    if (flagEnabled("clayium-focus-address") && !flagEnabled("clayium-blank-new-tab")) {
+        $("address").focus();
+    }
+
     return tab;
 }
 
@@ -2953,9 +3224,11 @@ function displayedTabs() {
 function renderTabs() {
     const menu = $("tab-menu");
 
-    /* Rebuilding the strip must not jump back to its first tab. */
+    /* Rebuilding the strip must not jump back to its first tab, along
+       the strip or down the column. */
 
     const scrollLeft = menu.scrollLeft;
+    const scrollTop = menu.scrollTop;
 
     menu.innerHTML = "";
 
@@ -3074,6 +3347,8 @@ function renderTabs() {
 
     menu.scrollLeft = scrollLeft;
 
+    menu.scrollTop = scrollTop;
+
     const add = document.createElement("button");
 
     add.id = "new-tab";
@@ -3182,6 +3457,8 @@ function closeTab(id) {
     const index = tabs.findIndex(tab => tab.id === id);
 
     if (index === -1) return;
+
+    playSound(SOUND_TAB_CLOSE);
 
     const tab = tabs[index];
     const wasActive = activeId === id;
@@ -4071,6 +4348,8 @@ function downloadFile(filename, contents, type) {
     }
 
     setStatus("Exported: " + filename);
+
+    playSound(SOUND_EXPORT);
 }
 
 function exportJSON(filename, data) {
@@ -4586,6 +4865,178 @@ function setEngine(id) {
     tellEngineChanged(engine);
 
     return engine;
+}
+
+/* FUN: a barrel roll, confetti, the Konami code and small sounds.
+   The same tricks are on clayium://fun, with buttons. */
+
+const KONAMI_CODE = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+
+let konamiStep = 0;
+let rollTimer = null;
+
+function barrelRoll() {
+    const browser = $("browser");
+
+    if (browser.classList.contains("rolling")) return;
+
+    browser.classList.add("rolling");
+
+    /* The animation ends by itself; the timer is for browsers that
+       skip animations. */
+
+    clearTimeout(rollTimer);
+
+    rollTimer = setTimeout(() => browser.classList.remove("rolling"), 1600);
+}
+
+let confettiFrame = null;
+
+/* Confetti is drawn on a canvas over everything, for a moment. It
+   needs nothing from outside Clayium. */
+
+function burstConfetti(count = 120) {
+    const canvas = $("confetti");
+
+    const context = canvas.getContext ? canvas.getContext("2d") : null;
+
+    if (!context) return;
+
+    const width = canvas.width = window.innerWidth;
+    const height = canvas.height = window.innerHeight;
+
+    const colours = ["#f4b400", "#db4437", "#4285f4", "#0f9d58", "#aa46bb", "#ff6d9e"];
+
+    const pieces = Array.from({ length: count }, () => ({
+        x: width / 2 + (Math.random() - 0.5) * width * 0.4,
+        y: height * 0.35,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -Math.random() * 13 - 4,
+        size: 6 + Math.random() * 7,
+        colour: colours[Math.floor(Math.random() * colours.length)],
+        turn: Math.random() * Math.PI,
+        turnSpeed: (Math.random() - 0.5) * 0.4
+    }));
+
+    canvas.hidden = false;
+
+    const started = performance.now();
+
+    cancelAnimationFrame(confettiFrame);
+
+    function frame(now) {
+        context.clearRect(0, 0, width, height);
+
+        pieces.forEach(piece => {
+            piece.x += piece.vx;
+            piece.vy += 0.45;
+            piece.y += piece.vy;
+            piece.vx *= 0.99;
+            piece.turn += piece.turnSpeed;
+
+            context.save();
+            context.translate(piece.x, piece.y);
+            context.rotate(piece.turn);
+            context.fillStyle = piece.colour;
+            context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+            context.restore();
+        });
+
+        if (now - started < 2600) {
+            confettiFrame = requestAnimationFrame(frame);
+        } else {
+            context.clearRect(0, 0, width, height);
+
+            canvas.hidden = true;
+
+            confettiFrame = null;
+        }
+    }
+
+    confettiFrame = requestAnimationFrame(frame);
+}
+
+function partyTime() {
+    barrelRoll();
+
+    burstConfetti(200);
+
+    setStatus("You found the secret: the Konami code works here. " + BROWSER_VERSION + " says hello.");
+}
+
+document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+
+    /* Typing in a box is not the code. */
+
+    const target = event.target;
+
+    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) return;
+
+    konamiStep = event.key === KONAMI_CODE[konamiStep]
+        ? konamiStep + 1
+        : (event.key === KONAMI_CODE[0] ? 1 : 0);
+
+    if (konamiStep === KONAMI_CODE.length) {
+        konamiStep = 0;
+
+        partyTime();
+    }
+});
+
+let soundContext = null;
+
+/* A few short notes made with Web Audio, so Clayium needs no sound
+   files. Nothing plays unless the sounds experiment is on. */
+
+function playSound(notes) {
+    if (!flagEnabled("clayium-sounds")) return;
+
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        if (soundContext === null) soundContext = new AudioContextClass();
+
+        if (soundContext.state === "suspended") soundContext.resume();
+
+        const start = soundContext.currentTime + 0.01;
+
+        notes.forEach((frequency, index) => {
+            const oscillator = soundContext.createOscillator();
+            const gain = soundContext.createGain();
+            const at = start + index * 0.09;
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(0.15, at + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+
+            oscillator.connect(gain);
+            gain.connect(soundContext.destination);
+
+            oscillator.start(at);
+            oscillator.stop(at + 0.1);
+        });
+    } catch {
+        /* Sound is a bonus; without it everything else goes on. */
+    }
+}
+
+const SOUND_TAB_OPEN = [523, 784];
+const SOUND_TAB_CLOSE = [659, 392];
+const SOUND_EXPORT = [659, 880, 1047];
+
+/* A page that shows a choice made elsewhere (the engine, the fun
+   switches) is drawn again so that it shows the new state. */
+
+function redrawInternalPage(url) {
+    tabs.forEach(item => {
+        if (item.url === url && item.frame) openInternalPage(item, item.url);
+    });
 }
 
 /* MAIN MENU */
@@ -5187,6 +5638,7 @@ const INTERNAL_PAGES = {
     calculator: ["Calculator", calculatorPageHTML],
     password: ["Password", passwordPageHTML],
     "search-engine": ["Search engine", searchEnginePageHTML],
+    fun: ["Fun", funPageHTML],
     shortcuts: ["Keyboard shortcuts", shortcutsPageHTML],
     "whats-new": ["What's new", whatsNewPageHTML]
 };
@@ -5402,6 +5854,24 @@ body.private .sites button:hover {
     object-fit: contain;
 }
 
+.tagline {
+    margin: -14px 0 22px;
+    color: #5b7189;
+    font-size: 15px;
+}
+
+body.private .tagline {
+    color: #b7c3d8;
+}
+
+.clock {
+    margin: 0 0 6px;
+    font-size: 46px;
+    font-weight: 200;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
 .hint {
     margin: 26px 0 0;
     font-size: 12px;
@@ -5461,6 +5931,24 @@ const NEW_TAB_PAGE_SCRIPT = `
 
     drawEngine();
 
+    /* The clock on the page (clayium://flags) keeps its own time. */
+
+    (function () {
+        var clock = document.getElementById("clock");
+
+        if (!clock) return;
+
+        function tick() {
+            var now = new Date();
+
+            clock.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        }
+
+        tick();
+
+        setInterval(tick, 15000);
+    })();
+
     document.querySelectorAll(".sites img").forEach(function (img) {
         img.addEventListener("error", function () {
             if (img.src !== GLOBE) img.src = GLOBE;
@@ -5477,6 +5965,29 @@ const NEW_TAB_PAGE_SCRIPT = `
 })();
 `;
 
+function greetingForNow(now = new Date()) {
+    const hour = now.getHours();
+
+    if (hour < 5) return "Up late?";
+
+    if (hour < 12) return "Good morning";
+
+    if (hour < 18) return "Good afternoon";
+
+    return "Good evening";
+}
+
+const NEW_TAB_TAGLINES = [
+    "Tabs all the way down.",
+    "The tabs can stand in a column now: clayium://flags.",
+    "Up, up, down, down, left, right, left, right, B, A.",
+    "There is a page of tricks: clayium://fun.",
+    "Eight looks, one browser.",
+    "Home is wherever your search engine lives.",
+    "Experiments apply at once these days.",
+    "Made of tabs and small delights."
+];
+
 function newTabPageHTML(tab) {
     const sites = DEFAULT_SITES.map(([title, url]) => `
             <button type="button" data-url="${esc(url)}" title="${esc(url)}">
@@ -5485,6 +5996,19 @@ function newTabPageHTML(tab) {
             </button>`).join("");
 
     const privateMode = Boolean(tab && tab.isIncognito);
+
+    /* The greeting (clayium://flags): a good morning, afternoon or
+       evening with a line that changes, and perhaps a clock. */
+
+    const greet = flagEnabled("clayium-newtab-greeting");
+
+    const showClock = flagEnabled("clayium-newtab-clock");
+
+    const heading = greet ? greetingForNow() : "Clayium";
+
+    const tagline = greet
+        ? NEW_TAB_TAGLINES[Math.floor(Math.random() * NEW_TAB_TAGLINES.length)]
+        : "";
 
     const hint = privateMode
         ? "Incognito: Clayium does not save visits from this tab to its browsing history."
@@ -5504,7 +6028,9 @@ ${NEW_TAB_PAGE_CSS}
 
 <main>
     <img class="logo" src="${CLAYIUM_ICON}" alt="Clayium">
-    <h1>Clayium</h1>
+    ${showClock ? '<p class="clock" id="clock">--:--</p>' : ""}
+    <h1>${esc(heading)}</h1>
+    ${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ""}
 
     <form id="search">
         <div class="engine-box" title="Search engine: ${esc(currentEngine().name)}. Chosen on clayium://search-engine">
@@ -5550,6 +6076,13 @@ body {
 }
 
 body.has-restart { padding-bottom: 64px; }
+
+#saved {
+    margin-left: auto;
+    margin-right: 16px;
+    color: #188038;
+    font-size: 13px;
+}
 
 [hidden] { display: none !important; }
 
@@ -5818,6 +6351,19 @@ const FLAGS_PAGE_SCRIPT = `
     var restart = document.getElementById("restart");
     var noResults = document.getElementById("no-results");
     var changed = false;
+    var savedTimer = null;
+
+    function showSaved() {
+        var note = document.getElementById("saved");
+
+        note.hidden = false;
+
+        clearTimeout(savedTimer);
+
+        savedTimer = setTimeout(function () {
+            note.hidden = true;
+        }, 2500);
+    }
 
     function updateSelect(wrap) {
         var select = wrap.querySelector("select");
@@ -5898,7 +6444,11 @@ const FLAGS_PAGE_SCRIPT = `
             select.addEventListener("change", function () {
                 updateSelect(wrap);
 
-                markChanged();
+                /* Only an experiment that is read at startup waits for
+                   a refresh; the others apply as they are chosen. */
+
+                if (flag.restart) markChanged();
+                else showSaved();
 
                 send({type: "flag", id: flag.id, value: select.value});
             });
@@ -5951,6 +6501,10 @@ const FLAGS_PAGE_SCRIPT = `
     });
 
     document.getElementById("reset").addEventListener("click", function () {
+        var waits = FLAGS.some(function (flag) {
+            return flag.restart && flag.value !== "default";
+        });
+
         document.querySelectorAll(".select").forEach(function (wrap) {
             var select = wrap.querySelector("select");
 
@@ -5958,6 +6512,9 @@ const FLAGS_PAGE_SCRIPT = `
 
             updateSelect(wrap);
         });
+
+        if (waits) markChanged();
+        else showSaved();
 
         send({type: "flags-reset"});
     });
@@ -5983,9 +6540,11 @@ const FLAGS_PAGE_SCRIPT = `
         });
     });
 
-    if (FLAGS.some(function (flag) { return flag.value !== "default"; })) {
-        markChanged();
-    }
+    /* The notice is shown only while a change is waiting for the
+       next start. Clayium clears its note when it starts, so after a
+       refresh this is false and nothing is asked for. */
+
+    if (PENDING) markChanged();
 
     send({type: "title", title: document.title});
 })();
@@ -5998,8 +6557,14 @@ function flagsPageHTML() {
         description: flag.description,
         idText: "#" + flag.id,
         supported: true,
+        restart: Boolean(flag.restart),
         value: flagOverrides[flag.id] || "default"
     }));
+
+    /* True when an experiment that is read at startup has changed
+       since Clayium started; the notice is shown until then. */
+
+    const pending = JSON.stringify(flagsPendingRestart === true);
 
     const data = JSON.stringify(list).replace(/</g, "\\u003c");
 
@@ -6035,6 +6600,7 @@ ${FLAGS_PAGE_CSS}
 <main class="container">
     <div class="title-row">
         <h1>Experiments</h1>
+        <span id="saved" hidden>Saved. It applies at once.</span>
         <span id="version">${BROWSER_VERSION}</span>
     </div>
 
@@ -6048,7 +6614,9 @@ ${FLAGS_PAGE_CSS}
 
     <p class="beta">
         Interested in cool new Clayium features? Visit the
-        <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>.
+        <a href="${CLAYIUM_REPOSITORY}" data-clayium>Clayium website</a>,
+        or try the switches and surprises on
+        <a href="clayium://fun" data-clayium>clayium://fun</a>.
     </p>
 
     <div class="tabs" role="tablist">
@@ -6066,16 +6634,18 @@ ${FLAGS_PAGE_CSS}
 <div class="restart-bar" id="restart" hidden>
     <div class="container row">
         <span>
-            Your changes will take effect the next time you relaunch
-            Clayium.
+            Saved. This experiment is read when Clayium starts, so it
+            takes effect after a refresh. Every other experiment on
+            this page applies at once.
         </span>
 
-        <button type="button" id="relaunch">Relaunch</button>
+        <button type="button" id="relaunch">Refresh now</button>
     </div>
 </div>
 
 <script>
 const FLAGS = ${data};
+const PENDING = ${pending};
 const TOKEN = ${JSON.stringify(PAGE_TOKEN)};
 ${FLAGS_PAGE_SCRIPT}
 <\/script>
@@ -7504,6 +8074,7 @@ const CLAYIUM_URLS = [
         ["Clayium URLs", "clayium://clayium-urls", "This page"]
     ]],
     ["Fun", [
+        ["Fun", "clayium://fun", "Tricks to try and switches for the playful experiments"],
         ["Clayium Pig", "clayium://pig", "The game, in the colours of the look"]
     ]]
 ];
@@ -8235,6 +8806,216 @@ ${cards}
     });
 }
 
+/* FUN (clayium://fun): tricks to try with a click, the secret code,
+   and switches for the experiments that are there for enjoyment. A
+   switch is the same experiment as on clayium://flags; Clayium draws
+   the page again after a change. */
+
+const FUN_PAGE_FLAGS = [
+    "clayium-vertical-tabs",
+    "clayium-party-mode",
+    "clayium-sounds",
+    "clayium-rainbow-tabs",
+    "clayium-random-look",
+    "clayium-newtab-greeting",
+    "clayium-newtab-clock"
+];
+
+function funPageHTML() {
+    const switches = FUN_PAGE_FLAGS.map(id => {
+        const flag = FLAGS.find(item => item.id === id);
+        const on = flagEnabled(id);
+
+        return `
+        <li>
+            <div class="text"><strong>${esc(flag.name)}</strong><small>${esc(flag.description)}</small></div>
+            <button type="button" class="switch${on ? " on" : ""}" data-flag="${flag.id}" aria-pressed="${on}"><span>${on ? "On" : "Off"}</span></button>
+        </li>`;
+    }).join("");
+
+    return internalPageDocument({
+        title: "Fun",
+        css: TOOL_PAGE_CSS + FUN_PAGE_CSS,
+        body: `
+<main class="fun">
+    <h1>Fun</h1>
+
+    <p class="intro">Clayium can be playful. Try a trick now, or switch something on and it stays on until you switch it off. The switches are experiments, the same ones as on <a href="clayium://flags" data-clayium>clayium://flags</a>, and they apply at once.</p>
+
+    <h2>Try now</h2>
+
+    <ul class="tricks">
+        <li><button type="button" data-action="roll"><strong>Do a barrel roll</strong><small>The whole window turns over once.</small></button></li>
+        <li><button type="button" data-action="confetti"><strong>Confetti</strong><small>A burst of paper falls over the page.</small></button></li>
+        <li><button type="button" data-action="party"><strong>The whole party</strong><small>A roll, confetti, and a message.</small></button></li>
+    </ul>
+
+    <h2>The secret code</h2>
+
+    <p>Anywhere in Clayium, outside a text box, press
+        <span class="keys"><kbd>↑</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><kbd>←</kbd><kbd>→</kbd><kbd>B</kbd><kbd>A</kbd></span>.
+        Something happens.</p>
+
+    <h2>Switches</h2>
+
+    <ul class="switches">${switches}
+    </ul>
+</main>`,
+        script: `
+    document.querySelector(".tricks").addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("button[data-action]") : null;
+
+        if (button) send({type: "fun", action: button.getAttribute("data-action")});
+    });
+
+    document.querySelector(".switches").addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("button[data-flag]") : null;
+
+        if (!button) return;
+
+        send({
+            type: "flag",
+            id: button.getAttribute("data-flag"),
+            value: button.getAttribute("aria-pressed") === "true" ? "disabled" : "enabled"
+        });
+    });
+`
+    });
+}
+
+const FUN_PAGE_CSS = `
+.fun h2 {
+    margin: 26px 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tricks,
+.switches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tricks button {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #202124;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tricks button:hover {
+    border-color: #1a73e8;
+    background: #f1f6fd;
+}
+
+.tricks button:active {
+    transform: scale(0.98);
+}
+
+.tricks strong,
+.switches strong {
+    font-size: 15px;
+}
+
+.tricks small,
+.switches small {
+    display: block;
+    margin-top: 2px;
+    color: #5f6368;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.switches {
+    grid-template-columns: 1fr;
+}
+
+.switches li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.switches .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.switch {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #bdc1c6;
+    border-radius: 14px;
+    background: #e8eaed;
+    color: #5f6368;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+}
+
+.switch span {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    line-height: 22px;
+    color: transparent;
+    transition: margin-left 0.15s ease;
+}
+
+.switch.on {
+    border-color: #1a73e8;
+    background: #1a73e8;
+}
+
+.switch.on span {
+    margin-left: 26px;
+}
+
+.keys {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+.keys kbd {
+    display: inline-block;
+    min-width: 26px;
+    padding: 3px 6px;
+    border: 1px solid #c4c7cc;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #f8f9fa;
+    color: #202124;
+    font: 13px "Segoe UI", Tahoma, Arial, sans-serif;
+    text-align: center;
+}
+`;
+
 /* BOOKMARKS (clayium://bookmarks) */
 
 function bookmarksPageHTML() {
@@ -8903,6 +9684,18 @@ ${rows}
    newest first. */
 
 const RELEASE_NOTES = [
+    {
+        version: "160.0.1212.0001",
+        date: "December 2026",
+        changes: [
+            "Vertical Tabs: clayium://flags can put the tab strip in a column down the left of the window, with every tab showing its whole title.",
+            "Experiments apply at once. Only the two that are read when Clayium starts (restoring tabs, reopening the tabs from last time) wait for a refresh, and the notice for them goes away after a refresh instead of staying.",
+            "Ten more experiments, in a new Fun group: confetti when a tab opens, sounds, a rainbow line under the active tab, a different look at each start, a greeting and a clock on the New Tab page, seconds in the status bar clock, the cursor in the address bar of a new tab, and Vertical Tabs.",
+            "clayium://fun: tricks to try with a click (a barrel roll, confetti), the secret code, and switches for the playful experiments.",
+            "The secret code: press Up, Up, Down, Down, Left, Right, Left, Right, B, A anywhere in Clayium.",
+            "The New Tab page says good morning, afternoon or evening, with a line that changes."
+        ]
+    },
     {
         version: "151.5.1209.0003",
         date: "December 2026",
@@ -10382,9 +11175,17 @@ window.addEventListener("message", event => {
         case "flag":
             if (!trusted) return;
 
-            setFlagOverride(String(data.id || ""), data.value);
+            {
+                const flag = FLAGS.find(item => item.id === String(data.id || ""));
 
-            setStatus("Experiment saved. Relaunch Clayium to apply it.");
+                setFlagOverride(flag ? flag.id : "", data.value);
+
+                setStatus(flag && flag.restart
+                    ? "Experiment saved. It takes effect after a refresh."
+                    : "Experiment saved. It applies at once.");
+
+                redrawInternalPage("clayium://fun");
+            }
             break;
 
         case "flags-reset":
@@ -10393,6 +11194,16 @@ window.addEventListener("message", event => {
             resetFlagOverrides();
 
             setStatus("Experiments reset to defaults.");
+
+            redrawInternalPage("clayium://fun");
+            break;
+
+        case "fun":
+            if (!trusted) return;
+
+            if (data.action === "roll") barrelRoll();
+            else if (data.action === "confetti") burstConfetti(180);
+            else if (data.action === "party") partyTime();
             break;
 
         case "theme":
@@ -10409,11 +11220,7 @@ window.addEventListener("message", event => {
 
                 /* The pages that choose the engine show the new one. */
 
-                tabs.forEach(item => {
-                    if (item.url === "clayium://search-engine" && item.frame) {
-                        openInternalPage(item, item.url);
-                    }
-                });
+                redrawInternalPage("clayium://search-engine");
             }
             break;
 
@@ -10602,6 +11409,12 @@ function openClayiumPage(url) {
 
 applyFlagUI();
 renderBookmarks();
+
+if (flagEnabled("clayium-random-look")) {
+    const others = THEMES.filter(theme => theme.id !== currentTheme().id);
+
+    applyTheme(others[Math.floor(Math.random() * others.length)].id, false);
+}
 openInitialTabs();
 updateZoomUI();
 
