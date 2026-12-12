@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 160.0.1212.0002</title>
+<title>Clayium 160.0.1212.0003</title>
 
 <script src="public/scramjet/scramjet.js"></script>
 <script src="public/scramjet/controller.api.js"></script>
@@ -1350,7 +1350,7 @@ body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            <span id="window-version">Clayium 160.0.1212.0002</span>
+            <span id="window-version">Clayium 160.0.1212.0003</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1614,7 +1614,7 @@ body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field" id="status-version">Clayium 160.0.1212.0002</p>
+        <p class="status-bar-field" id="status-version">Clayium 160.0.1212.0003</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
@@ -1637,7 +1637,7 @@ body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker" id="closed-version">Clayium 160.0.1212.0002</p>
+        <p class="closed-kicker" id="closed-version">Clayium 160.0.1212.0003</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -1666,7 +1666,7 @@ body {
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "160.0.1212.0002";
+const BROWSER_VERSION = "160.0.1212.0003";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -2340,6 +2340,17 @@ const FLAGS = [
             "A site chosen on the bookmarks bar opens in a new tab " +
             "instead of replacing the page shown.",
         enabled: false
+    },
+    {
+        id: "clayium-keyboard-capture",
+        category: "desktop",
+        name: "Capture the keyboard in full screen",
+        description:
+            "In full screen, Clayium receives every key, even the ones " +
+            "the browser keeps for itself (Ctrl+T, Ctrl+W, Ctrl+Shift+T, " +
+            "Ctrl+L, F11), so all of its shortcuts work there. Chrome and " +
+            "Edge; other browsers ignore it.",
+        enabled: true
     }
 ];
 
@@ -2466,6 +2477,8 @@ function applyFlagUI() {
     }
 
     updateAddressSuggestions();
+
+    applyKeyboardLock();
 }
 
 /* The clock in the status bar (clayium://flags). */
@@ -5007,19 +5020,80 @@ function showTabSearch() {
 }
 
 /* FULLSCREEN (F11, or the menu): the whole screen, with no browser of
-   your own around the window. */
+   your own around the window. A browser keeps some keys for itself;
+   in full screen, Clayium can take them all (the experiment below). */
+
+let keyboardLocked = false;
+
+function keyboardLockSupported() {
+    return Boolean(navigator.keyboard && typeof navigator.keyboard.lock === "function");
+}
+
+/* navigator.keyboard.lock() asks for every key. It takes effect only in
+   full screen, so it is asked for before full screen is entered, as
+   the Keyboard Lock API advises, and given back when the experiment
+   is turned off. A browser without the API ignores the whole thing,
+   and its own shortcuts stay its own. */
+
+function applyKeyboardLock() {
+    if (!keyboardLockSupported()) return;
+
+    const wanted = flagEnabled("clayium-keyboard-capture");
+
+    if (wanted && !keyboardLocked) {
+        keyboardLocked = true;
+
+        navigator.keyboard.lock().catch(() => {
+            keyboardLocked = false;
+        });
+    } else if (!wanted && keyboardLocked) {
+        keyboardLocked = false;
+
+        navigator.keyboard.unlock();
+    }
+}
+
+/* What the pages say about it, in the browser it runs in. */
+
+function keyboardCaptureNote() {
+    const kept = "Your browser keeps a few keys for itself, such as Ctrl+T, Ctrl+W, Ctrl+Shift+T, Ctrl+L and F11";
+
+    if (!keyboardLockSupported()) {
+        return "This browser does not let a page capture the keyboard. " + kept + ", so they never reach Clayium; the menu has the same actions.";
+    }
+
+    if (!flagEnabled("clayium-keyboard-capture")) {
+        return kept + ". Clayium can capture the keyboard in full screen: turn on \"Capture the keyboard in full screen\" on clayium://flags.";
+    }
+
+    return kept + ". In full screen Clayium captures the keyboard (Chrome and Edge), so every shortcut works there: press F11 or choose Fullscreen in the menu. Press F11, or hold Esc, to leave.";
+}
 
 async function toggleFullscreen() {
+    applyKeyboardLock();
+
     try {
         if (!document.fullscreenElement) {
             await document.documentElement.requestFullscreen();
+
+            setStatus(keyboardLocked
+                ? "Full screen, keyboard captured: every shortcut works. F11 leaves."
+                : "Full screen. F11 leaves.");
         } else {
             await document.exitFullscreen();
+
+            setStatus("Full screen off.");
         }
     } catch {
         setStatus("Fullscreen unavailable.");
     }
 }
+
+/* Leaving full screen another way (Esc held down) is said too. */
+
+document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) setStatus("Full screen off.");
+});
 
 /* CLEAR BROWSING DATA (Ctrl+Shift+Delete, or the menu): each kind of
    what Clayium keeps can be cleared on its own. Settings take the look
@@ -5757,9 +5831,21 @@ document.addEventListener("keydown", event => {
     }
 
     if (key === "Escape") {
+        const somethingOpen = !$("overlay").hidden
+            || !$("modal-overlay").hidden
+            || !$("context-menu").hidden;
+
         closePanel();
         closeModal();
         hideContextMenu();
+
+        /* With the keyboard captured, the browser hands Escape to
+           Clayium. Once nothing is open, leaving full screen is the
+           one thing left for it to do. */
+
+        if (!somethingOpen && document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        }
 
     }
 });
@@ -8667,6 +8753,18 @@ kbd {
     color: #1a73e8;
 }
 
+/* A note on a tool page, such as where the keys go. */
+
+.note {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid #1a73e8;
+    border-radius: 0 8px 8px 0;
+    background: #f1f6fd;
+    color: #202124;
+    line-height: 1.5;
+}
+
 /* The search engine page: a card for each engine. */
 
 .engines {
@@ -8945,6 +9043,7 @@ function docsPageHTML() {
         <h2>Getting started</h2>
         <p>Clayium is a browser that runs inside a web page. Type an address or a search in the address bar and press Enter. The button at the left of the toolbar opens the menu, with new tabs, the homepage, the history, the bookmarks, the downloads, the look, Settings and these docs.</p>
         <p>Websites are loaded through a Wisp server and drawn inside Clayium, so sites that refuse to be embedded in another page still work. The server can be changed in Settings &rarr; Network, where it can also be tested.</p>
+        <p>${esc(keyboardCaptureNote())}</p>
     </section>
 
     <section id="tabs">
@@ -8964,7 +9063,7 @@ function docsPageHTML() {
 
     <section id="shortcuts">
         <h2>Keyboard shortcuts</h2>
-        <p>Every key combination Clayium knows. A few browsers keep some of them for their own windows; the menu has the same actions.</p>
+        <p>Every key combination Clayium knows. ${esc(keyboardCaptureNote())}</p>
         <table>
             <thead><tr><th>Keys</th><th>What it does</th></tr></thead>
             <tbody>${shortcutRows}
@@ -9814,6 +9913,8 @@ function shortcutsPageHTML() {
 
     <p class="intro">What the keys do while Clayium has the focus, as the address box does not.</p>
 
+    <p class="note">${esc(keyboardCaptureNote())}</p>
+
     <table>
         <thead>
             <tr><th>Keys</th><th>Does</th></tr>
@@ -9830,6 +9931,14 @@ ${rows}
    newest first. */
 
 const RELEASE_NOTES = [
+    {
+        version: "160.0.1212.0003",
+        date: "December 2026",
+        changes: [
+            "The keyboard is captured in full screen (Chrome and Edge): every shortcut works there, even the keys the browser otherwise keeps for itself, such as Ctrl+T, Ctrl+W, Ctrl+Shift+T and Ctrl+L. Press F11 or choose Fullscreen in the menu; press F11 or hold Esc to leave. It is the experiment \"Capture the keyboard in full screen\".",
+            "The Keyboard shortcuts page and Clayium Docs say which keys the browser keeps and what to do about it, for the browser Clayium runs in."
+        ]
+    },
     {
         version: "160.0.1212.0002",
         date: "December 2026",
