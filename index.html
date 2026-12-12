@@ -1489,6 +1489,7 @@ button:not(.title-bar-controls button):focus-visible {
 <link rel="stylesheet" href="public/themes/clayium-themes.css">
 
 <style id="flat-overrides">
+@scope (:root[data-theme="7"]) {
 /* Flat pass: Segoe UI throughout; remove all outlines and Aero effects. */
 :root {
     --c-desktop: #f1f3f4 !important;
@@ -1588,6 +1589,8 @@ html, body {
     outline: none !important;
     border: 0 !important;
     box-shadow: none !important;
+}
+
 }
 </style>
 
