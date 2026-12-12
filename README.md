@@ -36,8 +36,9 @@ Clayium inspires multiple products, including:
 - **Clayium URLs** - `clayium://clayium-urls` lists every page of Clayium itself (nothing but `clayium://` addresses), grouped and filterable, each one click away
 - **Tool pages** - `clayium://bookmarks` (search, open, remove), `clayium://history` (search, clear), `clayium://notes` (a page of notes saved as you type), `clayium://todo`, `clayium://calculator`, `clayium://password` (a random password made in the page), `clayium://shortcuts` and `clayium://whats-new`
 - **More clayium:// pages** - `clayium://about` (version, look, engine, homepage, user agent, what is stored), `clayium://themes`, `clayium://newtab`, `clayium://flags`, `clayium://wisp`, `clayium://pig` (the one game)
-- **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off (30 of them): startup, tabs, privacy, appearance and fun. A choice applies at once; only the two read at startup (restoring tabs, reopening the tabs from last time) wait for a refresh, and their notice goes away once Clayium has been refreshed. Among them: **Vertical Tabs** (the tab strip in a column down the left of the window), a clock in the status bar (with seconds if wanted), hiding the zoom buttons, tabs below the page, opening address bar searches in a new tab, the cursor in the address bar of a new tab, confetti when a tab opens, sounds, a rainbow line under the active tab, a different look at each start, and a greeting and a clock on the New Tab page
-- **Fun** - `clayium://fun` has tricks to try with a click (a barrel roll, confetti), the secret code, and switches for the playful experiments. The secret code works anywhere in Clayium: Up, Up, Down, Down, Left, Right, Left, Right, B, A. The New Tab page says good morning, afternoon or evening
+- **Clayium flags** - Type `clayium://flags` in the address bar to turn browser experiments on or off (26 of them): startup, tabs, privacy and appearance. A choice applies at once; only the two read at startup (restoring tabs, reopening the tabs from last time) wait for a refresh, and their notice goes away once Clayium has been refreshed. Among them: **Vertical Tabs** (the tab strip in a column down the left of the window), a clock in the status bar (with seconds if wanted), hiding the zoom buttons, tabs below the page, opening address bar searches in a new tab, the cursor in the address bar of a new tab, the search-tabs button, and opening the bookmarks bar in a new tab
+- **Clayium Docs** - `clayium://docs` explains everything: getting started, tabs, every keyboard shortcut, every Clayium page, the looks, Settings, search, every experiment and your data, with tables made from the browser's own lists. It is in the menu, on `clayium://clayium-urls` and on the About page
+- **Search tabs, clear data, backup** - Ctrl+Shift+A (or the button in the tab strip) searches the open tabs by title or address; Clear Browsing Data (menu, or Ctrl+Shift+Delete) removes history, exports, bookmarks, notes, the to-do list or the settings each on its own; Settings → Data Management saves a backup of everything Clayium keeps and restores one. F11 is full screen and Alt+Enter opens the typed address in a new tab
 
 And so much more!
 
@@ -51,7 +52,7 @@ Wisp is a protocol by [MercuryWorkshop](https://github.com/MercuryWorkshop). Enc
 
 ## Version
 
-Version: 160.0.1212.0001
+Version: 160.0.1212.0002
 
 
 ## HTTP/2 proxy backend
