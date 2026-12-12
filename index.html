@@ -1633,6 +1633,81 @@ html, body {
 })();
 </script>
 
+
+<style id="search-button-size-fix">
+/* Compact Windows 7-style search button, consistent across every theme. */
+#address-form > #go-button {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    flex: 0 0 32px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #8e9eaa !important;
+    border-radius: 50% !important;
+    background: linear-gradient(to bottom, #ffffff 0%, #f4f8fc 48%, #dceaf5 100%) !important;
+    color: #315b7e !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px #0002 !important;
+    line-height: 1 !important;
+    position: relative !important;
+    overflow: hidden !important;
+    cursor: pointer !important;
+}
+#address-form > #go-button::before,
+#address-form > #go-button::after {
+    content: none !important;
+    display: none !important;
+}
+#address-form > #go-button:hover {
+    border-color: #5b9bc8 !important;
+    background: linear-gradient(to bottom, #ffffff 0%, #eaf6ff 48%, #c5e4f8 100%) !important;
+}
+#address-form > #go-button:active {
+    background: linear-gradient(to bottom, #cfe4f4, #f4f9fd) !important;
+    box-shadow: inset 0 1px 2px #0002 !important;
+}
+#address-form > #go-button:focus,
+#address-form > #go-button:focus-visible {
+    outline: none !important;
+}
+#address-form > #go-button svg {
+    display: block !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    pointer-events: none !important;
+}
+@media (max-width: 600px) {
+    #address-form > #go-button {
+        flex-basis: 30px !important;
+        width: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+    }
+}
+</style>
+
 </head>
 
 <body>
