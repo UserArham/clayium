@@ -1488,8 +1488,7 @@ button:not(.title-bar-controls button):focus-visible {
 <link rel="stylesheet" href="public/themes/clayium-themes.css">
 
 <style id="flat-overrides">
-/* Flat pass: remove the remaining Aero glass, gradients, blue focus rings,
-   and blue menu selection. Existing button styling is otherwise untouched. */
+/* Flat pass: Segoe UI throughout; remove all outlines and Aero effects. */
 :root {
     --c-desktop: #f1f3f4 !important;
     --c-toolbar-bg: #f1f3f4 !important;
@@ -1512,6 +1511,9 @@ button:not(.title-bar-controls button):focus-visible {
     --c-menu-h: #f1f3f4 !important;
     --c-menu-h-fg: #202124 !important;
     --c-menu-h-bd: 0 solid transparent !important;
+}
+html, body, button, input, select, textarea {
+    font-family: "Segoe UI", Arial, sans-serif !important;
 }
 html, body {
     background: #f1f3f4 !important;
@@ -1570,7 +1572,12 @@ html, body {
     box-shadow: none !important;
 }
 *, *::before, *::after {
-    outline: none !important;
+    outline: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+*:focus, *:focus-visible, *:focus-within {
+    outline: 0 !important;
+    box-shadow: none !important;
 }
 </style>
 
